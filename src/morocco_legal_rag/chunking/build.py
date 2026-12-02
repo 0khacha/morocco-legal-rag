@@ -27,6 +27,7 @@ from pathlib import Path
 from morocco_legal_rag.chunking.split import (
     DEFAULT_WORD_BUDGET,
     Part,
+    Size,
     split_aligned,
     split_article,
     word_count,
@@ -46,6 +47,12 @@ logger = logging.getLogger(__name__)
 HISTOGRAM_BINS: tuple[int, ...] = (50, 100, 150, 200, 250)
 """Upper bounds (inclusive) of the word-count histogram bins; the last bin is open."""
 
+TOKEN_BINS: tuple[int, ...] = (128, 256, 384, 512)
+"""Upper bounds (inclusive) of the token-count histogram bins; the last bin is open."""
+
+DEFAULT_TOKEN_CAP = 512
+_TOKEN_MARGIN = 8  # headroom for special tokens and the join between header and text
+
 _AR_SUFFIX = {"bis": "مكررة", "ter": "ثالثة", "quater": "رابعة"}
 
 
@@ -64,6 +71,10 @@ class ChunkReport:
     fr_version_mismatch: list[str] = field(default_factory=list)
     word_histogram: dict[str, dict[str, int]] = field(default_factory=dict)
     max_words: dict[str, int] = field(default_factory=dict)
+    token_cap: int | None = None
+    token_histogram: dict[str, dict[str, int]] = field(default_factory=dict)
+    max_tokens: dict[str, int] = field(default_factory=dict)
+    resplit_for_tokens: list[str] = field(default_factory=list)
 
 
 def chunk_id(law_id: str, language: Language, article_number: str, part: int) -> str:
@@ -80,14 +91,21 @@ def article_label(article_number: str, language: Language) -> str:
     return " ".join(p for p in ("المادة", number, _AR_SUFFIX.get(suffix, suffix)) if p)
 
 
-def histogram_label(words: int) -> str:
-    """The histogram bin of a word count, e.g. "101-150" or ">250"."""
+def histogram_label(count: int, bins: tuple[int, ...] = HISTOGRAM_BINS) -> str:
+    """The histogram bin of a count, e.g. "51-100" or ">250"."""
     lower = 0
-    for upper in HISTOGRAM_BINS:
-        if words <= upper:
+    for upper in bins:
+        if count <= upper:
             return f"{lower}-{upper}"
         lower = upper + 1
-    return f">{HISTOGRAM_BINS[-1]}"
+    return f">{bins[-1]}"
+
+
+def histogram(counts: list[int], bins: tuple[int, ...]) -> dict[str, int]:
+    """Counts per bin, with every bin listed in order, even when empty."""
+    found = Counter(histogram_label(c, bins) for c in counts)
+    labels = [histogram_label(b, bins) for b in bins] + [f">{bins[-1]}"]
+    return {label: found.get(label, 0) for label in labels}
 
 
 def build_chunks(
@@ -95,6 +113,8 @@ def build_chunks(
     entries: list[ManifestEntry],
     *,
     budget: int = DEFAULT_WORD_BUDGET,
+    token_counter: Size | None = None,
+    token_cap: int = DEFAULT_TOKEN_CAP,
 ) -> tuple[list[Chunk], ChunkReport]:
     """Chunk one law's aligned articles.
 
@@ -102,6 +122,10 @@ def build_chunks(
         articles: The law's articles, as written to ``articles.jsonl``.
         entries: The law's manifest entries (one per language).
         budget: Maximum words per chunk text.
+        token_counter: Counts model tokens (BGE-M3). When given, an article with a chunk
+            whose ``embed_text`` is over ``token_cap`` tokens is re-split by tokens; other
+            articles keep their word-based split points.
+        token_cap: Maximum tokens per ``embed_text``.
 
     Returns:
         The chunks (Arabic then French within each article, in article order) and a report.
@@ -116,6 +140,8 @@ def build_chunks(
         raise ValueError(msg)
     law_id = law_ids.pop() if law_ids else ""
     report = ChunkReport(law_id=law_id, word_budget=budget, articles=len(articles))
+    if token_counter is not None:
+        report.token_cap = token_cap
     titles = {
         Language.AR: next((e.title_ar for e in entries if e.title_ar), None),
         Language.FR: next((e.title_fr for e in entries if e.title_fr), None),
@@ -138,56 +164,88 @@ def build_chunks(
         if article.fr_version_mismatch:
             report.fr_version_mismatch.append(article.article_number)
 
-        parts, aligned = _split(texts, present, budget, article, report)
-        ids = {
-            lang: [chunk_id(law_id, lang, article.article_number, i + 1) for i in range(len(p))]
-            for lang, p in parts.items()
-        }
-        for lang, lang_parts in parts.items():
+        context = _Context(article, texts, by_language, titles, law_id)
+        split = _split(texts, present, budget, None)
+        article_chunks = context.chunks(split)
+        if token_counter is not None:
+            sizes = [token_counter(c.embed_text) for c in article_chunks]
+            if max(sizes, default=0) > token_cap:
+                header = max(
+                    n - token_counter(c.text) for n, c in zip(sizes, article_chunks, strict=True)
+                )
+                split = _split(texts, present, token_cap - header - _TOKEN_MARGIN, token_counter)
+                article_chunks = context.chunks(split)
+                report.resplit_for_tokens.append(article.article_number)
+        if split.paragraph_count_differs:
+            report.paragraph_count_differs.append(article.article_number)
+        if split.independently_split:
+            report.independently_split.append(article.article_number)
+        for lang, lang_parts in split.parts.items():
             if len(lang_parts) > 1:
                 report.split_articles.setdefault(lang.value, []).append(article.article_number)
-            other = Language.FR if lang is Language.AR else Language.AR
-            for index, part in enumerate(lang_parts):
-                chunks.append(
-                    _chunk(
-                        article=article,
-                        language=lang,
-                        text=texts[lang],
-                        part=part,
-                        index=index,
-                        part_count=len(lang_parts),
-                        entry=by_language[lang],
-                        title=titles[lang] or titles[other] or law_id,
-                        chunk_ids=ids[lang],
-                        counterpart_ids=ids.get(other, []),
-                        aligned=aligned,
-                    )
-                )
+        chunks += article_chunks
 
-    _fill_counts(report, chunks)
+    _fill_counts(report, chunks, token_counter)
     return chunks, report
 
 
+@dataclass(frozen=True)
+class _Split:
+    parts: dict[Language, list[Part]]
+    aligned: bool
+    paragraph_count_differs: bool = False
+    independently_split: bool = False
+
+
+@dataclass(frozen=True)
+class _Context:
+    article: Article
+    texts: dict[Language, str]
+    by_language: dict[Language, ManifestEntry]
+    titles: dict[Language, str | None]
+    law_id: str
+
+    def chunks(self, split: _Split) -> list[Chunk]:
+        number = self.article.article_number
+        ids = {
+            lang: [chunk_id(self.law_id, lang, number, i + 1) for i in range(len(p))]
+            for lang, p in split.parts.items()
+        }
+        result = []
+        for lang, lang_parts in split.parts.items():
+            other = Language.FR if lang is Language.AR else Language.AR
+            for index, part in enumerate(lang_parts):
+                result.append(
+                    _chunk(
+                        article=self.article,
+                        language=lang,
+                        text=self.texts[lang],
+                        part=part,
+                        index=index,
+                        part_count=len(lang_parts),
+                        entry=self.by_language[lang],
+                        title=self.titles[lang] or self.titles[other] or self.law_id,
+                        chunk_ids=ids[lang],
+                        counterpart_ids=ids.get(other, []),
+                        aligned=split.aligned,
+                    )
+                )
+        return result
+
+
 def _split(
-    texts: dict[Language, str],
-    present: list[Language],
-    budget: int,
-    article: Article,
-    report: ChunkReport,
-) -> tuple[dict[Language, list[Part]], bool]:
+    texts: dict[Language, str], present: list[Language], budget: int, size: Size | None
+) -> _Split:
     """Split each present language; at the same paragraphs when both have equal paragraphs."""
     if len(present) == len(Language):
         ar, fr = texts[Language.AR], texts[Language.FR]
-        if len(ar.split("\n")) != len(fr.split("\n")):
-            report.paragraph_count_differs.append(article.article_number)
-        both = split_aligned(ar, fr, budget)
+        differs = len(ar.split("\n")) != len(fr.split("\n"))
+        both = split_aligned(ar, fr, budget, size)
         if both is not None:
-            return {Language.AR: both[0], Language.FR: both[1]}, True
-        parts = {lang: split_article(texts[lang], budget) for lang in present}
-        if any(len(p) > 1 for p in parts.values()):
-            report.independently_split.append(article.article_number)
-        return parts, False
-    return {lang: split_article(texts[lang], budget) for lang in present}, False
+            return _Split({Language.AR: both[0], Language.FR: both[1]}, True, differs)
+        parts = {lang: split_article(texts[lang], budget, size) for lang in present}
+        return _Split(parts, False, differs, any(len(p) > 1 for p in parts.values()))
+    return _Split({lang: split_article(texts[lang], budget, size) for lang in present}, False)
 
 
 def _chunk(
@@ -276,21 +334,30 @@ def _embed_text(
     return "\n".join(line for line in lines if line) + "\n\n" + body
 
 
-def _fill_counts(report: ChunkReport, chunks: list[Chunk]) -> None:
+def _fill_counts(report: ChunkReport, chunks: list[Chunk], token_counter: Size | None) -> None:
     for lang in Language:
         own = [c for c in chunks if c.metadata.language is lang]
         words = [word_count(c.text) for c in own]
         report.chunks[lang.value] = len(own)
         report.max_words[lang.value] = max(words, default=0)
-        counts = Counter(histogram_label(w) for w in words)
-        labels = [histogram_label(b) for b in HISTOGRAM_BINS] + [histogram_label(10**9)]
-        report.word_histogram[lang.value] = {label: counts.get(label, 0) for label in labels}
+        report.word_histogram[lang.value] = histogram(words, HISTOGRAM_BINS)
         logger.info(
             "%s %s: %d chunks, words per chunk %s",
             report.law_id,
             lang.value,
             len(own),
             ", ".join(f"{k}: {v}" for k, v in report.word_histogram[lang.value].items()),
+        )
+        if token_counter is None:
+            continue
+        tokens = [token_counter(c.embed_text) for c in own]
+        report.max_tokens[lang.value] = max(tokens, default=0)
+        report.token_histogram[lang.value] = histogram(tokens, TOKEN_BINS)
+        logger.info(
+            "%s %s: tokens per embed_text %s",
+            report.law_id,
+            lang.value,
+            ", ".join(f"{k}: {v}" for k, v in report.token_histogram[lang.value].items()),
         )
 
 
@@ -346,3 +413,9 @@ def write_chunk_preview(chunks: list[Chunk], numbers: list[str], path: Path) -> 
             lines += [body, ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+
+
+def read_chunks(path: Path) -> list[Chunk]:
+    """Load ``chunks.jsonl``."""
+    with path.open(encoding="utf-8") as handle:
+        return [Chunk.model_validate_json(line) for line in handle if line.strip()]

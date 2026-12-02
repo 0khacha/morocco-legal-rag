@@ -93,9 +93,10 @@ mypy_path = "src"
 packages = ["morocco_legal_rag"]
 plugins = ["pydantic.mypy"]
 
-# pytesseract ships no type information.
+# pytesseract and bm25s ship no type information; the ml extra (torch, transformers,
+# sentence-transformers) is not installed in CI.
 [[tool.mypy.overrides]]
-module = ["pytesseract", "pytesseract.*", "bm25s", "bm25s.*", "sentence_transformers.*", "transformers.*"]
+module = ["pytesseract", "pytesseract.*", "bm25s", "bm25s.*", "sentence_transformers.*", "transformers.*", "torch.*"]
 ignore_missing_imports = true
 
 # PyMuPDF's own functions are unannotated; allow calling them from the PDF modules only.

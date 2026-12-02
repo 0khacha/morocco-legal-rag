@@ -12,6 +12,10 @@ from typing import Literal, Self
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Hugging Face commits, pinned for reproducible indexes.
+EMBEDDING_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # pragma: allowlist secret
+RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"  # pragma: allowlist secret
+
 LLMProvider = Literal["mock", "gemini"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
@@ -35,6 +39,27 @@ class Settings(BaseSettings):
 
     data_dir: Path = Path("data")
     qdrant_path: Path = Path("data") / "qdrant"
+
+    index_dir: Path = Field(
+        default=Path("data") / "index", description="BM25 indexes and the index manifest."
+    )
+
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_revision: str = EMBEDDING_REVISION
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_revision: str = RERANKER_REVISION
+    token_cap: int = Field(default=512, ge=64, description="Max BGE-M3 tokens per embed_text.")
+
+    bm25_ar_prefixes: bool = Field(
+        default=True, description="Strip Arabic clitic prefixes (و ف ب ل ك + ال) for BM25."
+    )
+    bm25_fr_analyzer: bool = Field(
+        default=True, description="French BM25: fold accents, split elisions, drop stopwords."
+    )
+    retrieve_top_n: int = Field(default=50, ge=1, description="Candidates from BM25 and dense.")
+    rrf_k: int = Field(default=60, ge=1)
+    rerank_candidates: int = Field(default=30, ge=1, description="Fused candidates reranked.")
+    top_k: int = Field(default=5, ge=1, description="Results returned after reranking.")
 
     seed: int = Field(default=42, ge=0)
     log_level: LogLevel = "INFO"

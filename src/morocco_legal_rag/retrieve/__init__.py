@@ -1,4 +1,4 @@
-"""Hybrid retrieval with reciprocal rank fusion and cross-encoder reranking.
+"""Hybrid retrieval: article lookup, BM25, dense, reciprocal rank fusion and reranking.
 
-Implemented in phase 4.
+``search`` holds the retriever; ``smoke`` runs the retrieval smoke set.
 """

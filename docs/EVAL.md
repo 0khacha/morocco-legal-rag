@@ -1,6 +1,7 @@
 # Evaluation
 
-No results yet. The harness and golden set arrive in phase 6.
+No evaluation results yet: the harness and golden set arrive in phase 6. The phase 4
+retrieval smoke set (12 queries) and its results are in `docs/RETRIEVAL.md`.
 
 ## Golden set (planned)
 

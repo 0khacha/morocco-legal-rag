@@ -1,0 +1,123 @@
+# Retrieval
+
+## Index (`mlrag index`)
+
+Built from every `data/processed/<law_id>/chunks.jsonl`; all of it is gitignored and
+rebuilt by the command.
+
+| Part | Where | Content |
+|---|---|---|
+| Dense | `data/qdrant/`, collection `chunks` | BGE-M3 vector (1024 dims, cosine) of each chunk's `embed_text`. Point ID = UUIDv5 of the chunk ID; payload: `chunk_id`, language, law, article |
+| BM25 | `data/index/bm25_ar/`, `bm25_fr/` | One bm25s index per language over the analysed `embed_text` (so "المادة 39" / "Article 39" in the header can match) |
+| Chunks | `data/index/chunks.jsonl` | Copy of the indexed chunks, for lookup and display |
+| Manifest | `data/index/index_manifest.json` | Chunk file checksums, embedder and revision, BM25 analyzer switches, counts, build time |
+
+`search` and `smoke` refuse an index whose manifest no longer matches the chunk files, the
+embedder or the analyzer settings ("run `mlrag index`").
+
+Models are pinned in `config.py`: `BAAI/bge-m3` at `5617a9f6…` and
+`BAAI/bge-reranker-v2-m3` at `953dc6f6…` (Hugging Face commits), on CPU. They need
+`uv sync --extra ml`, which installs CPU-only PyTorch.
+
+## BM25 analyzers (BM25 only)
+
+Never applied to stored or quoted text. Both can be switched off in settings.
+
+- **Arabic** (`BM25_AR_PREFIXES`): the search folding of `search_text` (diacritics,
+  tatweel, أ إ آ → ا, ى → ي, ة → ه, Eastern digits), then one leading clitic + article is
+  removed when at least 3 letters remain: `ال`, `وال`, `فال`, `بال`, `كال`, `لل`, `ولل`,
+  `فلل`. "العقد", "والعقد", "بالعقد" and "للعقد" all index as "عقد". A clitic without the
+  article ("وقت") is never stripped. No stemmer: suffixes and broken plurals stay as they are.
+  With the switch off, tokens are the folded words.
+- **French** (`BM25_FR_ANALYZER`): lowercase, accents folded, elisions split (l', d', qu',
+  j', n', s', c', m', t', jusqu', lorsqu'), and a small stopword list removed. With the
+  switch off, tokens are the lowercased words.
+
+## Search (`mlrag search "…" --verbose`)
+
+| Stage | What it does |
+|---|---|
+| lookup | Article references in the query ("المادة 39", "art. 16 bis", "الفصل ٣٩") are resolved by article number: every part, Arabic first, then French. Always listed first |
+| bm25 | Only the index of the query's script: Arabic script (MSA or Darija) → AR, Latin → FR, mixed (minority script ≥ 20% of letters) or no letters → both. Top 50 each |
+| dense | Query embedding against all chunks, both languages. Top 50 |
+| fusion | Reciprocal rank fusion: score = Σ 1 / (60 + rank) over the BM25 and dense lists |
+| rerank | bge-reranker-v2-m3 on the top `RERANK_CANDIDATES` (default 30) fused chunks plus the looked-up ones; logits → [0, 1] with a sigmoid. The best `TOP_K` (default 5) are kept |
+
+A French hit flagged `fr_version_mismatch` brings its Arabic counterpart in just before it
+(marked "added for …"), because answers must rely on the Arabic text.
+
+`--verbose` prints the script, the BM25 indexes searched, the article references, the
+latency of each stage, the top rerank score, and for each hit its BM25 rank, dense rank and
+fused score.
+
+## Token cap (BGE-M3 tokenizer)
+
+`mlrag chunk` counts BGE-M3 tokens (special tokens included) of every `embed_text`. An
+article with a chunk over `TOKEN_CAP` (512) is re-split by tokens; other articles keep their
+word-based split points. The counts go to `chunk_report.json` (`token_histogram`,
+`max_tokens`, `resplit_for_tokens`).
+
+Code du travail, BGE-M3 tokens per `embed_text` (header + text), 600 chunks per language:
+
+| Tokens | 0-128 | 129-256 | 257-384 | 385-512 | >512 | Max |
+|---|---|---|---|---|---|---|
+| Arabic | 299 | 260 | 33 | 8 | 0 | 483 |
+| French | 227 | 319 | 36 | 18 | 0 | 470 |
+
+No chunk is over the cap, so no article was re-split: the split points of the 250-word
+budget stand (8 Arabic and 9 French articles split).
+
+## Smoke set
+
+`data/eval/smoke.yaml`: 12 queries (4 French, 4 Arabic, 2 Darija, 2 with no answer in the
+corpus; two of the eight FR/AR ones name an article). `mlrag smoke` runs them with the BM25
+analyzers on and off and writes `samples/phase4_smoke.md` and `.json` (gitignored). A
+dozen queries show gross failures only; the evaluation set comes in phase 6.
+
+Results (2 December 2026; BGE-M3 and bge-reranker-v2-m3 at the pinned revisions, 30
+reranked candidates, CPU: AMD Ryzen 9 270, 8 PyTorch threads). Rank = first position of
+the expected article; `-` = not in the results (top 5 + lookups, or top 50 for BM25 and
+dense).
+
+| Query | Expected | Rank | BM25 rank (on / off) | Dense rank | Top score |
+|---|---|---|---|---|---|
+| Quelle est la durée normale du travail par semaine ? | 184 | 1 | 3 / 2 | 1 | 0.998 |
+| Quelles fautes graves peuvent justifier le licenciement d'un salarié ? | 39 | 1 | 3 / 2 | 1 | 1.000 |
+| Combien dure la période d'essai d'un cadre en CDI ? | 14 | 1 | 1 / 1 | 1 | 0.999 |
+| Que prévoit l'article 152 ? (lookup) | 152 | 1 | 2 / 2 | 37 | 0.735 |
+| ما هو السن الأدنى لتشغيل الأحداث؟ | 143 | 1 | 35 / 16 | 1 | 0.882 |
+| متى يستحق الأجير العطلة السنوية المؤدى عنها؟ | 231 | 1 | 5 / 21 | 5 | 0.996 |
+| كم مدة إجازة الولادة بالنسبة للأجيرة الحامل؟ | 152 | 1 | 6 / - | 1 | 0.987 |
+| ماذا تنص عليه المادة 39؟ (lookup) | 39 | 1 | 7 / 7 | 1 | 0.758 |
+| شحال ديال السوايع ديال الخدمة فالسيمانة؟ (Darija) | 184 | - | - / - | - | 0.000 |
+| واش يقدر الباطرون يجريني من الخدمة بلا سبب؟ (Darija) | 35 | - | - / - | 28 | 0.001 |
+| Quelle est la peine prévue pour un vol simple ? | none | - | - / - | - | 0.005 |
+| كيف أجدد جواز السفر؟ | none | - | - / - | - | 0.000 |
+
+| Recall@5 (10 answerable) | Final | BM25 alone | Dense alone |
+|---|---|---|---|
+| Analyzers on | 8/10 | 5/10 | 7/10 |
+| Analyzers off | 8/10 | 4/10 | 7/10 |
+
+- **Analyzers:** no effect on the final results here; they move Arabic BM25 ranks both ways
+  (231: 21 → 5, 152: not found → 6, 143: 16 → 35). Too few queries to decide; kept on, to
+  re-check on the phase 6 set.
+- **Darija fails at every stage:** its vocabulary (السوايع, الخدمة, السيمانة, الباطرون) is not
+  in the corpus and BGE-M3 does not map it to MSA (a strict `xfail` in
+  `tests/integration/test_real_models.py` records this). Its top scores (0.000, 0.001) look
+  like the no-answer queries (0.005, 0.000), so a score threshold would refuse Darija
+  questions instead of answering them: Darija needs query rewriting before retrieval.
+- **Refusal threshold:** answered FR/AR queries scored 0.882 or more (lookups 0.735 and
+  0.758, because "what does article N say?" has little to match); no-answer queries 0.005 or
+  less.
+
+Latency per query, milliseconds (median / max over the 12 queries, analyzers on, models
+already loaded):
+
+| lookup | bm25 | dense | fusion | rerank | total |
+|---|---|---|---|---|---|
+| 0.0 / 0.2 | 0.3 / 1.3 | 112 / 133 | 0.1 / 0.1 | 10 483 / 13 159 | ~10 600 / 13 265 |
+
+Reranking 30 candidates of up to 512 tokens is about 99% of the time (about 0.35 s per
+pair on this CPU). Loading the models takes about 17.5 s (BGE-M3) and 4.5 s (reranker),
+once per process. Building the index took 409 s for 1,200 chunks.

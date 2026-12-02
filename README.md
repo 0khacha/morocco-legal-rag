@@ -3,7 +3,7 @@
 Retrieval-augmented question answering over Moroccan law, in French, Arabic and Darija.
 Every answer cites the exact article it relies on, or says it could not find one.
 
-> **Status: phase 3 of 9 (chunking).** Nothing answers questions yet. Claims in this README
+> **Status: phase 4 of 9 (retrieval).** Nothing answers questions yet. Claims in this README
 > are limited to what tests or evaluation numbers back up.
 
 ## Principles
@@ -23,8 +23,8 @@ Every answer cites the exact article it relies on, or says it could not find one
 |---|---|---|
 | 1 | Scaffold, tooling, CI | done |
 | 2 | Ingestion + manifest (Code du travail) | done |
-| 3 | Structure-aware chunking + metadata | in progress |
-| 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | planned |
+| 3 | Structure-aware chunking + metadata | done |
+| 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | in progress |
 | 5 | Generation with MockLLM + citation enforcement | planned |
 | 6 | Evaluation harness + golden set | planned |
 | 7 | Remaining laws, Darija handling | planned |
@@ -49,7 +49,7 @@ Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.12 it
     `C:\Program Files\Tesseract-OCR`), set `TESSERACT_CMD` to its full path.
 
 ```bash
-uv sync --frozen
+uv sync --frozen            # add --extra ml for the models (CPU PyTorch, ~1 GB)
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 cp .env.example .env    # optional; defaults work without it
 ```
@@ -70,21 +70,26 @@ Every task has a `make` target and an equivalent `uv` command, so nothing depend
 | Pre-commit | `make precommit` | `uv run pre-commit run --all-files` |
 | Ingest | `make ingest` | `uv run python -m morocco_legal_rag.cli ingest` (`--law`, `--dry-run`, `--preview 1,6`) |
 | Chunk | `make chunk` | `uv run python -m morocco_legal_rag.cli chunk` (`--law`, `--budget 250`, `--preview 39`) |
-| Index | `make index` | `uv run python -m morocco_legal_rag.cli index` |
+| Index | `make index` | `uv run python -m morocco_legal_rag.cli index` (`--fake`: no model) |
+| Search | | `uv run python -m morocco_legal_rag.cli search "…"` (`--verbose`, `--top-k`, `--candidates`) |
+| Smoke set | `make smoke` | `uv run python -m morocco_legal_rag.cli smoke` (writes `samples/phase4_smoke.md`) |
 | Evaluate | `make eval` | `uv run python -m morocco_legal_rag.cli eval` |
 | Serve API | `make serve` | `uv run python -m morocco_legal_rag.cli serve` |
 
 `ingest` reads the PDFs listed in `data/manifest.yaml` from `data/raw/` (not committed: download
 them from the `source_url` of each entry) and writes `data/processed/`; `chunk` then reads `articles.jsonl` and writes `chunks.jsonl`
-(see `docs/DATA.md`). Tests that need those
-PDFs are skipped when they are missing.
+(see `docs/DATA.md`); `index` builds `data/index/` and `data/qdrant/` from the chunks (see
+`docs/RETRIEVAL.md`). `chunk`, `index`, `search` and `smoke` use BGE-M3 and
+bge-reranker-v2-m3, downloaded once at pinned revisions, and need `uv sync --extra ml`.
+Tests that need the PDFs are skipped when they are missing; tests that need the models are
+marked `slow` and run with `uv run pytest -m slow`.
 
 Commands for later phases exit with code 2 and a "not implemented yet" message.
 
 ## Repository layout
 
 ```
-data/          raw/ (gitignored sources) · processed/ · manifest.yaml
+data/          raw/ (gitignored sources) · processed/ · index/ · eval/ · manifest.yaml
 src/morocco_legal_rag/
   ingest/      PDF → text, OCR fallback, AR/FR normalisation
   chunking/    Livre > Titre > Chapitre > Article chunks
@@ -96,7 +101,7 @@ src/morocco_legal_rag/
 eval/          golden set and metrics
 tests/         pytest suite
 app/           demo UI
-docs/          ARCHITECTURE · DATA · EVAL · VERIFY
+docs/          ARCHITECTURE · DATA · RETRIEVAL · EVAL · VERIFY
 ```
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.

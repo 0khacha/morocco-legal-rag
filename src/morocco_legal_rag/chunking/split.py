@@ -17,6 +17,7 @@ Every part is an exact slice ``text[start:end]`` of the article text.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from morocco_legal_rag.ingest.articles import LIST_ITEM
@@ -24,6 +25,9 @@ from morocco_legal_rag.ingest.articles import LIST_ITEM
 DEFAULT_WORD_BUDGET = 250
 _SENTENCE_END = re.compile(r"(?<=[.;؛!?])\s+")
 _WORD = re.compile(r"\S+")
+
+Size = Callable[[str], int]
+"""Measures a piece of text: words by default, or model tokens."""
 
 
 @dataclass(frozen=True)
@@ -67,42 +71,43 @@ def paragraph_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
-def split_article(text: str, budget: int = DEFAULT_WORD_BUDGET) -> list[Part]:
+def split_article(
+    text: str, budget: int = DEFAULT_WORD_BUDGET, size: Size | None = None
+) -> list[Part]:
     """Split one language version of an article.
 
     Args:
         text: The article text, one paragraph per line.
-        budget: Maximum words per part.
+        budget: Maximum size per part.
+        size: How to measure text (default: :func:`word_count`).
 
     Returns:
         The parts in order; one part if the article fits the budget.
     """
+    size = size or word_count
     spans = paragraph_spans(text)
-    if word_count(text) <= budget:
+    if size(text) <= budget:
         return [Part(0, len(text), 0, len(spans))]
-    units = [u for i, span in enumerate(spans) for u in _units(text, span, i, budget)]
+    units = [u for i, span in enumerate(spans) for u in _units(text, span, i, budget, size)]
     groups: list[list[_Unit]] = [[]]
-    words = 0
     for unit in units:
-        size = word_count(text[unit.start : unit.end])
-        if groups[-1] and words + size > budget:
+        if groups[-1] and size(text[groups[-1][0].start : unit.end]) > budget:
             groups.append([])
-            words = 0
         groups[-1].append(unit)
-        words += size
     parts = [Part(g[0].start, g[-1].end, g[0].paragraph, g[-1].paragraph + 1) for g in groups if g]
     return _with_lead_ins(text, parts)
 
 
 def split_aligned(
-    text_a: str, text_b: str, budget: int = DEFAULT_WORD_BUDGET
+    text_a: str, text_b: str, budget: int = DEFAULT_WORD_BUDGET, size: Size | None = None
 ) -> tuple[list[Part], list[Part]] | None:
     """Split two versions with the same paragraphs at the same paragraph boundaries.
 
     Args:
         text_a: One language version, one paragraph per line.
         text_b: The other language version.
-        budget: Maximum words per part, applied to both.
+        budget: Maximum size per part, applied to both.
+        size: How to measure text (default: :func:`word_count`); paragraph sizes are summed.
 
     Returns:
         The parts of each version, with equal counts and equal paragraph ranges; or None when
@@ -112,10 +117,11 @@ def split_aligned(
     spans_a, spans_b = paragraph_spans(text_a), paragraph_spans(text_b)
     if len(spans_a) != len(spans_b):
         return None
-    if word_count(text_a) <= budget and word_count(text_b) <= budget:
+    size = size or word_count
+    if size(text_a) <= budget and size(text_b) <= budget:
         return [Part(0, len(text_a), 0, len(spans_a))], [Part(0, len(text_b), 0, len(spans_b))]
-    words_a = [word_count(text_a[s:e]) for s, e in spans_a]
-    words_b = [word_count(text_b[s:e]) for s, e in spans_b]
+    words_a = [size(text_a[s:e]) for s, e in spans_a]
+    words_b = [size(text_b[s:e]) for s, e in spans_b]
     if max(words_a) > budget or max(words_b) > budget:
         return None
     ranges: list[tuple[int, int]] = []
@@ -135,28 +141,41 @@ def split_aligned(
     return parts(text_a, spans_a), parts(text_b, spans_b)
 
 
-def _units(text: str, span: tuple[int, int], paragraph: int, budget: int) -> list[_Unit]:
+def _units(
+    text: str, span: tuple[int, int], paragraph: int, budget: int, size: Size
+) -> list[_Unit]:
     """A paragraph as one unit, or as sentence (then word) slices if it exceeds the budget."""
     start, end = span
-    if word_count(text[start:end]) <= budget:
+    if size(text[start:end]) <= budget:
         return [_Unit(start, end, paragraph)]
     units: list[_Unit] = []
     cursor = start
     for match in _SENTENCE_END.finditer(text, start, end):
-        units += _word_slices(text, cursor, match.start(), paragraph, budget)
+        units += _word_slices(text, cursor, match.start(), paragraph, budget, size)
         cursor = match.end()
-    units += _word_slices(text, cursor, end, paragraph, budget)
+    units += _word_slices(text, cursor, end, paragraph, budget, size)
     return units
 
 
-def _word_slices(text: str, start: int, end: int, paragraph: int, budget: int) -> list[_Unit]:
-    words = list(_WORD.finditer(text, start, end))
-    if not words:
-        return []
-    return [
-        _Unit(words[i].start(), words[min(i + budget, len(words)) - 1].end(), paragraph)
-        for i in range(0, len(words), budget)
-    ]
+def _word_slices(
+    text: str, start: int, end: int, paragraph: int, budget: int, size: Size
+) -> list[_Unit]:
+    """Cut a span into runs of whole words, each as long as fits the budget."""
+    if size(text[start:end]) <= budget:
+        words = list(_WORD.finditer(text, start, end))
+        return [_Unit(words[0].start(), words[-1].end(), paragraph)] if words else []
+    units: list[_Unit] = []
+    first = last = None
+    for word in _WORD.finditer(text, start, end):
+        if first is not None and last is not None and size(text[first : word.end()]) > budget:
+            units.append(_Unit(first, last, paragraph))
+            first = None
+        if first is None:
+            first = word.start()
+        last = word.end()
+    if first is not None and last is not None:
+        units.append(_Unit(first, last, paragraph))
+    return units
 
 
 def _with_lead_ins(text: str, parts: list[Part]) -> list[Part]:

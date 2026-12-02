@@ -1,0 +1,69 @@
+# Phase 4 retrieval smoke set: a quick sanity check, not the evaluation set (phase 6).
+#
+# expected: article numbers of the Code du travail that answer the query (any of them
+# counts as found). An empty list means the corpus has no answer: those queries show what
+# the top rerank score looks like when nothing is relevant (refusal threshold, phase 5).
+# Each expected article was checked against the text in data/processed/.
+#
+# kind: fr | ar | darija | none
+schema_version: 1
+queries:
+  - id: fr-weekly-hours
+    kind: fr
+    query: "Quelle est la durée normale du travail par semaine ?"
+    expected: ["184"]  # 2288 heures par année ou 44 heures par semaine
+
+  - id: fr-serious-misconduct
+    kind: fr
+    query: "Quelles fautes graves peuvent justifier le licenciement d'un salarié ?"
+    expected: ["39"]
+
+  - id: fr-probation
+    kind: fr
+    query: "Combien dure la période d'essai d'un cadre en contrat à durée indéterminée ?"
+    expected: ["14"]  # trois mois pour les cadres et assimilés
+
+  - id: fr-lookup-152
+    kind: fr
+    query: "Que prévoit l'article 152 ?"
+    expected: ["152"]  # direct lookup
+
+  - id: ar-minimum-age
+    kind: ar
+    query: "ما هو السن الأدنى لتشغيل الأحداث؟"
+    expected: ["143"]  # خمس عشرة سنة كاملة
+
+  - id: ar-annual-leave
+    kind: ar
+    query: "متى يستحق الأجير العطلة السنوية المؤدى عنها؟"
+    expected: ["231"]  # بعد ستة أشهر متصلة من الشغل
+
+  - id: ar-maternity
+    kind: ar
+    query: "كم مدة إجازة الولادة بالنسبة للأجيرة الحامل؟"
+    expected: ["152"]  # أربعة عشر أسبوعا
+
+  - id: ar-lookup-39
+    kind: ar
+    query: "ماذا تنص عليه المادة 39؟"
+    expected: ["39"]  # direct lookup
+
+  - id: darija-weekly-hours
+    kind: darija
+    query: "شحال ديال السوايع ديال الخدمة فالسيمانة؟"
+    expected: ["184"]
+
+  - id: darija-dismissal
+    kind: darija
+    query: "واش يقدر الباطرون يجريني من الخدمة بلا سبب؟"
+    expected: ["35"]  # يمنع فصل الأجير دون مبرر مقبول
+
+  - id: none-theft-penalty
+    kind: none
+    query: "Quelle est la peine prévue pour un vol simple ?"
+    expected: []  # Code pénal, not in the corpus
+
+  - id: none-passport
+    kind: none
+    query: "كيف أجدد جواز السفر؟"
+    expected: []  # administrative procedure, not in the corpus

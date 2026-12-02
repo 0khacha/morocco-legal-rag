@@ -98,7 +98,17 @@ def test_chunk_writes_chunks_report_and_preview(data_dir: Path, tmp_path: Path) 
     assert runner.invoke(app, ["ingest"]).exit_code == 0
     preview = tmp_path / "chunks.md"
     result = runner.invoke(
-        app, ["chunk", "--law", "code-du-travail", "--preview", "39", "--preview-out", str(preview)]
+        app,
+        [
+            "chunk",
+            "--no-tokens",
+            "--law",
+            "code-du-travail",
+            "--preview",
+            "39",
+            "--preview-out",
+            str(preview),
+        ],
     )
     assert result.exit_code == 0, result.output
     out = data_dir / "processed" / "code-du-travail"
@@ -111,6 +121,6 @@ def test_chunk_writes_chunks_report_and_preview(data_dir: Path, tmp_path: Path) 
 
 
 def test_chunk_needs_ingest_first(data_dir: Path) -> None:
-    result = CliRunner().invoke(app, ["chunk"])
+    result = CliRunner().invoke(app, ["chunk", "--no-tokens"])
     assert result.exit_code == 1
     assert "run `mlrag ingest` first" in result.output

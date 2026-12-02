@@ -1,4 +1,5 @@
-"""Language detection and Darija query rewriting.
+"""Query language handling.
 
-Implemented in phase 7.
+``script`` (phase 4) tells Arabic-script from Latin-script queries for BM25 routing.
+Language detection and Darija query rewriting come in phase 7.
 """

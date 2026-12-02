@@ -181,3 +181,31 @@ def test_articles_of_another_law_are_rejected() -> None:
 def test_text_without_a_manifest_entry_is_rejected() -> None:
     with pytest.raises(ValueError, match="no manifest entry"):
         build_chunks([article("1", "أ", "a")], ENTRIES[:1])
+
+
+def test_token_cap_resplits_only_articles_over_the_cap() -> None:
+    long_ar = "\n".join(["كلمة " * 20] * 4).strip()
+    long_fr = "\n".join(["mot " * 20] * 4).strip()
+
+    def count(text: str) -> int:  # pretend every character is a token
+        return len(text)
+
+    articles = [article("1", "أ ب", "a b"), article("2", long_ar, long_fr)]
+    chunks, report = build_chunks(articles, ENTRIES, token_counter=count, token_cap=300)
+    assert report.resplit_for_tokens == ["2"]
+    assert report.token_cap == 300
+    assert all(count(c.embed_text) <= 300 for c in chunks)
+    two = [c for c in chunks if c.metadata.article_number == "2"]
+    assert len(two) > 2
+    assert {c.chunk_id for c in chunks if c.metadata.article_number == "1"} == {
+        f"{LAW}:ar:art-1:p01",
+        f"{LAW}:fr:art-1:p01",
+    }
+    assert sum(report.token_histogram["ar"].values()) == report.chunks["ar"]
+    assert report.max_tokens["fr"] <= 300
+
+
+def test_without_token_counter_the_report_has_no_token_fields() -> None:
+    _, report = build_chunks([article("1", "أ", "a")], ENTRIES)
+    assert report.token_cap is None
+    assert report.token_histogram == {}

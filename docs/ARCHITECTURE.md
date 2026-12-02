@@ -31,9 +31,14 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 | `chunking.split` | Alinéa packing to a word budget, aligned AR/FR splits, list lead-ins | 3 |
 | `chunking.build` | Chunk IDs, `embed_text` headers, metadata, chunking report | 3 |
 | `article_ref` | Canonical article numbers; article references in queries (direct lookup) | 3 |
-| `index`, `retrieve` | Hybrid index, RRF fusion, cross-encoder reranking | 4 |
+| `lang.script` | Query script (Arabic / Latin / mixed) for BM25 routing | 4 |
+| `index.analyzers` | BM25 tokens: Arabic folding + light prefix strip; French accents, elisions, stopwords | 4 |
+| `index.models` | `Embedder` / `Reranker` interfaces: BGE-M3, bge-reranker-v2-m3, and fakes for tests | 4 |
+| `index.store` | Build and open the index (Qdrant + bm25s), index manifest and staleness check | 4 |
+| `retrieve.search` | Lookup, BM25, dense, RRF, rerank, stale-French substitution, stage timings | 4 |
+| `retrieve.smoke` | Retrieval smoke set, with and without the BM25 analyzers | 4 |
 | `generate` | LLM provider interface (`MockLLM`, later `GeminiLLM`), prompts, citation enforcement | 5, 9 |
-| `lang` | Language detection, Darija → MSA/FR query rewriting | 7 |
+| `lang` (rest) | Language detection, Darija → MSA/FR query rewriting | 7 |
 | `api` | FastAPI `/ask`, `/search`, `/health` | 8 |
 
 ## Design decisions
@@ -60,3 +65,9 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
   BM25-indexed.
 - **Named articles bypass semantic search:** a query that names an article ("المادة 39",
   "art. 16 bis") is resolved by article number through `article_ref` and the chunk IDs.
+- **Retrieval stages:** direct article lookup, BM25 on the query's script only, dense on
+  both languages, reciprocal rank fusion (k = 60), then the cross-encoder on the top 30
+  fused candidates. Each stage is timed (`mlrag search --verbose`). See `docs/RETRIEVAL.md`.
+- **No model in CI:** retrieval code depends on `Embedder` / `Reranker` interfaces. CI and
+  the default test run use a hashing embedder and a word-overlap reranker; tests with the
+  real models are marked `slow`. The models need the `ml` extra (CPU-only PyTorch).

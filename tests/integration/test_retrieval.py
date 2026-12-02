@@ -1,0 +1,295 @@
+"""Hybrid retrieval on the Code du travail fixture chunks, with the fake embedder and reranker.
+
+The fixture PDFs are ingested and chunked, then indexed in a temporary directory with
+:class:`HashEmbedder` and :class:`OverlapReranker`, so no model is downloaded (CI). Tests
+with the real BGE-M3 and reranker are marked ``slow``.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+from morocco_legal_rag.chunking.build import build_chunks, write_chunks
+from morocco_legal_rag.cli import app
+from morocco_legal_rag.config import Settings
+from morocco_legal_rag.index.models import HashEmbedder, OverlapReranker
+from morocco_legal_rag.index.store import (
+    IndexUnavailableError,
+    build_index,
+    chunk_files,
+    load_corpus,
+)
+from morocco_legal_rag.ingest.pipeline import ingest_law, sha256_of, write_outputs
+from morocco_legal_rag.manifest import load_manifest
+from morocco_legal_rag.retrieve.search import STAGES, Retriever, format_result
+from morocco_legal_rag.retrieve.smoke import (
+    SmokeQuery,
+    load_smoke_set,
+    run_smoke,
+    write_smoke_report,
+)
+from morocco_legal_rag.schemas import Language
+
+pytestmark = pytest.mark.integration
+
+REPO = Path(__file__).resolve().parents[2]
+FIXTURES = REPO / "tests" / "fixtures"
+LAW = "code-du-travail"
+
+
+class CountingReranker(OverlapReranker):
+    """Overlap reranker that remembers how many texts it scored."""
+
+    def __init__(self) -> None:
+        self.calls: list[int] = []
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        self.calls.append(len(texts))
+        return super().score(query, texts)
+
+
+@pytest.fixture(scope="module")
+def data_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Fixture PDFs ingested, chunked and indexed (fake models) in a temp data dir."""
+    data = tmp_path_factory.mktemp("data")
+    manifest = load_manifest(REPO / "data" / "manifest.yaml")
+    entries = [
+        e.model_copy(
+            update={
+                "file": f"{LAW}/{e.language}.pdf",
+                "sha256": sha256_of(FIXTURES / LAW / f"{e.language}.pdf"),
+            }
+        )
+        for e in manifest.documents
+        if e.law_id == LAW
+    ]
+    result = ingest_law(LAW, entries, FIXTURES)
+    out = write_outputs(result, data / "processed")
+    chunks, report = build_chunks(result.articles, entries)
+    write_chunks(chunks, report, out)
+    (data / "manifest.yaml").write_text(
+        yaml.safe_dump(
+            {"schema_version": 1, "documents": [e.model_dump(mode="json") for e in entries]},
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    settings = _settings(data)
+    build_index(
+        load_corpus(settings.processed_dir),
+        HashEmbedder(),
+        index_dir=settings.index_dir,
+        qdrant_path=settings.qdrant_path,
+        files=chunk_files(settings.processed_dir),
+        ar_prefixes=True,
+        fr_analyzer=True,
+    )
+    return data
+
+
+def _settings(data: Path, **overrides: object) -> Settings:
+    return Settings(
+        data_dir=data, qdrant_path=data / "qdrant", index_dir=data / "index", **overrides
+    )
+
+
+@pytest.fixture
+def retriever(data_dir: Path) -> Iterator[Retriever]:
+    r = Retriever.open(_settings(data_dir), HashEmbedder(), CountingReranker())
+    yield r
+    r.close()
+
+
+def ids(result: object) -> list[str]:
+    return [h.chunk.chunk_id for h in result.hits]  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("query", ["ماذا تنص عليه المادة 39؟", "Que dit l'art. 39 ?"])
+def test_named_article_is_looked_up_first_in_both_languages(
+    retriever: Retriever, query: str
+) -> None:
+    result = retriever.search(query)
+    assert result.article_refs == ["39"]
+    assert ids(result)[:2] == [f"{LAW}:ar:art-39:p01", f"{LAW}:fr:art-39:p01"]
+    assert all(h.lookup for h in result.hits[:2])
+    assert not any(h.lookup for h in result.hits[2:])
+
+
+def test_lookup_returns_every_part_arabic_first(retriever: Retriever) -> None:
+    result = retriever.search("المادة 335")
+    assert ids(result)[:4] == [
+        f"{LAW}:ar:art-335:p01",
+        f"{LAW}:ar:art-335:p02",
+        f"{LAW}:fr:art-335:p01",
+        f"{LAW}:fr:art-335:p02",
+    ]
+
+
+def test_unknown_article_number_falls_back_to_search(retriever: Retriever) -> None:
+    result = retriever.search("article 9999")
+    assert result.article_refs == ["9999"]
+    assert not any(h.lookup for h in result.hits)
+
+
+@pytest.mark.parametrize(
+    ("query", "script", "bm25"),
+    [
+        ("الأخطاء الجسيمة للأجير", "ar", ["bm25_ar"]),
+        ("faute grave du salarié", "fr", ["bm25_fr"]),
+        ("faute grave الأخطاء الجسيمة", "mixed", ["bm25_ar", "bm25_fr"]),
+    ],
+)
+def test_bm25_runs_only_on_the_query_script(
+    retriever: Retriever, query: str, script: str, bm25: list[str]
+) -> None:
+    result = retriever.search(query)
+    assert result.script == script
+    assert sorted(k for k in result.rankings if k.startswith("bm25")) == bm25
+    dense_languages = {retriever.chunks[c].metadata.language for c in result.rankings["dense"]}
+    assert dense_languages == {Language.AR, Language.FR}  # dense always on both
+
+
+def test_arabic_bm25_matches_through_prefixes(retriever: Retriever) -> None:
+    result = retriever.search("بالأخطاء الجسيمة والسرقة")
+    assert f"{LAW}:ar:art-39:p01" in result.rankings["bm25_ar"][:3]
+
+
+def test_french_bm25_matches_through_accents_and_elisions(retriever: Retriever) -> None:
+    result = retriever.search("l'ivresse publique, le vol et l'abus de confiance")
+    assert result.rankings["bm25_fr"][0] == f"{LAW}:fr:art-39:p01"
+
+
+def test_every_stage_is_timed_and_candidates_are_capped(data_dir: Path) -> None:
+    reranker = CountingReranker()
+    retriever = Retriever.open(
+        _settings(data_dir, rerank_candidates=7, top_k=3), HashEmbedder(), reranker
+    )
+    try:
+        result = retriever.search("faute grave du salarié")
+    finally:
+        retriever.close()
+    assert list(result.timings_ms) == list(STAGES)
+    assert all(t >= 0 for t in result.timings_ms.values())
+    assert reranker.calls == [7]
+    assert len(result.hits) == 3
+    scores = [h.score for h in result.hits]
+    assert scores == sorted(scores, reverse=True)  # type: ignore[type-var]
+    assert result.top_score == max(scores)  # type: ignore[type-var]
+
+
+def test_stale_french_hit_brings_its_arabic_counterpart(retriever: Retriever) -> None:
+    french = retriever.chunks[f"{LAW}:fr:art-4:p01"].text
+    result = retriever.search(french, top_k=1)
+    hits = ids(result)
+    assert hits == [f"{LAW}:ar:art-4:p01", f"{LAW}:fr:art-4:p01"]
+    assert result.hits[0].added_for == f"{LAW}:fr:art-4:p01"
+    assert "[French text may be outdated]" in format_result(result)
+
+
+def test_verbose_format_shows_stages_and_ranks(retriever: Retriever) -> None:
+    text = format_result(retriever.search("المادة 39"), verbose=True)
+    assert "latency (ms): lookup" in text
+    assert "rerank" in text
+    assert "[lookup]" in text
+
+
+def test_index_refuses_changed_chunks(data_dir: Path, tmp_path: Path) -> None:
+    settings = _settings(data_dir)
+    chunks_file = settings.processed_dir / LAW / "chunks.jsonl"
+    original = chunks_file.read_bytes()
+    try:
+        chunks_file.write_bytes(original + b"\n")
+        with pytest.raises(IndexUnavailableError, match="chunks changed"):
+            Retriever.open(settings, HashEmbedder(), OverlapReranker())
+    finally:
+        chunks_file.write_bytes(original)
+
+
+def test_smoke_runs_with_and_without_analyzers(data_dir: Path, tmp_path: Path) -> None:
+    queries = [
+        SmokeQuery("ar", "ar", "بالأخطاء الجسيمة والسرقة", ["39"]),
+        SmokeQuery("lookup", "fr", "article 16", ["16"]),
+        SmokeQuery("none", "none", "passeport", []),
+    ]
+    report = run_smoke(queries, _settings(data_dir), HashEmbedder(), OverlapReranker())
+    assert [r.label for r in report.runs] == ["analyzers on", "analyzers off"]
+    on, off = report.runs
+    assert on.rows[1].rank == 1
+    assert on.rows[0].bm25_rank is not None
+    assert on.rows[2].rank is None
+    assert on.recall("rank") == 1.0
+    assert 0.0 <= off.recall("bm25_rank") <= 1.0
+    out = tmp_path / "smoke.md"
+    write_smoke_report(report, out)
+    assert "| article 16 | fr | 16 | 1 |" in out.read_text(encoding="utf-8")
+    saved = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))
+    assert len(saved["runs"]) == 2
+
+
+def test_committed_smoke_set_is_well_formed() -> None:
+    queries = load_smoke_set(REPO / "data" / "eval" / "smoke.yaml")
+    kinds = [q.kind for q in queries]
+    assert kinds.count("fr") >= 3
+    assert kinds.count("ar") >= 3
+    assert kinds.count("darija") >= 2
+    assert kinds.count("none") >= 2
+    assert all(q.expected == [] for q in queries if q.kind == "none")
+    assert all(q.expected for q in queries if q.kind != "none")
+    assert len({q.id for q in queries}) == len(queries)
+
+
+def test_cli_index_search_and_smoke(data_dir: Path, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(tmp_path / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(tmp_path / "index"))
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["search", "--fake", "المادة 39"])
+    assert result.exit_code == 1
+    assert "run `mlrag index` first" in result.output
+
+    result = runner.invoke(app, ["index", "--fake"])
+    assert result.exit_code == 0, result.output
+    assert "with hash-256" in result.output
+
+    result = runner.invoke(app, ["search", "--fake", "-v", "--top-k", "2", "المادة 39"])
+    assert result.exit_code == 0, result.output
+    assert "code-du-travail:ar:art-39:p01" in result.output
+    assert "latency (ms)" in result.output
+
+    smoke_set = tmp_path / "smoke.yaml"
+    smoke_set.write_text(
+        yaml.safe_dump(
+            {"queries": [{"id": "q", "kind": "fr", "query": "article 39", "expected": ["39"]}]}
+        ),
+        encoding="utf-8",
+    )
+    out = tmp_path / "report.md"
+    result = runner.invoke(app, ["smoke", "--fake", "--queries", str(smoke_set), "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert "analyzers on: recall@5 final 100%" in result.output
+    assert out.is_file()
+
+
+def test_rebuilding_with_another_embedder_replaces_the_collection(
+    data_dir: Path, tmp_path: Path
+) -> None:
+    from morocco_legal_rag.schemas import Chunk
+
+    chunks: list[Chunk] = load_corpus(_settings(data_dir).processed_dir)[:5]
+    common = {
+        "index_dir": tmp_path / "index",
+        "qdrant_path": tmp_path / "qdrant",
+        "files": {},
+        "ar_prefixes": True,
+        "fr_analyzer": True,
+    }
+    build_index(chunks, HashEmbedder(dim=16), **common)  # type: ignore[arg-type]
+    manifest = build_index(chunks, HashEmbedder(dim=32), **common)  # type: ignore[arg-type]
+    assert manifest.dim == 32
