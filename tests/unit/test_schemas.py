@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from morocco_legal_rag.schemas import (
     TODO_VERIFY,
+    Chunk,
     ChunkMetadata,
     Language,
     LawStatus,
@@ -53,7 +54,8 @@ def _chunk(**overrides: Any) -> dict[str, Any]:
         "bo_number": TODO_VERIFY,
         "status": "amended",
         "source_url": "https://www.example.gov.ma/doc.pdf",
-        "page": 3,
+        "page_start": 3,
+        "page_end": 3,
     }
     base.update(overrides)
     return base
@@ -122,13 +124,54 @@ class TestChunkMetadata:
     def test_is_immutable(self) -> None:
         chunk = ChunkMetadata.model_validate(_chunk())
         with pytest.raises(ValidationError):
-            chunk.page = 4  # type: ignore[misc]
+            chunk.page_start = 4  # type: ignore[misc]
 
     @pytest.mark.parametrize("page", [0, -1])
     def test_page_is_one_based(self, page: int) -> None:
         with pytest.raises(ValidationError):
-            ChunkMetadata.model_validate(_chunk(page=page))
+            ChunkMetadata.model_validate(_chunk(page_start=page))
 
     def test_empty_article_number_rejected(self) -> None:
         with pytest.raises(ValidationError):
             ChunkMetadata.model_validate(_chunk(article_number="  "))
+
+
+def _indexed(**overrides: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "chunk_id": "example-law:fr:art-12-bis:p01",
+        "part": 1,
+        "part_count": 2,
+        "paragraph_start": 0,
+        "paragraph_end": 3,
+        "text": "Texte.",
+        "search_text": "texte.",
+        "embed_text": "Loi\nArticle 12 bis\n\nTexte.",
+        "text_sha256": "a" * 64,
+        "metadata": _chunk(),
+    }
+    base.update(overrides)
+    return base
+
+
+class TestChunk:
+    def test_valid(self) -> None:
+        chunk = Chunk.model_validate(_indexed())
+        assert chunk.lead_in is None
+        assert chunk.counterpart_ids == []
+
+    @pytest.mark.parametrize(
+        "chunk_id",
+        ["example-law:fr:art-12 bis:p01", "example-law:de:art-12:p01", "example-law:fr:art-12:p1"],
+    )
+    def test_rejects_malformed_ids(self, chunk_id: str) -> None:
+        with pytest.raises(ValidationError):
+            Chunk.model_validate(_indexed(chunk_id=chunk_id))
+
+    @pytest.mark.parametrize("overrides", [{"part": 3}, {"paragraph_end": 0}, {"text": "  "}])
+    def test_rejects_inconsistent_parts(self, overrides: dict[str, Any]) -> None:
+        with pytest.raises(ValidationError):
+            Chunk.model_validate(_indexed(**overrides))
+
+    def test_metadata_page_order(self) -> None:
+        with pytest.raises(ValidationError, match="page_end"):
+            ChunkMetadata.model_validate(_chunk(page_start=4, page_end=3))

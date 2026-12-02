@@ -28,7 +28,9 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 | `ingest.articles` | Article split and Livre > Titre > Chapitre > Section hierarchy | 2 |
 | `ingest.align` | AR/FR pairing and `fr_version_mismatch` | 2 |
 | `ingest.pipeline` | Checksum check, outputs, review preview | 2 |
-| `chunking` | Structure-aware chunks with hierarchy metadata | 3 |
+| `chunking.split` | Alinéa packing to a word budget, aligned AR/FR splits, list lead-ins | 3 |
+| `chunking.build` | Chunk IDs, `embed_text` headers, metadata, chunking report | 3 |
+| `article_ref` | Canonical article numbers; article references in queries (direct lookup) | 3 |
 | `index`, `retrieve` | Hybrid index, RRF fusion, cross-encoder reranking | 4 |
 | `generate` | LLM provider interface (`MockLLM`, later `GeminiLLM`), prompts, citation enforcement | 5, 9 |
 | `lang` | Language detection, Darija → MSA/FR query rewriting | 7 |
@@ -52,3 +54,9 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
   `fr_version_mismatch` flag; generation (phase 5) must answer from the Arabic text for a
   flagged article and say that the French translation may be outdated.
 - **Commit hygiene:** a `commit-msg` hook rejects AI-attribution trailers.
+- **Quote `text`, index `embed_text`:** a chunk's `text` is the exact printed span, so a
+  citation never includes generated context. The heading path, the article number in the
+  chunk's language and the stale-French marker go in `embed_text`, which is embedded and
+  BM25-indexed.
+- **Named articles bypass semantic search:** a query that names an article ("المادة 39",
+  "art. 16 bis") is resolved by article number through `article_ref` and the chunk IDs.

@@ -72,21 +72,83 @@ Every flag carries its reasons. Answers must use the Arabic text for flagged art
 say that the French translation may be outdated. Detection depends on the Arabic footnotes;
 see `docs/VERIFY.md`.
 
-## Chunk metadata (`ChunkMetadata`)
+## Chunks (`data/processed/<law_id>/chunks.jsonl`)
+
+`mlrag chunk` reads `articles.jsonl` and writes `chunks.jsonl` (one `Chunk` per line) and
+`chunk_report.json`. `--preview 39,335 --preview-out samples/phase3_check.md` renders the
+chunks of the listed articles to a UTF-8 Markdown file for review.
+
+### Rules
+
+- One chunk per article and language. An empty text (French art. 256) gives no chunk.
+- An article over the budget (`--budget`, default 250 words) is split by alinéa: consecutive
+  paragraphs are packed up to the budget and a paragraph is never cut, unless it alone is
+  over the budget (then at sentence ends, then by words).
+- When the Arabic and French texts have the same number of paragraphs, both are split at
+  the same paragraph boundaries: part *n* in Arabic is part *n* in French
+  (`aligned_counterpart_id`). Otherwise each is split on its own and only linked at
+  article level (`counterpart_ids`).
+- Lists stay flat, as printed. A part that starts inside a list carries the list's
+  introduction (`lead_in`, the paragraph ending in ":" before the list) in its
+  `embed_text` only.
+
+### Chunk ID
+
+`{law_id}:{lang}:art-{article}:p{part:02d}`, e.g. `code-du-travail:ar:art-39:p01`. A
+suffixed article becomes `art-16-bis`. IDs depend only on structure; `text_sha256` changes
+when the text does. Article numbers use the canonical form of
+`morocco_legal_rag.article_ref` (ASCII digits, optional ` bis` / ` ter` / ` quater`), which
+also parses article references in queries ("article 39", "art. 16 bis", "المادة ٣٩",
+"الفصل 39", "16 مكرر") for direct lookup.
+
+### Text fields
+
+| Field | Content |
+|---|---|
+| `text` | The exact printed span: `text` of the article, sliced. This is what gets quoted |
+| `search_text` | Folded copy of `text` (see `search_text_*` above) |
+| `embed_text` | Header + blank line + `text`; embedded and BM25-indexed, never quoted |
+
+The header has the law title, the heading path (`" > "`-joined), the article number in the
+chunk's language ("المادة 39" / "Article 39"), the part when split ("(الجزء 2/3)" /
+"(partie 2/3)"), "[version 2011, may be outdated]" on French chunks of flagged articles, and
+the carried `lead_in` followed by " …".
+
+### Chunk metadata (`ChunkMetadata`)
 
 `law_id, law_title_fr, law_title_ar, law_number, article_number, hierarchy_path_ar,
-hierarchy_path_fr, language, version_date, bo_number, status, source_url, page, ocr,
-fr_version_mismatch`.
+hierarchy_path_fr, language, version_date, bo_number, status, source_url, page_start,
+page_end, ocr, fr_version_mismatch`. Both hierarchy lists are on every chunk. Version date,
+status, BO number and URL come from the chunk's language entry in the manifest.
+`fr_version_mismatch` is set on both languages' chunks of a flagged article. `page_end` is
+the page where the next part starts (or the article's last page), so it may be one page
+late.
 
-One article per chunk. Long articles are split by alinéa, and each part keeps its parent
-headings in both hierarchy fields.
+### Chunking report (Code du travail, budget 250 words)
+
+`chunk_report.json` lists every count below with the article numbers.
+
+| | Arabic | French |
+|---|---|---|
+| Articles | 589 | 589 (1 empty: art. 256) |
+| Chunks | 600 | 600 |
+| Articles split | 8 (105, 335, 361, 375, 450, 462, 522, 586) | 9 (the same + 533) |
+| Longest chunk (words) | 236 | 249 |
+| Chunks of 0-50 / 51-100 / 101-150 / 151-200 / 201-250 words | 316 / 218 / 42 / 18 / 6 | 234 / 235 / 84 / 24 / 23 |
+
+39 articles have a different number of paragraphs in Arabic and French, so they cannot be
+split at the same boundaries. Only one of them is long enough to split: 533 (French only, 2
+parts; the Arabic is one chunk). The other 38 are single chunks in both languages.
+
+Word counts are whitespace words. Phase 4 replaces them with BGE-M3 token counts and
+re-checks which articles split.
 
 ## OCR
 
 Pages with no text layer (fewer than 20 visible characters) are OCR'd with Tesseract
 (`ara` or `fra`). Pages with a text layer are never OCR'd. Every OCR'd page is logged,
 flagged `ocr: true` in `pages_*.jsonl`, and propagates to `ocr_ar` / `ocr_fr` and the chunk
-metadata. The two Code du travail PDFs need no OCR.
+metadata (`ocr`). The two Code du travail PDFs need no OCR.
 
 ## Corpus
 

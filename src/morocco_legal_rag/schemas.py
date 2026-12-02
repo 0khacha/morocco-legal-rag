@@ -144,7 +144,8 @@ class ChunkMetadata(_Strict):
     bo_number: str | Unverified
     status: LawStatus
     source_url: HttpUrl | Unverified
-    page: int = Field(ge=1)
+    page_start: int = Field(ge=1, description="PDF page where the chunk's text starts.")
+    page_end: int = Field(ge=1, description="PDF page where the chunk's text ends.")
     ocr: bool = Field(default=False, description="True if any of the text came from OCR.")
     fr_version_mismatch: bool = Field(
         default=False, description="The French text may be stale: prefer the Arabic one."
@@ -154,6 +155,12 @@ class ChunkMetadata(_Strict):
     @classmethod
     def _official_source(cls, value: HttpUrl | str) -> HttpUrl | str:
         return value if isinstance(value, str) else _check_official_url(value)
+
+    @model_validator(mode="after")
+    def _page_order(self) -> Self:
+        if self.page_end < self.page_start:
+            raise ValueError("page_end must not be before page_start")
+        return self
 
 
 class ParsedArticle(_Strict):
@@ -219,4 +226,41 @@ class Article(_Strict):
             raise ValueError("an article needs at least one language version")
         if self.fr_version_mismatch != bool(self.fr_mismatch_reasons):
             raise ValueError("fr_version_mismatch must be true exactly when reasons are given")
+        return self
+
+
+class Chunk(_Strict):
+    """One indexed unit (``chunks.jsonl``): an article, or a run of alinéas of a long one.
+
+    ``text`` is the exact printed span of the article it covers. ``embed_text`` adds the
+    context header (law, headings, article number, part) and any carried list lead-in; it
+    is what gets embedded and BM25-indexed, never what gets quoted.
+    """
+
+    chunk_id: str = Field(pattern=r"^[a-z0-9-]+:(ar|fr):art-[0-9]+(-[a-z]+)?:p[0-9]{2}$")
+    part: int = Field(ge=1)
+    part_count: int = Field(ge=1)
+    paragraph_start: int = Field(ge=0, description="First paragraph (line) index, inclusive.")
+    paragraph_end: int = Field(ge=1, description="Last paragraph (line) index, exclusive.")
+    text: str = Field(min_length=1)
+    search_text: str
+    embed_text: str
+    lead_in: str | None = Field(
+        default=None, description="List introduction repeated from an earlier part."
+    )
+    counterpart_ids: list[str] = Field(
+        default_factory=list, description="Chunk IDs of the same article in the other language."
+    )
+    aligned_counterpart_id: str | None = Field(
+        default=None, description="The other language's part with the same paragraphs."
+    )
+    text_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    metadata: ChunkMetadata
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.part > self.part_count:
+            raise ValueError("part must not exceed part_count")
+        if self.paragraph_end <= self.paragraph_start:
+            raise ValueError("paragraph_end must be after paragraph_start")
         return self

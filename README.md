@@ -3,7 +3,7 @@
 Retrieval-augmented question answering over Moroccan law, in French, Arabic and Darija.
 Every answer cites the exact article it relies on, or says it could not find one.
 
-> **Status: phase 2 of 9 (ingestion).** Nothing answers questions yet. Claims in this README
+> **Status: phase 3 of 9 (chunking).** Nothing answers questions yet. Claims in this README
 > are limited to what tests or evaluation numbers back up.
 
 ## Principles
@@ -22,8 +22,8 @@ Every answer cites the exact article it relies on, or says it could not find one
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Scaffold, tooling, CI | done |
-| 2 | Ingestion + manifest (Code du travail) | in progress |
-| 3 | Structure-aware chunking + metadata | planned |
+| 2 | Ingestion + manifest (Code du travail) | done |
+| 3 | Structure-aware chunking + metadata | in progress |
 | 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | planned |
 | 5 | Generation with MockLLM + citation enforcement | planned |
 | 6 | Evaluation harness + golden set | planned |
@@ -69,12 +69,14 @@ Every task has a `make` target and an equivalent `uv` command, so nothing depend
 | All checks | `make check` | lint, then type-check, then test |
 | Pre-commit | `make precommit` | `uv run pre-commit run --all-files` |
 | Ingest | `make ingest` | `uv run python -m morocco_legal_rag.cli ingest` (`--law`, `--dry-run`, `--preview 1,6`) |
+| Chunk | `make chunk` | `uv run python -m morocco_legal_rag.cli chunk` (`--law`, `--budget 250`, `--preview 39`) |
 | Index | `make index` | `uv run python -m morocco_legal_rag.cli index` |
 | Evaluate | `make eval` | `uv run python -m morocco_legal_rag.cli eval` |
 | Serve API | `make serve` | `uv run python -m morocco_legal_rag.cli serve` |
 
 `ingest` reads the PDFs listed in `data/manifest.yaml` from `data/raw/` (not committed: download
-them from the `source_url` of each entry) and writes `data/processed/`. Tests that need those
+them from the `source_url` of each entry) and writes `data/processed/`; `chunk` then reads `articles.jsonl` and writes `chunks.jsonl`
+(see `docs/DATA.md`). Tests that need those
 PDFs are skipped when they are missing.
 
 Commands for later phases exit with code 2 and a "not implemented yet" message.

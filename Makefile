@@ -1,7 +1,7 @@
 # One command per task. Every target is a thin wrapper around `uv run`, so the same
 # commands work without make (see "Tasks" in README.md).
 
-.PHONY: install lint format typecheck test check precommit ingest index eval serve clean
+.PHONY: install lint format typecheck test check precommit ingest chunk index eval serve clean
 
 CLI = uv run python -m morocco_legal_rag.cli
 
@@ -30,6 +30,9 @@ precommit:
 
 ingest:
 	$(CLI) ingest
+
+chunk:
+	$(CLI) chunk
 
 index:
 	$(CLI) index

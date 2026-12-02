@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent / "code-du-travail"
 LAW = "code-du-travail"
 # Regression-test articles: 1, 6, 16, 39 and 517, plus 4 and 256 for fr_version_mismatch.
-ARTICLES = ("1", "4", "6", "16", "39", "256", "517")
+ARTICLES = ("1", "4", "6", "16", "39", "256", "335", "517")
 
 
 def heading_pages(pages: list[PageText], article: ParsedArticle) -> set[int]:

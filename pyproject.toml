@@ -13,16 +13,25 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "bm25s==0.3.17",
+    "numpy==2.5.5",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.3",
     "pymupdf==2.2",
     "pytesseract==0.3.13",
     "pyyaml==6.0.4",
+    "qdrant-client==1.20.0",
     "typer==0.29.3",
 ]
 
 [project.scripts]
 mlrag = "morocco_legal_rag.cli:app"
+
+[project.optional-dependencies]
+ml = [
+    "sentence-transformers==6.3.0",
+    "torch==2.15.0",
+]
 
 [dependency-groups]
 dev = [
@@ -71,6 +80,7 @@ convention = "google"
 # text-processing code and its tests, not look-alike typos (RUF001-RUF003).
 "tests/**" = ["D", "ANN", "RUF001", "RUF002", "RUF003"]
 "src/morocco_legal_rag/ingest/**" = ["RUF001", "RUF002", "RUF003"]
+"src/morocco_legal_rag/index/analyzers.py" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 line-ending = "lf"
@@ -85,7 +95,7 @@ plugins = ["pydantic.mypy"]
 
 # pytesseract ships no type information.
 [[tool.mypy.overrides]]
-module = ["pytesseract", "pytesseract.*"]
+module = ["pytesseract", "pytesseract.*", "bm25s", "bm25s.*", "sentence_transformers.*", "transformers.*"]
 ignore_missing_imports = true
 
 # PyMuPDF's own functions are unannotated; allow calling them from the PDF modules only.
@@ -106,3 +116,12 @@ markers = [
 [tool.coverage.run]
 source = ["morocco_legal_rag"]
 branch = true
+
+# CPU-only PyTorch wheels (the default PyPI Linux wheel bundles CUDA, several GB).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]

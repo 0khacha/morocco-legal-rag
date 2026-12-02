@@ -20,9 +20,10 @@ from pathlib import Path
 
 import pytest
 
+from morocco_legal_rag.chunking.build import ChunkReport, build_chunks
 from morocco_legal_rag.ingest.pipeline import LawIngest, ingest_law, sha256_of
 from morocco_legal_rag.manifest import load_manifest
-from morocco_legal_rag.schemas import Article, Language
+from morocco_legal_rag.schemas import Article, Chunk, Language
 
 pytestmark = pytest.mark.integration
 
@@ -211,3 +212,106 @@ def test_flagged_articles(full: Source) -> None:
     flagged = {n for n, a in full.articles.items() if a.fr_version_mismatch}
     assert {"4", "32", "193", "256"} <= flagged
     assert full.articles["575"].fr_version_mismatch is False  # amended in 2011, in the FR text
+
+
+# --- chunking (run on fixtures and full) ---------------------------------------------------
+
+ART_335_LEAD_IN_AR = "يعاقب بغرامة من 2.000 إلى 5.000 درهم عما يلي:"
+
+
+@dataclass(frozen=True)
+class Chunked:
+    source: Source
+    chunks: dict[str, Chunk]
+    report: ChunkReport
+
+    def parts(self, number: str, language: Language) -> list[Chunk]:
+        prefix = f"{LAW}:{language}:art-{number}:p"
+        return [c for i, c in self.chunks.items() if i.startswith(prefix)]
+
+
+@pytest.fixture(scope="module")
+def chunked(source: Source) -> Chunked:
+    chunks, report = build_chunks(source.ingest.articles, _entries())
+    return Chunked(source, {c.chunk_id: c for c in chunks}, report)
+
+
+@pytest.mark.parametrize("number", ["1", "6", "16", "39", "517"])
+def test_short_articles_are_one_chunk_with_the_exact_text(chunked: Chunked, number: str) -> None:
+    article = chunked.source.articles[number]
+    for language, text in ((Language.AR, article.text_ar), (Language.FR, article.text_fr)):
+        (chunk,) = chunked.parts(number, language)
+        assert chunk.text == text
+        assert chunk.embed_text.endswith("\n\n" + chunk.text)
+        assert chunk.aligned_counterpart_id is not None
+
+
+def test_article_39_chunks(chunked: Chunked) -> None:
+    (ar,) = chunked.parts("39", Language.AR)
+    (fr,) = chunked.parts("39", Language.FR)
+    assert ar.chunk_id == "code-du-travail:ar:art-39:p01"
+    assert ar.aligned_counterpart_id == fr.chunk_id
+    assert "\nالمادة 39\n" in ar.embed_text
+    assert "\nArticle 39\n" in fr.embed_text
+    assert ar.embed_text.startswith("مدونة الشغل\nالكتاب الأول")
+    pages = chunked.source.source_pages(Language.AR, (ar.metadata.page_start, ar.metadata.page_end))
+    assert pages == (21, 22)
+
+
+def test_article_335_is_split_at_the_same_paragraphs_with_the_lead_in(chunked: Chunked) -> None:
+    ar = chunked.parts("335", Language.AR)
+    fr = chunked.parts("335", Language.FR)
+    assert len(ar) == len(fr) == 2
+    for a, f in zip(ar, fr, strict=True):
+        assert a.aligned_counterpart_id == f.chunk_id
+        assert (a.paragraph_start, a.paragraph_end) == (f.paragraph_start, f.paragraph_end)
+    assert ar[0].lead_in is None
+    assert ar[0].text.startswith(ART_335_LEAD_IN_AR)
+    assert ar[1].lead_in == ART_335_LEAD_IN_AR
+    assert ART_335_LEAD_IN_AR not in ar[1].text
+    assert f"المادة 335 (الجزء 2/2)\n{ART_335_LEAD_IN_AR} …\n\n" in ar[1].embed_text
+    assert fr[1].lead_in is not None
+    assert fr[1].lead_in.endswith(":")
+    assert "Article 335 (partie 2/2)" in fr[1].embed_text
+    text = chunked.source.articles["335"].text_ar
+    assert text == "\n".join(c.text for c in ar)
+    first, second = (
+        chunked.source.source_pages(Language.AR, (c.metadata.page_start, c.metadata.page_end))
+        for c in ar
+    )
+    assert (first, second) == ((94, 95), (95, 95))
+
+
+def test_stale_french_chunks_are_marked(chunked: Chunked) -> None:
+    (fr,) = chunked.parts("4", Language.FR)
+    assert "[version 2011, may be outdated]" in fr.embed_text
+    assert fr.metadata.fr_version_mismatch
+    (ar,) = chunked.parts("4", Language.AR)
+    assert ar.metadata.fr_version_mismatch
+    assert "outdated" not in ar.embed_text
+    assert chunked.parts("256", Language.FR) == []
+    assert "256" in chunked.report.empty["fr"]
+    assert chunked.parts("256", Language.AR)[0].counterpart_ids == []
+
+
+def test_chunks_reassemble_into_the_article_text(chunked: Chunked) -> None:
+    for number, article in chunked.source.articles.items():
+        for language, text in ((Language.AR, article.text_ar), (Language.FR, article.text_fr)):
+            parts = chunked.parts(number, language)
+            if not text:
+                assert parts == []
+                continue
+            joined = " ".join(" ".join(c.text.split()) for c in parts)
+            assert joined == " ".join(text.split()), (number, language)
+            assert {c.metadata.article_number for c in parts} == {number}
+
+
+def test_chunk_report_on_the_full_code(full: Source) -> None:
+    _, report = build_chunks(full.ingest.articles, _entries())
+    assert report.articles == 589
+    assert report.empty == {"fr": ["256"]}
+    assert report.chunks["ar"] >= 589
+    assert report.max_words["ar"] <= report.word_budget
+    assert report.max_words["fr"] <= report.word_budget
+    assert "335" in report.split_articles["ar"]
+    assert set(report.independently_split) <= set(report.paragraph_count_differs)

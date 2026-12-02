@@ -13,6 +13,7 @@ data/processed/*
 # Review previews written by `mlrag ingest --preview`
 samples/
 data/qdrant/
+data/index/
 data/cache/
 
 # Python

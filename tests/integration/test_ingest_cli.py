@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 
 from morocco_legal_rag.cli import app
 from morocco_legal_rag.ingest.pipeline import sha256_of
-from morocco_legal_rag.schemas import Article
+from morocco_legal_rag.schemas import Article, Chunk
 
 pytestmark = pytest.mark.integration
 
@@ -91,3 +91,26 @@ def test_checksum_mismatch_stops_ingest(data_dir: Path) -> None:
 def test_unknown_law_is_rejected(data_dir: Path) -> None:
     result = CliRunner().invoke(app, ["ingest", "--law", "nope"])
     assert result.exit_code == 1
+
+
+def test_chunk_writes_chunks_report_and_preview(data_dir: Path, tmp_path: Path) -> None:
+    runner = CliRunner()
+    assert runner.invoke(app, ["ingest"]).exit_code == 0
+    preview = tmp_path / "chunks.md"
+    result = runner.invoke(
+        app, ["chunk", "--law", "code-du-travail", "--preview", "39", "--preview-out", str(preview)]
+    )
+    assert result.exit_code == 0, result.output
+    out = data_dir / "processed" / "code-du-travail"
+    chunks = [Chunk.model_validate_json(line) for line in (out / "chunks.jsonl").open("rb")]
+    assert "code-du-travail:ar:art-39:p01" in {c.chunk_id for c in chunks}
+    report = json.loads((out / "chunk_report.json").read_text(encoding="utf-8"))
+    assert "256" in report["empty"]["fr"]  # the fixtures also cut other articles off
+    assert set(report["word_histogram"]) == {"ar", "fr"}
+    assert "### `code-du-travail:fr:art-39:p01`" in preview.read_text(encoding="utf-8")
+
+
+def test_chunk_needs_ingest_first(data_dir: Path) -> None:
+    result = CliRunner().invoke(app, ["chunk"])
+    assert result.exit_code == 1
+    assert "run `mlrag ingest` first" in result.output
