@@ -1,0 +1,8 @@
+# Normalise all text files to LF in the repository and the working tree,
+# so Windows checkouts and Linux CI produce identical files.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.gif binary

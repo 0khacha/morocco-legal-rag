@@ -1,0 +1,25 @@
+# Provenance of every source file in data/raw/ (validated by morocco_legal_rag.schemas.Manifest).
+#
+# Rules:
+#   - Official sources only (hosts ending in .gov.ma; see OFFICIAL_DOMAIN_SUFFIXES).
+#   - Any fact not checked against the source is written "TODO:verify" and listed in docs/VERIFY.md.
+#   - The Arabic text is authoritative; AR and FR versions share law_id and differ by language.
+#
+# Entry template:
+#   - law_id: code-du-travail
+#     title_fr: ...
+#     title_ar: ...
+#     law_number: TODO:verify
+#     language: ar | fr
+#     file: code-du-travail/ar.pdf        # relative to data/raw/, forward slashes
+#     source_url: https://....gov.ma/...
+#     downloaded_at: YYYY-MM-DD
+#     publication_date: TODO:verify
+#     bo_number: TODO:verify
+#     amending_texts: []
+#     status: in_force | amended | repealed
+#     consolidated: true | false
+#     sha256: <64 hex chars>
+
+schema_version: 1
+documents: []

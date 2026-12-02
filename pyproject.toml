@@ -1,0 +1,93 @@
+[project]
+name = "morocco-legal-rag"
+version = "0.1.0"
+description = "Retrieval-augmented question answering over Moroccan law (FR / AR / Darija) with article-level citations."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Natural Language :: French",
+    "Natural Language :: Arabic",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "pyyaml==6.0.4",
+    "typer==0.29.3",
+]
+
+[project.scripts]
+mlrag = "morocco_legal_rag.cli:app"
+
+[dependency-groups]
+dev = [
+    "detect-secrets==1.5.0",
+    "mypy==2.4.1",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "types-pyyaml==6.0.12.20261122",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/morocco_legal_rag"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "N",        # pep8-naming
+    "SIM",      # simplify
+    "PTH",      # use pathlib, not os.path
+    "D",        # docstrings
+    "ANN",      # type annotations
+    "RUF",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "ANN"]
+
+[tool.ruff.format]
+line-ending = "lf"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["morocco_legal_rag"]
+plugins = ["pydantic.mypy"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config -m 'not slow'"
+markers = [
+    "unit: fast, isolated tests",
+    "integration: tests touching several modules or the filesystem",
+    "slow: tests that download or run ML models (excluded by default)",
+]
+
+[tool.coverage.run]
+source = ["morocco_legal_rag"]
+branch = true
