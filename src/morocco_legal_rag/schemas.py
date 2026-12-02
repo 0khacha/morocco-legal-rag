@@ -19,6 +19,8 @@ TODO_VERIFY: Literal["TODO:verify"] = "TODO:verify"
 
 Unverified = Literal["TODO:verify"]
 
+_LAW_ID = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
+
 OFFICIAL_DOMAIN_SUFFIXES: tuple[str, ...] = (".gov.ma",)
 """Hosts allowed as document sources. Adding a domain requires a documented decision."""
 
@@ -50,6 +52,19 @@ def _check_official_url(url: HttpUrl) -> HttpUrl:
     return url
 
 
+class AmendingText(_Strict):
+    """A law that amended the document, as listed by the document itself.
+
+    Values are copied as printed in the source and stay listed in ``docs/VERIFY.md`` until
+    checked against the Bulletin Officiel.
+    """
+
+    law_number: str = Field(min_length=1, description='As printed, e.g. "19.12".')
+    dahir: str | Unverified = Field(description='Promulgating dahir, e.g. "1.16.121".')
+    bo_number: str | Unverified
+    bo_date: date | Unverified = Field(description="Publication date in the Bulletin Officiel.")
+
+
 class ManifestEntry(_Strict):
     """One downloaded source file, as recorded in ``data/manifest.yaml``.
 
@@ -57,7 +72,7 @@ class ManifestEntry(_Strict):
     ``language``.
     """
 
-    law_id: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    law_id: str = Field(pattern=_LAW_ID)
     title_fr: str | None = None
     title_ar: str | None = None
     law_number: str | Unverified
@@ -67,9 +82,12 @@ class ManifestEntry(_Strict):
     downloaded_at: date
     publication_date: date | Unverified
     bo_number: str | Unverified
-    amending_texts: list[str] = Field(default_factory=list)
+    amending_texts: list[AmendingText] = Field(default_factory=list)
     status: LawStatus
     consolidated: bool
+    version_date: date | Unverified | None = Field(
+        default=None, description="Date a consolidated text is current to, as it states."
+    )
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     @field_validator("file")
@@ -119,15 +137,86 @@ class ChunkMetadata(_Strict):
     law_title_ar: str | None
     law_number: str | Unverified
     article_number: str = Field(min_length=1, description='e.g. "184" or "184 bis".')
-    hierarchy_path: list[str] = Field(description="e.g. ['Livre I', 'Titre II', 'Chapitre 3'].")
+    hierarchy_path_ar: list[str] = Field(description="Arabic headings, outermost first.")
+    hierarchy_path_fr: list[str] = Field(description="French headings, outermost first.")
     language: Language
     version_date: date | Unverified
     bo_number: str | Unverified
     status: LawStatus
     source_url: HttpUrl | Unverified
     page: int = Field(ge=1)
+    ocr: bool = Field(default=False, description="True if any of the text came from OCR.")
+    fr_version_mismatch: bool = Field(
+        default=False, description="The French text may be stale: prefer the Arabic one."
+    )
 
     @field_validator("source_url")
     @classmethod
     def _official_source(cls, value: HttpUrl | str) -> HttpUrl | str:
         return value if isinstance(value, str) else _check_official_url(value)
+
+
+class ParsedArticle(_Strict):
+    """One article of one language version, as split from its PDF."""
+
+    law_id: str = Field(pattern=_LAW_ID)
+    language: Language
+    article_number: str = Field(min_length=1, description='e.g. "1", "184" or "16 bis".')
+    hierarchy_path: list[str] = Field(description="Structural headings, outermost first.")
+    text: str = Field(description="The article text as printed (extraction cleanup only).")
+    search_text: str = Field(description="Folded copy of text, for matching only.")
+    notes: list[str] = Field(
+        default_factory=list, description="Footnotes whose marker appears in the article."
+    )
+    paragraph_pages: list[int] = Field(
+        default_factory=list, description="Start page of each line (paragraph) of text."
+    )
+    page_start: int = Field(ge=1)
+    page_end: int = Field(ge=1)
+    ocr: bool = Field(default=False, description="True if any page of the article was OCR'd.")
+
+    @model_validator(mode="after")
+    def _page_order(self) -> Self:
+        if self.page_end < self.page_start:
+            raise ValueError("page_end must not be before page_start")
+        if len(self.paragraph_pages) != len(self.text.splitlines()):
+            raise ValueError("paragraph_pages needs one page per paragraph of text")
+        return self
+
+
+class Article(_Strict):
+    """One article with its Arabic and French versions side by side (``articles.jsonl``).
+
+    Arabic is authoritative. ``fr_version_mismatch`` marks articles whose French text may
+    not match the Arabic one, because the French source is an older consolidation; answers
+    must then rely on the Arabic text and say that the French one may be outdated.
+    """
+
+    law_id: str = Field(pattern=_LAW_ID)
+    article_number: str = Field(min_length=1)
+    text_ar: str | None
+    text_fr: str | None
+    search_text_ar: str | None
+    search_text_fr: str | None
+    hierarchy_path_ar: list[str]
+    hierarchy_path_fr: list[str]
+    pages_ar: tuple[int, int] | None = Field(description="First and last PDF page, Arabic.")
+    pages_fr: tuple[int, int] | None = Field(description="First and last PDF page, French.")
+    paragraph_pages_ar: list[int] = Field(default_factory=list)
+    paragraph_pages_fr: list[int] = Field(default_factory=list)
+    notes_ar: list[str] = Field(default_factory=list)
+    notes_fr: list[str] = Field(default_factory=list)
+    ocr_ar: bool = False
+    ocr_fr: bool = False
+    fr_version_mismatch: bool
+    fr_mismatch_reasons: list[str] = Field(
+        default_factory=list, description="Why the French text may differ from the Arabic."
+    )
+
+    @model_validator(mode="after")
+    def _has_text(self) -> Self:
+        if self.text_ar is None and self.text_fr is None:
+            raise ValueError("an article needs at least one language version")
+        if self.fr_version_mismatch != bool(self.fr_mismatch_reasons):
+            raise ValueError("fr_version_mismatch must be true exactly when reasons are given")
+        return self

@@ -5,6 +5,9 @@ Run with ``uv run python -m morocco_legal_rag.cli <command>`` or ``make <command
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from morocco_legal_rag import __version__
@@ -37,9 +40,47 @@ def version() -> None:
 
 
 @app.command()
-def ingest() -> None:
-    """Extract and clean text from the files listed in the manifest."""
-    _not_implemented(phase=2)
+def ingest(
+    law: Annotated[
+        str | None, typer.Option(help="Only this law_id (default: every law in the manifest).")
+    ] = None,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Parse but write nothing to data/processed/.")
+    ] = False,
+    preview: Annotated[
+        str | None,
+        typer.Option(help='Comma-separated article numbers to render, e.g. "1,6,16".'),
+    ] = None,
+    preview_out: Annotated[Path, typer.Option(help="Markdown file for --preview.")] = Path(
+        "samples/phase2_check.md"
+    ),
+) -> None:
+    """Extract, split into articles and align the files listed in the manifest."""
+    from morocco_legal_rag.ingest.pipeline import ingest_law, write_outputs, write_preview
+    from morocco_legal_rag.manifest import load_manifest
+
+    settings = Settings()
+    manifest = load_manifest(settings.manifest_path)
+    law_ids = list(dict.fromkeys(d.law_id for d in manifest.documents))
+    if law is not None:
+        if law not in law_ids:
+            typer.echo(f"law_id {law!r} is not in {settings.manifest_path}", err=True)
+            raise typer.Exit(code=1)
+        law_ids = [law]
+    if preview is not None and len(law_ids) != 1:
+        typer.echo("--preview needs a single law: pass --law", err=True)
+        raise typer.Exit(code=1)
+
+    for law_id in law_ids:
+        entries = [d for d in manifest.documents if d.law_id == law_id]
+        result = ingest_law(law_id, entries, settings.raw_dir)
+        if not dry_run:
+            out = write_outputs(result, settings.processed_dir)
+            typer.echo(f"{law_id}: {len(result.articles)} articles written to {out}")
+        if preview is not None:
+            numbers = [n.strip() for n in preview.split(",") if n.strip()]
+            write_preview(result.articles, numbers, preview_out)
+            typer.echo(f"{law_id}: preview of {len(numbers)} articles written to {preview_out}")
 
 
 @app.command()

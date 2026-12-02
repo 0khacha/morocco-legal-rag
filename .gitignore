@@ -6,6 +6,12 @@
 # Data: raw sources are never committed (see data/manifest.yaml for provenance)
 data/raw/*
 !data/raw/.gitkeep
+# Ingestion output: rebuilt by `mlrag ingest` from the manifest and the checksummed raw files
+data/processed/*
+!data/processed/.gitkeep
+
+# Review previews written by `mlrag ingest --preview`
+samples/
 data/qdrant/
 data/cache/
 

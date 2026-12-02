@@ -3,7 +3,7 @@
 Retrieval-augmented question answering over Moroccan law, in French, Arabic and Darija.
 Every answer cites the exact article it relies on, or says it could not find one.
 
-> **Status: phase 1 of 9 (scaffold).** Nothing answers questions yet. Claims in this README
+> **Status: phase 2 of 9 (ingestion).** Nothing answers questions yet. Claims in this README
 > are limited to what tests or evaluation numbers back up.
 
 ## Principles
@@ -22,7 +22,7 @@ Every answer cites the exact article it relies on, or says it could not find one
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Scaffold, tooling, CI | done |
-| 2 | Ingestion + manifest (Code du travail) | planned |
+| 2 | Ingestion + manifest (Code du travail) | in progress |
 | 3 | Structure-aware chunking + metadata | planned |
 | 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | planned |
 | 5 | Generation with MockLLM + citation enforcement | planned |
@@ -34,6 +34,19 @@ Every answer cites the exact article it relies on, or says it could not find one
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.12 itself.
+
+### System requirements
+
+- **Tesseract OCR 5** with the Arabic (`ara`) and French (`fra`) language data. It is only
+  used for PDF pages that have no text layer; the current corpus needs none. Without it,
+  ingesting a scanned page fails with a clear error, and the OCR tests are skipped.
+  - Windows: install from [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki),
+    then put `ara.traineddata` and `fra.traineddata` from
+    [tessdata](https://github.com/tesseract-ocr/tessdata) in its `tessdata` folder.
+  - Debian/Ubuntu: `sudo apt install tesseract-ocr tesseract-ocr-ara tesseract-ocr-fra`
+  - macOS: `brew install tesseract tesseract-lang`
+  - Check with `tesseract --list-langs`. If the binary is not on `PATH` (or in
+    `C:\Program Files\Tesseract-OCR`), set `TESSERACT_CMD` to its full path.
 
 ```bash
 uv sync --frozen
@@ -55,10 +68,14 @@ Every task has a `make` target and an equivalent `uv` command, so nothing depend
 | Test | `make test` | `uv run pytest --cov --cov-report=term-missing` |
 | All checks | `make check` | lint, then type-check, then test |
 | Pre-commit | `make precommit` | `uv run pre-commit run --all-files` |
-| Ingest | `make ingest` | `uv run python -m morocco_legal_rag.cli ingest` |
+| Ingest | `make ingest` | `uv run python -m morocco_legal_rag.cli ingest` (`--law`, `--dry-run`, `--preview 1,6`) |
 | Index | `make index` | `uv run python -m morocco_legal_rag.cli index` |
 | Evaluate | `make eval` | `uv run python -m morocco_legal_rag.cli eval` |
 | Serve API | `make serve` | `uv run python -m morocco_legal_rag.cli serve` |
+
+`ingest` reads the PDFs listed in `data/manifest.yaml` from `data/raw/` (not committed: download
+them from the `source_url` of each entry) and writes `data/processed/`. Tests that need those
+PDFs are skipped when they are missing.
 
 Commands for later phases exit with code 2 and a "not implemented yet" message.
 
