@@ -215,8 +215,8 @@ def test_index_refuses_changed_chunks(data_dir: Path, tmp_path: Path) -> None:
 
 def test_smoke_runs_with_and_without_analyzers(data_dir: Path, tmp_path: Path) -> None:
     queries = [
-        SmokeQuery("ar", "ar", "بالأخطاء الجسيمة والسرقة", ["39"]),
-        SmokeQuery("lookup", "fr", "article 16", ["16"]),
+        SmokeQuery("ar", "ar", "بالأخطاء الجسيمة والسرقة", ["code-du-travail:39"]),
+        SmokeQuery("lookup", "fr", "article 16", ["code-du-travail:16"]),
         SmokeQuery("none", "none", "passeport", []),
     ]
     report = run_smoke(queries, _settings(data_dir), HashEmbedder(), OverlapReranker())
@@ -229,7 +229,7 @@ def test_smoke_runs_with_and_without_analyzers(data_dir: Path, tmp_path: Path) -
     assert 0.0 <= off.recall("bm25_rank") <= 1.0
     out = tmp_path / "smoke.md"
     write_smoke_report(report, out)
-    assert "| article 16 | fr | 16 | 1 |" in out.read_text(encoding="utf-8")
+    assert "| article 16 | fr | code-du-travail:16 | 1 |" in out.read_text(encoding="utf-8")
     saved = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))
     assert len(saved["runs"]) == 2
 
@@ -268,7 +268,16 @@ def test_cli_index_search_and_smoke(data_dir: Path, tmp_path: Path, monkeypatch)
     smoke_set = tmp_path / "smoke.yaml"
     smoke_set.write_text(
         yaml.safe_dump(
-            {"queries": [{"id": "q", "kind": "fr", "query": "article 39", "expected": ["39"]}]}
+            {
+                "queries": [
+                    {
+                        "id": "q",
+                        "kind": "fr",
+                        "query": "article 39",
+                        "expected": ["code-du-travail:39"],
+                    }
+                ]
+            }
         ),
         encoding="utf-8",
     )
@@ -349,10 +358,13 @@ def test_darija_query_is_searched_as_typed_and_rewritten(data_dir: Path, tmp_pat
     assert result.darija.is_darija
     assert result.darija.rewritten == "شحال ديال الساعات ديال الشغل الأسبوع؟"
     assert {"bm25_ar", "bm25_ar_rewritten", "dense", "dense_rewritten"} <= set(result.rankings)
-    assert reranker.queries == [result.darija.rewritten]
+    # Each candidate keeps its best score against the query as typed and its rewrite.
+    assert reranker.queries == [DARIJA_HOURS, result.darija.rewritten]
+    assert result.rewritten == result.darija.rewritten
+    assert result.rewrite_kinds == ["darija"]
     text = format_result(result, verbose=True)
     assert "is_darija: True" in text
-    assert "rewritten: شحال ديال الساعات" in text
+    assert "rewritten query: شحال ديال الساعات" in text
 
 
 def test_unreviewed_lexicon_detects_but_does_not_rewrite(data_dir: Path, tmp_path: Path) -> None:
@@ -367,7 +379,9 @@ def test_unreviewed_lexicon_detects_but_does_not_rewrite(data_dir: Path, tmp_pat
     assert result.darija.is_darija
     assert result.darija.rewritten is None
     assert not any(k.endswith("_rewritten") for k in result.rankings)
-    assert "not rewritten (no reviewed lexicon term)" in format_result(result, verbose=True)
+    text = format_result(result, verbose=True)
+    assert "not rewritten as Darija (no reviewed lexicon term)" in text
+    assert "rewritten query: none" in text
 
 
 def test_cli_ask_answers_refuses_and_retries(data_dir: Path, tmp_path: Path, monkeypatch) -> None:
@@ -538,3 +552,274 @@ def test_cli_samples_runs_smoke_and_answers_in_one_process(
     assert "attempt 2: rejected" in text
     assert "Darija lexicon:" in text
     assert smoke_out.is_file()
+
+
+def test_cli_golden_checks_and_renders_a_batch(data_dir: Path, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    path = tmp_path / "golden.yaml"
+    entries = [
+        {
+            "id": "g001",
+            "question": "Est-ce que le vol au travail est une faute grave ?",
+            "language": "fr",
+            "expected_articles": ["code-du-travail:39"],
+            "key_facts": ["le vol"],
+            "type": "single",
+        }
+    ]
+    path.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    out = tmp_path / "batch1.md"
+    runner = CliRunner()
+    result = runner.invoke(app, ["golden", "--path", str(path), "--batch", "1", "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert "1 entries, 0 reviewed" in result.output
+    assert "## g001 · fr · single · draft" in out.read_text(encoding="utf-8")
+
+    from morocco_legal_rag.chunking.build import read_articles
+
+    art39 = next(
+        a
+        for a in read_articles(data_dir / "processed" / LAW / "articles.jsonl")
+        if a.article_number == "39"
+    )
+    entries[0]["question"] = " ".join((art39.text_fr or "").split()[:8])  # copied
+    entries.append(
+        {
+            **entries[0],
+            "id": "g002",
+            "question": "Question sur un article absent ?",
+            "expected_articles": ["code-du-travail:9999"],
+        }
+    )
+    path.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    result = runner.invoke(app, ["golden", "--path", str(path)])
+    assert result.exit_code == 1
+    assert "g001: leak: art. code-du-travail:39:" in result.output
+    assert "g002: article code-du-travail:9999 is not in the corpus" in result.output
+
+
+def test_cli_eval_needs_reviewed_entries_or_drafts(
+    data_dir: Path, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    golden = tmp_path / "golden.yaml"
+    entries = [
+        {
+            "id": "g001",
+            "question": "Que dit l'article 39 ?",
+            "language": "fr",
+            "expected_articles": ["code-du-travail:39"],
+            "key_facts": ["fautes graves"],
+            "type": "named_article",
+        },
+        {
+            "id": "g002",
+            "question": "Quel est le prix d'un passeport ?",
+            "language": "fr",
+            "expected_articles": [],
+            "key_facts": [],
+            "type": "no_answer",
+        },
+    ]
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    runner = CliRunner()
+    result = runner.invoke(app, ["eval", "--fake", "--golden", str(golden)])
+    assert result.exit_code == 1
+    assert "no reviewed golden entries" in result.output
+
+    out = tmp_path / "results"
+    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts", "--out-dir", str(out)]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert "PROVISIONAL" in result.output
+    text = (out / "eval.md").read_text(encoding="utf-8")
+    assert text.startswith("> **PROVISIONAL")
+    assert "| g001 | fr | named_article | code-du-travail:39 | code-du-travail:39" in text
+    saved = json.loads((out / "eval.json").read_text(encoding="utf-8"))
+    assert saved["provisional"] is True
+    assert saved["summary"]["by_type"]["named_article"]["recall@5_final"] == 1.0
+    assert all(r["generation_refused"] is not None for r in saved["rows"])
+    assert set(saved["summary"]["threshold_sweep"][0]["by_language"]) == {"fr"}
+    assert "By language (correct refusal / false refusal" in text
+
+    entries[0]["status"] = "reviewed"
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    result = runner.invoke(
+        app, ["eval", "--fake", "--golden", str(golden), "--out-dir", str(out), "--label", "rev"]
+    )
+    assert result.exit_code == 0, result.output
+    assert "PROVISIONAL" not in result.output
+    assert json.loads((out / "eval-rev.json").read_text(encoding="utf-8"))["used"] == 1
+
+
+def test_rerank_of_cached_candidates_matches_search(retriever: Retriever, tmp_path: Path) -> None:
+    from morocco_legal_rag.retrieve.cache import CandidateCache
+
+    queries = ["Que dit l'article 39 ?", "durée du travail par semaine", "عقد الشغل"]
+    cache = CandidateCache(tmp_path / "c.jsonl")
+    for query in queries:
+        cache.put(query, retriever.candidates(query))
+    reloaded = CandidateCache(tmp_path / "c.jsonl")
+    for query in queries:
+        direct = retriever.search(query, rerank_candidates=5)
+        found = reloaded.get(query)
+        assert found is not None
+        cached = retriever.rerank(found, rerank_candidates=5)
+        assert [h.chunk.chunk_id for h in cached.hits] == [h.chunk.chunk_id for h in direct.hits]
+        assert cached.candidate_scores == direct.candidate_scores
+    assert reloaded.hits == 3
+    assert reloaded.misses == 0
+
+
+def test_cli_eval_second_run_reuses_the_cache(data_dir: Path, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    golden = tmp_path / "golden.yaml"
+    entries = [
+        {
+            "id": "g001",
+            "question": "durée du travail par semaine",
+            "language": "fr",
+            "expected_articles": ["code-du-travail:184"],
+            "key_facts": ["44 heures"],
+            "type": "single",
+        }
+    ]
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts"]
+    args += ["--out-dir", str(tmp_path)]
+    runner = CliRunner()
+    first = runner.invoke(app, args)
+    assert first.exit_code == 0, first.output
+    assert "embedding model is not loaded" not in first.output
+    second = runner.invoke(app, [*args, "--candidates", "3", "--label", "c3"])
+    assert second.exit_code == 0, second.output
+    assert "embedding model is not loaded" in second.output
+    saved = json.loads((tmp_path / "eval-c3.json").read_text(encoding="utf-8"))
+    assert saved["settings"]["rerank_candidates"] == 3
+
+
+def test_cache_records_its_depth(retriever: Retriever, tmp_path: Path) -> None:
+    from morocco_legal_rag.retrieve.cache import CandidateCache, cache_meta
+
+    path = tmp_path / "c.jsonl"
+    cache = CandidateCache(path, cache_meta(retriever.settings))
+    cache.put("k", retriever.candidates("durée du travail"))
+    first = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+    assert first["meta"]["fused_depth"] == retriever.settings.retrieve_top_n
+    assert CandidateCache(path).meta == first["meta"]
+    assert "k" in CandidateCache(path)
+
+
+def test_cli_eval_candidates_only_fills_the_cache(
+    data_dir: Path, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    golden = tmp_path / "golden.yaml"
+    entries = [
+        {
+            "id": "g001",
+            "question": "repos hebdomadaire candidates-only",
+            "language": "fr",
+            "expected_articles": ["code-du-travail:184"],
+            "key_facts": ["44 heures"],
+            "type": "single",
+        }
+    ]
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts", "--candidates-only"]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert "candidates: 1 computed, 0 already cached" in result.output
+    assert (data_dir / "cache" / "eval_candidates-fake.jsonl").is_file()
+    again = CliRunner().invoke(app, args)
+    assert "candidates: 0 computed, 1 already cached" in again.output
+
+
+def test_cli_eval_resumes_after_an_interruption(
+    data_dir: Path, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    golden = tmp_path / "golden.yaml"
+    entries = [
+        {
+            "id": f"g00{n}",
+            "question": q,
+            "language": "fr",
+            "expected_articles": ["code-du-travail:184"],
+            "key_facts": ["44 heures"],
+            "type": "single",
+        }
+        for n, q in enumerate(["heures de travail resume", "congé payé resume"], start=1)
+    ]
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    args = [
+        "eval",
+        "--fake",
+        "--golden",
+        str(golden),
+        "--include-drafts",
+        "--label",
+        "resume",
+        "--out-dir",
+        str(tmp_path),
+    ]
+    rows = data_dir / "cache" / "eval_rows-resume-fake.jsonl"
+    calls = {"n": 0}
+
+    from morocco_legal_rag.evaluation import harness
+
+    real = harness.evaluate_entry
+
+    def flaky(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise KeyboardInterrupt
+        return real(*a, **k)
+
+    monkeypatch.setattr(harness, "evaluate_entry", flaky)
+    first = CliRunner().invoke(app, args)
+    assert first.exit_code != 0
+    assert len(rows.read_text(encoding="utf-8").splitlines()) == 2  # meta + g001
+    second = CliRunner().invoke(app, args)
+    assert second.exit_code == 0, second.output
+    assert calls["n"] == 3  # only g002 recomputed
+    assert json.loads((tmp_path / "eval-resume.json").read_text(encoding="utf-8"))["used"] == 2
+    third = CliRunner().invoke(app, args)  # every row saved: re-renders without recomputing
+    assert third.exit_code == 0
+    assert calls["n"] == 3
+    CliRunner().invoke(app, [*args, "--fresh"])
+    assert calls["n"] == 5
+
+
+def test_long_question_is_searched_as_typed_and_condensed(data_dir: Path) -> None:
+    from morocco_legal_rag.retrieve.rewrite import MockRewriter
+
+    query = (
+        "Je suis RH et je prépare les plannings de toute l'équipe pour le mois prochain : "
+        "quelle est la durée normale du travail par semaine ?"
+    )
+    retriever = Retriever.open(
+        _settings(data_dir, rewrite_condense=True), HashEmbedder(), CountingReranker()
+    )
+    try:
+        condensed = retriever.search(query)
+        retriever.rewriter = MockRewriter(condense=False)
+        plain = retriever.search(query)
+    finally:
+        retriever.close()
+    assert condensed.rewritten == "quelle est la durée normale du travail par semaine ?"
+    assert condensed.rewrite_kinds == ["condensed"]
+    assert {"bm25_fr_rewritten", "dense_rewritten"} <= set(condensed.rankings)
+    assert plain.rewritten is None and "dense_rewritten" not in plain.rankings
+    # The rewrite only adds evidence: no candidate scores lower than with the query alone.
+    shared = set(condensed.candidate_scores) & set(plain.candidate_scores)
+    assert shared
+    assert all(condensed.candidate_scores[c] >= plain.candidate_scores[c] for c in shared)

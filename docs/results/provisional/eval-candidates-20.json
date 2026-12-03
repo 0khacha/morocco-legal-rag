@@ -1,0 +1,6921 @@
+{
+ "created_at": "2026-12-03T14:16:34+00:00",
+ "provisional": true,
+ "golden_total": 100,
+ "golden_reviewed": 0,
+ "golden_draft": 100,
+ "used": 100,
+ "include_drafts": true,
+ "include_unreviewed_lexicon": false,
+ "lexicon": "0 of 46 entries reviewed",
+ "settings": {
+  "embedder": "BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+  "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+  "rerank_candidates": 20,
+  "rerank_max_tokens": 256,
+  "top_k": 5,
+  "refusal_threshold": 0.2,
+  "torch_threads": 8,
+  "bm25_ar_prefixes": true,
+  "bm25_fr_analyzer": true,
+  "llm": "mock"
+ },
+ "peak_ram_mib": 3187.640625,
+ "label": "candidates-20",
+ "cache": {
+  "hits": 4,
+  "misses": 0
+ },
+ "summary": {
+  "overall": {
+   "questions": 100,
+   "answerable": 90,
+   "no_answer": 10,
+   "mrr": 0.7594444444444444,
+   "full_recall@5_multi": 0.5454545454545454,
+   "multi_questions": 11,
+   "correct_refusal_rate": 1.0,
+   "false_refusal_rate": 0.37777777777777777,
+   "citation_accuracy": 0.8035714285714286,
+   "key_fact_coverage": 0.411214953271028,
+   "recall@5_bm25": 0.45555555555555555,
+   "recall@5_dense": 0.7666666666666667,
+   "recall@5_fused": 0.7222222222222222,
+   "recall@5_final": 0.8777777777777778
+  },
+  "by_language": {
+   "ar": {
+    "questions": 45,
+    "answerable": 40,
+    "no_answer": 5,
+    "mrr": 0.8175000000000001,
+    "full_recall@5_multi": 0.3333333333333333,
+    "multi_questions": 6,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.225,
+    "citation_accuracy": 0.8387096774193549,
+    "key_fact_coverage": 0.47368421052631576,
+    "recall@5_bm25": 0.475,
+    "recall@5_dense": 0.825,
+    "recall@5_fused": 0.725,
+    "recall@5_final": 0.925
+   },
+   "darija": {
+    "questions": 10,
+    "answerable": 10,
+    "no_answer": 0,
+    "mrr": 0.375,
+    "full_recall@5_multi": 0.0,
+    "multi_questions": 1,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.9,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 1.0,
+    "recall@5_bm25": 0.3,
+    "recall@5_dense": 0.3,
+    "recall@5_fused": 0.3,
+    "recall@5_final": 0.5
+   },
+   "fr": {
+    "questions": 45,
+    "answerable": 40,
+    "no_answer": 5,
+    "mrr": 0.7975,
+    "full_recall@5_multi": 1.0,
+    "multi_questions": 4,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.4,
+    "citation_accuracy": 0.75,
+    "key_fact_coverage": 0.32653061224489793,
+    "recall@5_bm25": 0.475,
+    "recall@5_dense": 0.825,
+    "recall@5_fused": 0.825,
+    "recall@5_final": 0.925
+   }
+  },
+  "by_type": {
+   "multi_article": {
+    "questions": 11,
+    "answerable": 11,
+    "no_answer": 0,
+    "mrr": 0.7227272727272728,
+    "full_recall@5_multi": 0.5454545454545454,
+    "multi_questions": 11,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.45454545454545453,
+    "citation_accuracy": 0.8333333333333334,
+    "key_fact_coverage": 0.0625,
+    "recall@5_bm25": 0.5454545454545454,
+    "recall@5_dense": 0.8181818181818182,
+    "recall@5_fused": 0.8181818181818182,
+    "recall@5_final": 0.9090909090909091
+   },
+   "named_article": {
+    "questions": 10,
+    "answerable": 10,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 0.47058823529411764,
+    "recall@5_bm25": 0.7,
+    "recall@5_dense": 0.6,
+    "recall@5_fused": 0.8,
+    "recall@5_final": 1.0
+   },
+   "no_answer": {
+    "questions": 10,
+    "answerable": 0,
+    "no_answer": 10,
+    "mrr": null,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": null,
+    "citation_accuracy": null,
+    "key_fact_coverage": null,
+    "recall@5_bm25": null,
+    "recall@5_dense": null,
+    "recall@5_fused": null,
+    "recall@5_final": null
+   },
+   "single": {
+    "questions": 69,
+    "answerable": 69,
+    "no_answer": 0,
+    "mrr": 0.7304347826086957,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.42028985507246375,
+    "citation_accuracy": 0.75,
+    "key_fact_coverage": 0.47297297297297297,
+    "recall@5_bm25": 0.4057971014492754,
+    "recall@5_dense": 0.782608695652174,
+    "recall@5_fused": 0.6956521739130435,
+    "recall@5_final": 0.855072463768116
+   }
+  },
+  "threshold_sweep": [
+   {
+    "threshold": 0.0,
+    "correct_refusal_rate": 0.0,
+    "false_refusal_rate": 0.0,
+    "false_refusal_rate_non_darija": 0.0,
+    "darija_refused": 0.0
+   },
+   {
+    "threshold": 0.005,
+    "correct_refusal_rate": 0.3,
+    "false_refusal_rate": 0.14444444444444443,
+    "false_refusal_rate_non_darija": 0.05,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.01,
+    "correct_refusal_rate": 0.5,
+    "false_refusal_rate": 0.16666666666666666,
+    "false_refusal_rate_non_darija": 0.075,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.02,
+    "correct_refusal_rate": 0.7,
+    "false_refusal_rate": 0.18888888888888888,
+    "false_refusal_rate_non_darija": 0.1,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.05,
+    "correct_refusal_rate": 0.9,
+    "false_refusal_rate": 0.24444444444444444,
+    "false_refusal_rate_non_darija": 0.1625,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.1,
+    "correct_refusal_rate": 0.9,
+    "false_refusal_rate": 0.32222222222222224,
+    "false_refusal_rate_non_darija": 0.25,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.15,
+    "correct_refusal_rate": 0.9,
+    "false_refusal_rate": 0.3333333333333333,
+    "false_refusal_rate_non_darija": 0.2625,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.2,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.36666666666666664,
+    "false_refusal_rate_non_darija": 0.3,
+    "darija_refused": 0.9
+   },
+   {
+    "threshold": 0.3,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.4222222222222222,
+    "false_refusal_rate_non_darija": 0.35,
+    "darija_refused": 1.0
+   },
+   {
+    "threshold": 0.4,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.5,
+    "false_refusal_rate_non_darija": 0.4375,
+    "darija_refused": 1.0
+   },
+   {
+    "threshold": 0.5,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.5555555555555556,
+    "false_refusal_rate_non_darija": 0.5,
+    "darija_refused": 1.0
+   }
+  ],
+  "candidate_recall@5": {
+   "5": 0.7444444444444445,
+   "10": 0.7888888888888889,
+   "15": 0.8777777777777778,
+   "20": 0.8777777777777778
+  },
+  "latency_ms": {
+   "bm25": {
+    "median": 0.39170001400634646,
+    "p90": 0.462740019429475
+   },
+   "dense": {
+    "median": 178.8844499969855,
+    "p90": 198.23594001936723
+   },
+   "fusion": {
+    "median": 0.03610001294873655,
+    "p90": 0.04141002427786589
+   },
+   "lookup": {
+    "median": 0.01999997766688466,
+    "p90": 0.03543997881934044
+   },
+   "rerank": {
+    "median": 7942.453250027029,
+    "p90": 10130.6243500032
+   },
+   "total": {
+    "median": 7763.406750018476,
+    "p90": 10325.878220010782
+   }
+  },
+  "false_refusals": {
+   "count": 34,
+   "answerable": 90,
+   "by_cause": {
+    "darija": 9,
+    "generation": 1,
+    "low_score_correct": 20,
+    "wrong_article": 4
+   },
+   "by_language": {
+    "ar": 9,
+    "darija": 9,
+    "fr": 16
+   },
+   "by_type": {
+    "multi_article": 5,
+    "single": 29
+   },
+   "by_language_and_cause": {
+    "ar/low_score_correct": 7,
+    "ar/wrong_article": 2,
+    "darija/darija": 9,
+    "fr/generation": 1,
+    "fr/low_score_correct": 13,
+    "fr/wrong_article": 2
+   },
+   "worst": [
+    {
+     "id": "g080",
+     "language": "darija",
+     "type": "single",
+     "question": "تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟",
+     "expected": [
+      "269"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-274:p01",
+       "article": "274",
+       "score": 2.986049407026446e-05
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-201:p01",
+       "article": "201",
+       "score": 2.8100573851398958e-05
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-19:p01",
+       "article": "19",
+       "score": 2.6258691526794278e-05
+      }
+     ]
+    },
+    {
+     "id": "g084",
+     "language": "darija",
+     "type": "single",
+     "question": "الشاف ديالي كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟",
+     "expected": [
+      "40"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-39:p01",
+       "article": "39",
+       "score": 7.402730320118492e-05
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-62:p01",
+       "article": "62",
+       "score": 4.639075414918679e-05
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-36:p01",
+       "article": "36",
+       "score": 4.1443230546145545e-05
+      }
+     ]
+    },
+    {
+     "id": "g081",
+     "language": "darija",
+     "type": "single",
+     "question": "كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟",
+     "expected": [
+      "231"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:fr:art-261:p01",
+       "article": "261",
+       "score": 8.799820358764751e-05
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-237:p01",
+       "article": "237",
+       "score": 7.580313125311629e-05
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-233:p01",
+       "article": "233",
+       "score": 6.779429658260486e-05
+      }
+     ]
+    },
+    {
+     "id": "g077",
+     "language": "darija",
+     "type": "single",
+     "question": "شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟",
+     "expected": [
+      "184"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-202:p01",
+       "article": "202",
+       "score": 0.0005574200530418337
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-161:p01",
+       "article": "161",
+       "score": 0.000439589327695012
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-199:p01",
+       "article": "199",
+       "score": 0.0002598440816894694
+      }
+     ]
+    },
+    {
+     "id": "g083",
+     "language": "darija",
+     "type": "single",
+     "question": "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟",
+     "expected": [
+      "143"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-4:p01",
+       "article": "4",
+       "score": 0.0008729179809786698
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-195:p01",
+       "article": "195",
+       "score": 0.0008541945723739884
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-175:p01",
+       "article": "175",
+       "score": 0.0006895064007528629
+      }
+     ]
+    }
+   ],
+   "worst_non_darija": [
+    {
+     "id": "g045",
+     "language": "fr",
+     "type": "single",
+     "question": "J'ai signé ma fiche de paie en écrivant que je l'approuvais, mais il manque une prime. Ai-je perdu le droit de la réclamer ?",
+     "expected": [
+      "370"
+     ],
+     "cause": "wrong_article",
+     "refusal_kind": "not_found",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:fr:art-361:p01",
+       "article": "361",
+       "score": 0.0026044186869575913
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-389:p01",
+       "article": "389",
+       "score": 0.0023019274349950574
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-350:p01",
+       "article": "350",
+       "score": 0.0016476089482379802
+      }
+     ]
+    },
+    {
+     "id": "g046",
+     "language": "fr",
+     "type": "single",
+     "question": "J'ai quitté mon travail il y a trois ans et je n'ai jamais touché ma dernière paie. Puis-je encore la réclamer ?",
+     "expected": [
+      "395"
+     ],
+     "cause": "wrong_article",
+     "refusal_kind": "not_found",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:fr:art-270:p01",
+       "article": "270",
+       "score": 0.004412791897345332
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-41:p01",
+       "article": "41",
+       "score": 0.004284752243083371
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-351:p01",
+       "article": "351",
+       "score": 0.0023278089783030686
+      }
+     ]
+    },
+    {
+     "id": "g068",
+     "language": "ar",
+     "type": "single",
+     "question": "يريد صاحب الشركة أن يدفع لي جزءا من الأجر بالأورو. هل يجوز له ذلك؟",
+     "expected": [
+      "362"
+     ],
+     "cause": "wrong_article",
+     "refusal_kind": "not_found",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-386:p01",
+       "article": "386",
+       "score": 0.010052586937602808
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-387:p01",
+       "article": "387",
+       "score": 0.0030980647600787467
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-378:p01",
+       "article": "378",
+       "score": 0.0017261993314808878
+      }
+     ]
+    },
+    {
+     "id": "g031",
+     "language": "fr",
+     "type": "single",
+     "question": "À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ?",
+     "expected": [
+      "73"
+     ],
+     "cause": "low_score_correct",
+     "refusal_kind": "not_found",
+     "expected_score": 0.001143768206543978,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:fr:art-19:p01",
+       "article": "19",
+       "score": 0.0014437036524325344
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-246:p01",
+       "article": "246",
+       "score": 0.0011809995321051111
+      },
+      {
+       "chunk_id": "code-du-travail:fr:art-73:p01",
+       "article": "73",
+       "score": 0.001143768206543978
+      }
+     ]
+    },
+    {
+     "id": "g051",
+     "language": "ar",
+     "type": "multi_article",
+     "question": "فصلتني الشركة وقالت إن ذلك لأسباب تنظيمية دون أن تشرح شيئا. من عليه أن يثبت سبب الفصل؟",
+     "expected": [
+      "35",
+      "63"
+     ],
+     "cause": "wrong_article",
+     "refusal_kind": "not_found",
+     "expected_score": 0.0022380031212396252,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-67:p01",
+       "article": "67",
+       "score": 0.1270350847381141
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-66:p01",
+       "article": "66",
+       "score": 0.05710260857302214
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-64:p01",
+       "article": "64",
+       "score": 0.030497371540273127
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "id": "g001",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je viens d'être recruté comme cadre en CDI. Combien de temps peut durer ma période d'essai ?",
+   "expected": [
+    "14"
+   ],
+   "articles": {
+    "bm25": [
+     "14",
+     "13",
+     "82",
+     "329",
+     "291"
+    ],
+    "dense": [
+     "14",
+     "502",
+     "13",
+     "500",
+     "28"
+    ],
+    "fused": [
+     "14",
+     "13",
+     "502",
+     "80",
+     "82"
+    ],
+    "final": [
+     "14",
+     "502",
+     "13",
+     "80"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8783328203591466,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "uncited",
+   "attempts": 2,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.015300000086426735,
+    "bm25": 7.38279998768121,
+    "dense": 2419.8646000004373,
+    "fusion": 0.037299992982298136,
+    "rerank": 9436.263600015081
+   }
+  },
+  {
+   "id": "g002",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Mon patron a arrêté mon essai au bout de trois semaines, du jour au lendemain. Il n'aurait pas dû me prévenir avant ?",
+   "expected": [
+    "13"
+   ],
+   "articles": {
+    "bm25": [
+     "14",
+     "154",
+     "327",
+     "13",
+     "192"
+    ],
+    "dense": [
+     "13",
+     "51",
+     "43",
+     "77",
+     "271"
+    ],
+    "fused": [
+     "13",
+     "14",
+     "154",
+     "502",
+     "44"
+    ],
+    "final": [
+     "13",
+     "14",
+     "82",
+     "51"
+    ]
+   },
+   "ranks": {
+    "bm25": 4,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.30243148331999,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "13"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.015600002370774746,
+    "bm25": 3.6991999950259924,
+    "dense": 214.67580000171438,
+    "fusion": 0.042300031054764986,
+    "rerank": 9774.239699996542
+   }
+  },
+  {
+   "id": "g003",
+   "language": "fr",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "On me licencie après 7 ans dans la même boîte, en CDI. J'ai droit à une indemnité ? Elle se calcule comment ?",
+   "expected": [
+    "52",
+    "53"
+   ],
+   "articles": {
+    "bm25": [
+     "53",
+     "85",
+     "350",
+     "52",
+     "13"
+    ],
+    "dense": [
+     "53",
+     "55",
+     "52",
+     "85",
+     "84"
+    ],
+    "fused": [
+     "53",
+     "85",
+     "52",
+     "251",
+     "252"
+    ],
+    "final": [
+     "52",
+     "55",
+     "53",
+     "57",
+     "351"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.5101943387327278,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "52"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.01839996548369527,
+    "bm25": 0.38539996603503823,
+    "dense": 183.65339998854324,
+    "fusion": 0.0391000066883862,
+    "rerank": 9935.653699969407
+   }
+  },
+  {
+   "id": "g004",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Dans mon usine, j'ai fait des heures sup un mardi soir entre 21h et 23h. De combien mon salaire doit être augmenté pour ces heures ?",
+   "expected": [
+    "201"
+   ],
+   "articles": {
+    "bm25": [
+     "201",
+     "349",
+     "53",
+     "365",
+     "172"
+    ],
+    "dense": [
+     "201",
+     "202",
+     "199",
+     "197",
+     "198"
+    ],
+    "fused": [
+     "201",
+     "199",
+     "197",
+     "349",
+     "202"
+    ],
+    "final": [
+     "201",
+     "202",
+     "197",
+     "367"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.747564396902897,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "201"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.014199991710484028,
+    "bm25": 0.29419997008517385,
+    "dense": 158.56010001152754,
+    "fusion": 0.02600002335384488,
+    "rerank": 9946.626499993727
+   }
+  },
+  {
+   "id": "g005",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je suis RH et je prépare les plannings : quel est le minimum de repos par semaine que je dois laisser à chaque employé ?",
+   "expected": [
+    "205"
+   ],
+   "articles": {
+    "bm25": [
+     "200",
+     "187",
+     "514",
+     "221",
+     "145"
+    ],
+    "dense": [
+     "205",
+     "213",
+     "207",
+     "215",
+     "216"
+    ],
+    "fused": [
+     "216",
+     "215",
+     "213",
+     "205",
+     "49"
+    ],
+    "final": [
+     "205",
+     "213",
+     "216",
+     "206",
+     "224"
+    ]
+   },
+   "ranks": {
+    "bm25": 24,
+    "dense": 1,
+    "fused": 4,
+    "final": 1
+   },
+   "top_score": 0.03562013468223557,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.019900035113096237,
+    "bm25": 0.36970002111047506,
+    "dense": 183.1761000212282,
+    "fusion": 0.036999990697950125,
+    "rerank": 8808.569599990733
+   }
+  },
+  {
+   "id": "g006",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Une employée vient de m'apporter un certificat médical de grossesse. En tant qu'employeur, est-ce que je peux encore la licencier ?",
+   "expected": [
+    "159"
+   ],
+   "articles": {
+    "bm25": [
+     "159",
+     "160",
+     "158",
+     "152",
+     "271"
+    ],
+    "dense": [
+     "160",
+     "159",
+     "158",
+     "152",
+     "72"
+    ],
+    "fused": [
+     "159",
+     "160",
+     "158",
+     "152",
+     "154"
+    ],
+    "final": [
+     "160",
+     "159",
+     "158",
+     "152",
+     "165"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 2,
+    "fused": 1,
+    "final": 2
+   },
+   "top_score": 0.9881443268871319,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "160"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.014899997040629387,
+    "bm25": 0.3551999689079821,
+    "dense": 190.53940003504977,
+    "fusion": 0.044599990360438824,
+    "rerank": 9615.501400025096
+   }
+  },
+  {
+   "id": "g007",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je quitte mon entreprise à la fin du mois. Mon employeur a combien de jours pour me donner mon certificat de travail, et qu'est-ce qu'il doit y mettre ?",
+   "expected": [
+    "72"
+   ],
+   "articles": {
+    "bm25": [
+     "72",
+     "510",
+     "514",
+     "253",
+     "271"
+    ],
+    "dense": [
+     "72",
+     "341",
+     "160",
+     "141",
+     "271"
+    ],
+    "fused": [
+     "72",
+     "160",
+     "271",
+     "141",
+     "28"
+    ],
+    "final": [
+     "72",
+     "271",
+     "141",
+     "160"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8906155846810548,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "72"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.021599989850074053,
+    "bm25": 0.4118999931961298,
+    "dense": 197.91410001926124,
+    "fusion": 0.039300008211284876,
+    "rerank": 10118.159000005107
+   }
+  },
+  {
+   "id": "g008",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "خدمت عشر سنوات في نفس الشركة. كم يوما من العطلة السنوية المؤدى عنها أستحق الآن؟",
+   "expected": [
+    "231",
+    "232"
+   ],
+   "articles": {
+    "bm25": [
+     "232",
+     "252",
+     "253",
+     "240",
+     "260"
+    ],
+    "dense": [
+     "253",
+     "231",
+     "252",
+     "251",
+     "238"
+    ],
+    "fused": [
+     "253",
+     "252",
+     "232",
+     "231",
+     "238"
+    ],
+    "final": [
+     "231",
+     "232",
+     "253",
+     "239",
+     "238"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 2,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.8015838055359604,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "231"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.019400031305849552,
+    "bm25": 0.4542000242508948,
+    "dense": 189.75049996515736,
+    "fusion": 0.033699965570122004,
+    "rerank": 8018.740500032436
+   }
+  },
+  {
+   "id": "g009",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "رجعت إلى العمل بعد الولادة وما زلت أرضع ابني. هل لي الحق في وقت للرضاعة خلال ساعات العمل؟",
+   "expected": [
+    "161"
+   ],
+   "articles": {
+    "bm25": [
+     "193",
+     "189",
+     "347",
+     "200",
+     "165"
+    ],
+    "dense": [
+     "161",
+     "156",
+     "270",
+     "269",
+     "153"
+    ],
+    "fused": [
+     "161",
+     "270",
+     "269",
+     "165",
+     "154"
+    ],
+    "final": [
+     "161",
+     "165",
+     "162",
+     "153"
+    ]
+   },
+   "ranks": {
+    "bm25": 8,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.946684873144605,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "161"
+   ],
+   "key_facts_covered": 3,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.01680001150816679,
+    "bm25": 0.34279999090358615,
+    "dense": 183.19220002740622,
+    "fusion": 0.03850000211969018,
+    "rerank": 9611.197900027037
+   }
+  },
+  {
+   "id": "g010",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أنا مسؤولة عن الموارد البشرية. أحد الموظفين سيتزوج الشهر القادم، كم يوما من الغياب يحق له؟",
+   "expected": [
+    "274"
+   ],
+   "articles": {
+    "bm25": [
+     "219",
+     "13",
+     "493",
+     "91",
+     "141"
+    ],
+    "dense": [
+     "274",
+     "276",
+     "271",
+     "49",
+     "272"
+    ],
+    "fused": [
+     "274",
+     "271",
+     "156",
+     "49",
+     "276"
+    ],
+    "final": [
+     "276",
+     "274",
+     "49"
+    ]
+   },
+   "ranks": {
+    "bm25": 15,
+    "dense": 1,
+    "fused": 1,
+    "final": 2
+   },
+   "top_score": 0.3140769578842861,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "274"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.020299979951232672,
+    "bm25": 0.3939000307582319,
+    "dense": 174.65480003738776,
+    "fusion": 0.0391000066883862,
+    "rerank": 10250.376500014681
+   }
+  },
+  {
+   "id": "g011",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "زوجتي حامل وتعمل في مصنع للنسيج. ما هي مدة إجازة الأمومة التي يمنحها لها القانون؟",
+   "expected": [
+    "152"
+   ],
+   "articles": {
+    "bm25": [
+     "154",
+     "158",
+     "269",
+     "165",
+     "156"
+    ],
+    "dense": [
+     "152",
+     "156",
+     "161",
+     "154",
+     "269"
+    ],
+    "fused": [
+     "154",
+     "156",
+     "152",
+     "269",
+     "165"
+    ],
+    "final": [
+     "152",
+     "156",
+     "154"
+    ]
+   },
+   "ranks": {
+    "bm25": 10,
+    "dense": 1,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.41646323498891197,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "152"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.019199971575289965,
+    "bm25": 0.3839000128209591,
+    "dense": 175.03510002279654,
+    "fusion": 0.03200001083314419,
+    "rerank": 8706.228399998508
+   }
+  },
+  {
+   "id": "g012",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "طردني صاحب العمل بدون سبب واضح بعد سنتين. هل يمكنني أن أطالب بتعويض عن الضرر؟",
+   "expected": [
+    "41"
+   ],
+   "articles": {
+    "bm25": [
+     "17",
+     "138",
+     "350",
+     "384",
+     "41"
+    ],
+    "dense": [
+     "41",
+     "254",
+     "251",
+     "52",
+     "266"
+    ],
+    "fused": [
+     "41",
+     "59",
+     "61",
+     "251",
+     "82"
+    ],
+    "final": [
+     "41",
+     "70",
+     "61",
+     "59",
+     "301"
+    ]
+   },
+   "ranks": {
+    "bm25": 5,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.7529963751787276,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "41"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.019600032828748226,
+    "bm25": 0.38410001434385777,
+    "dense": 170.56400002911687,
+    "fusion": 0.025800021830946207,
+    "rerank": 9274.558199977037
+   }
+  },
+  {
+   "id": "g013",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أريد أن أترك عملي، وعقدي غير محدد المدة. هل يلزمني أن أنتظر مهلة معينة قبل المغادرة؟",
+   "expected": [
+    "43"
+   ],
+   "articles": {
+    "bm25": [
+     "246",
+     "83",
+     "17",
+     "245",
+     "51"
+    ],
+    "dense": [
+     "34",
+     "246",
+     "13",
+     "49",
+     "154"
+    ],
+    "fused": [
+     "246",
+     "34",
+     "16",
+     "245",
+     "116"
+    ],
+    "final": [
+     "246",
+     "43",
+     "34",
+     "51",
+     "16"
+    ]
+   },
+   "ranks": {
+    "bm25": 50,
+    "dense": 8,
+    "fused": 13,
+    "final": 2
+   },
+   "top_score": 0.32026476652596364,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "246"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.027200032491236925,
+    "bm25": 0.4729999927803874,
+    "dense": 204.9669999978505,
+    "fusion": 0.03589998232200742,
+    "rerank": 9971.351600019261
+   }
+  },
+  {
+   "id": "g014",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟",
+   "expected": [
+    "364"
+   ],
+   "articles": {
+    "bm25": [
+     "219",
+     "369",
+     "371",
+     "367",
+     "205"
+    ],
+    "dense": [
+     "363",
+     "91",
+     "493",
+     "52",
+     "365"
+    ],
+    "fused": [
+     "363",
+     "369",
+     "367",
+     "493",
+     "364"
+    ],
+    "final": [
+     "364",
+     "347",
+     "367",
+     "52",
+     "365"
+    ]
+   },
+   "ranks": {
+    "bm25": 19,
+    "dense": 6,
+    "fused": 5,
+    "final": 1
+   },
+   "top_score": 0.25783336775079696,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "364"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.015199999324977398,
+    "bm25": 0.4616000223904848,
+    "dense": 364.1198000404984,
+    "fusion": 0.04529999569058418,
+    "rerank": 8650.640900013968
+   }
+  },
+  {
+   "id": "g015",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "مراتي غادي تولد قريب، شحال من سيمانة ديال الكونجي كيعطيها القانون؟",
+   "expected": [
+    "152"
+   ],
+   "articles": {
+    "bm25": [
+     "588",
+     "3",
+     "383",
+     "87",
+     "300"
+    ],
+    "dense": [
+     "161",
+     "152",
+     "270",
+     "160",
+     "269"
+    ],
+    "fused": [
+     "429",
+     "413",
+     "587",
+     "161",
+     "588"
+    ],
+    "final": [
+     "413",
+     "152",
+     "587",
+     "148",
+     "165"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 2,
+    "fused": 6,
+    "final": 2
+   },
+   "top_score": 3.162140267556822e-05,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01850002445280552,
+    "bm25": 0.37209998117759824,
+    "dense": 179.38210000284016,
+    "fusion": 0.037999998312443495,
+    "rerank": 7318.679200019687
+   }
+  },
+  {
+   "id": "g016",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "خرجت من الخدمة والباطرون باقي ما عطانيش شهادة العمل، شحال عندو ديال الوقت باش يعطيهالي؟",
+   "expected": [
+    "72"
+   ],
+   "articles": {
+    "bm25": [
+     "513",
+     "72",
+     "124",
+     "456",
+     "510"
+    ],
+    "dense": [
+     "72",
+     "510",
+     "513",
+     "256",
+     "341"
+    ],
+    "fused": [
+     "72",
+     "513",
+     "510",
+     "256",
+     "160"
+    ],
+    "final": [
+     "72",
+     "510",
+     "291"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.2738134827631,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "72"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.03489997470751405,
+    "bm25": 0.38330000825226307,
+    "dense": 178.9132000412792,
+    "fusion": 0.03109994577243924,
+    "rerank": 7376.571700035129
+   }
+  },
+  {
+   "id": "g017",
+   "language": "fr",
+   "type": "named_article",
+   "status": "draft",
+   "question": "Que prévoit l'article 53 du Code du travail sur la somme à verser à un salarié qu'on licencie ?",
+   "expected": [
+    "53"
+   ],
+   "articles": {
+    "bm25": [
+     "301",
+     "26",
+     "365",
+     "378",
+     "61"
+    ],
+    "dense": [
+     "58",
+     "53",
+     "55",
+     "57",
+     "56"
+    ],
+    "fused": [
+     "301",
+     "58",
+     "53",
+     "365",
+     "544"
+    ],
+    "final": [
+     "53"
+    ]
+   },
+   "ranks": {
+    "bm25": 16,
+    "dense": 2,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "53"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.21059997379779816,
+    "bm25": 0.49539998872205615,
+    "dense": 183.11389995506033,
+    "fusion": 0.044599990360438824,
+    "rerank": 0.000900006853044033
+   }
+  },
+  {
+   "id": "g018",
+   "language": "ar",
+   "type": "named_article",
+   "status": "draft",
+   "question": "ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟",
+   "expected": [
+    "205"
+   ],
+   "articles": {
+    "bm25": [
+     "205",
+     "211",
+     "216",
+     "206",
+     "208"
+    ],
+    "dense": [
+     "211",
+     "210",
+     "209",
+     "208",
+     "206"
+    ],
+    "fused": [
+     "211",
+     "205",
+     "206",
+     "208",
+     "216"
+    ],
+    "final": [
+     "205"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 6,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "205"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.04840001929551363,
+    "bm25": 0.41750003583729267,
+    "dense": 168.62970002694055,
+    "fusion": 0.03860000288113952,
+    "rerank": 0.000800006091594696
+   }
+  },
+  {
+   "id": "g019",
+   "language": "fr",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "Quelle peine risque quelqu'un qui fait un chèque sans provision ?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "534",
+     "481",
+     "304",
+     "438",
+     "183"
+    ],
+    "dense": [
+     "31",
+     "462",
+     "463",
+     "150",
+     "165"
+    ],
+    "fused": [
+     "129",
+     "178",
+     "31",
+     "534",
+     "462"
+    ],
+    "final": [
+     "31",
+     "178",
+     "297",
+     "129"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.003198940200341587,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.023200002033263445,
+    "bm25": 0.5933000356890261,
+    "dense": 166.39789997134358,
+    "fusion": 0.042199972085654736,
+    "rerank": 10242.81249998603
+   }
+  },
+  {
+   "id": "g020",
+   "language": "ar",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "كم هي مدة العدة بالنسبة للمرأة المطلقة؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "104",
+     "92",
+     "163",
+     "174",
+     "549"
+    ],
+    "dense": [
+     "154",
+     "152",
+     "161",
+     "156",
+     "184"
+    ],
+    "fused": [
+     "154",
+     "14",
+     "174",
+     "191",
+     "153"
+    ],
+    "final": [
+     "152",
+     "153",
+     "154",
+     "156"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.009559787619309413,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.0192999723367393,
+    "bm25": 0.450999999884516,
+    "dense": 155.8450000011362,
+    "fusion": 0.032599957194179296,
+    "rerank": 8310.839299985673
+   }
+  },
+  {
+   "id": "g021",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Mon employeur veut me faire signer un CDD pour un poste qui existe toute l'année. Il a le droit ?",
+   "expected": [
+    "16"
+   ],
+   "articles": {
+    "bm25": [
+     "510",
+     "41",
+     "8",
+     "156",
+     "270"
+    ],
+    "dense": [
+     "262",
+     "185",
+     "19",
+     "83",
+     "233"
+    ],
+    "fused": [
+     "508",
+     "23",
+     "185",
+     "252",
+     "17"
+    ],
+    "final": [
+     "16",
+     "17",
+     "83",
+     "41",
+     "19"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 6,
+    "fused": 19,
+    "final": 1
+   },
+   "top_score": 0.05967864414030943,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.0247000134550035,
+    "bm25": 0.3820000565610826,
+    "dense": 183.74589999439195,
+    "fusion": 0.04409998655319214,
+    "rerank": 10521.293599973433
+   }
+  },
+  {
+   "id": "g022",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Notre start-up vient d'ouvrir. Combien de temps peut-on garder un salarié en contrat à durée déterminée avant qu'il passe en CDI ?",
+   "expected": [
+    "17"
+   ],
+   "articles": {
+    "bm25": [
+     "233",
+     "83",
+     "291",
+     "347",
+     "33"
+    ],
+    "dense": [
+     "17",
+     "14",
+     "16",
+     "34",
+     "19"
+    ],
+    "fused": [
+     "17",
+     "16",
+     "33",
+     "83",
+     "154"
+    ],
+    "final": [
+     "17",
+     "14",
+     "16",
+     "119",
+     "80"
+    ]
+   },
+   "ranks": {
+    "bm25": 9,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.151995760928757,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.023300002794712782,
+    "bm25": 0.43830001959577203,
+    "dense": 206.25520002795383,
+    "fusion": 0.04150002496317029,
+    "rerank": 10282.155300024897
+   }
+  },
+  {
+   "id": "g023",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je travaille dans un restaurant depuis un an mais je n'ai jamais signé de contrat écrit. Comment prouver que je suis employé ?",
+   "expected": [
+    "18"
+   ],
+   "articles": {
+    "bm25": [
+     "439",
+     "508",
+     "18",
+     "514",
+     "63"
+    ],
+    "dense": [
+     "18",
+     "72",
+     "80",
+     "15",
+     "501"
+    ],
+    "fused": [
+     "18",
+     "501",
+     "80",
+     "499",
+     "79"
+    ],
+    "final": [
+     "18",
+     "15",
+     "501",
+     "80"
+    ]
+   },
+   "ranks": {
+    "bm25": 3,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.05710663949624115,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.023800006601959467,
+    "bm25": 0.7047000108286738,
+    "dense": 201.13250002032146,
+    "fusion": 0.04020001506432891,
+    "rerank": 9958.789099997375
+   }
+  },
+  {
+   "id": "g024",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Notre société vient d'être rachetée par un groupe étranger. Est-ce que nos contrats restent valables ?",
+   "expected": [
+    "19"
+   ],
+   "articles": {
+    "bm25": [
+     "489",
+     "512",
+     "492",
+     "395",
+     "19"
+    ],
+    "dense": [
+     "19",
+     "131",
+     "121",
+     "120",
+     "519"
+    ],
+    "fused": [
+     "19",
+     "489",
+     "512",
+     "516",
+     "15"
+    ],
+    "final": [
+     "19",
+     "15",
+     "17",
+     "131"
+    ]
+   },
+   "ranks": {
+    "bm25": 5,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.0449012763533754,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.019899976905435324,
+    "bm25": 0.38620003033429384,
+    "dense": 182.75590002303943,
+    "fusion": 0.031000003218650818,
+    "rerank": 8760.283800016623
+   }
+  },
+  {
+   "id": "g025",
+   "language": "fr",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "Je veux démissionner de mon CDI. Quelles formalités dois-je respecter, et dois-je faire un préavis ?",
+   "expected": [
+    "34",
+    "43"
+   ],
+   "articles": {
+    "bm25": [
+     "255",
+     "122",
+     "291",
+     "43",
+     "51"
+    ],
+    "dense": [
+     "50",
+     "44",
+     "13",
+     "75",
+     "47"
+    ],
+    "fused": [
+     "44",
+     "43",
+     "47",
+     "255",
+     "50"
+    ],
+    "final": [
+     "97",
+     "43",
+     "34",
+     "47",
+     "44"
+    ]
+   },
+   "ranks": {
+    "bm25": 4,
+    "dense": 7,
+    "fused": 2,
+    "final": 2
+   },
+   "top_score": 0.05568171281915989,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.02640002639964223,
+    "bm25": 0.3951000398956239,
+    "dense": 186.222699994687,
+    "fusion": 0.035699980799108744,
+    "rerank": 6992.908799962606
+   }
+  },
+  {
+   "id": "g026",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Un salarié arrive souvent en retard. En tant que responsable, quelles sanctions je peux lui appliquer sans le licencier ?",
+   "expected": [
+    "37"
+   ],
+   "articles": {
+    "bm25": [
+     "51",
+     "121",
+     "38",
+     "393",
+     "213"
+    ],
+    "dense": [
+     "37",
+     "541",
+     "78",
+     "271",
+     "540"
+    ],
+    "fused": [
+     "37",
+     "38",
+     "548",
+     "63",
+     "77"
+    ],
+    "final": [
+     "37",
+     "293",
+     "61",
+     "38",
+     "77"
+    ]
+   },
+   "ranks": {
+    "bm25": 6,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.22261618346169607,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "37"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.019400031305849552,
+    "bm25": 0.35659997956827283,
+    "dense": 179.79249998461455,
+    "fusion": 0.03759999526664615,
+    "rerank": 7757.365600031335
+   }
+  },
+  {
+   "id": "g027",
+   "language": "fr",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "Mon chef veut me licencier pour une faute. Quelle procédure il doit suivre avant et après sa décision ?",
+   "expected": [
+    "62",
+    "63"
+   ],
+   "articles": {
+    "bm25": [
+     "13",
+     "313",
+     "541",
+     "320",
+     "83"
+    ],
+    "dense": [
+     "40",
+     "66",
+     "39",
+     "61",
+     "62"
+    ],
+    "fused": [
+     "13",
+     "62",
+     "459",
+     "39",
+     "61"
+    ],
+    "final": [
+     "62",
+     "40",
+     "63",
+     "66",
+     "39"
+    ]
+   },
+   "ranks": {
+    "bm25": 15,
+    "dense": 5,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": 0.408860227383096,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "62"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.022899999748915434,
+    "bm25": 0.41989999590441585,
+    "dense": 177.87909996695817,
+    "fusion": 0.034400029107928276,
+    "rerank": 9560.453200014308
+   }
+  },
+  {
+   "id": "g028",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Mon patron m'insulte devant tout le monde et m'a déjà poussé. Si je pars, est-ce que je perds mes droits ?",
+   "expected": [
+    "40"
+   ],
+   "articles": {
+    "bm25": [
+     "552",
+     "75",
+     "404",
+     "567",
+     "351"
+    ],
+    "dense": [
+     "40",
+     "39",
+     "41",
+     "417",
+     "82"
+    ],
+    "fused": [
+     "40",
+     "39",
+     "42",
+     "70",
+     "9"
+    ],
+    "final": [
+     "40",
+     "39",
+     "75",
+     "9"
+    ]
+   },
+   "ranks": {
+    "bm25": 10,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.03482639016551778,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.024800014216452837,
+    "bm25": 0.6077000289224088,
+    "dense": 201.65180001640692,
+    "fusion": 0.025300018023699522,
+    "rerank": 10346.421300026122
+   }
+  },
+  {
+   "id": "g029",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "On m'a mis dehors du jour au lendemain, sans aucun préavis, alors que je n'ai rien fait de grave. Je peux réclamer quoi ?",
+   "expected": [
+    "51"
+   ],
+   "articles": {
+    "bm25": [
+     "51",
+     "44",
+     "13",
+     "61",
+     "293"
+    ],
+    "dense": [
+     "271",
+     "293",
+     "61",
+     "41",
+     "175"
+    ],
+    "fused": [
+     "158",
+     "13",
+     "51",
+     "61",
+     "293"
+    ],
+    "final": [
+     "51",
+     "13",
+     "61",
+     "293",
+     "255"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 18,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.3309383669765114,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "51"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.02500001573935151,
+    "bm25": 0.46010001096874475,
+    "dense": 196.05470000533387,
+    "fusion": 0.030199997127056122,
+    "rerank": 9760.738499986473
+   }
+  },
+  {
+   "id": "g030",
+   "language": "fr",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "Notre usine de 120 salariés doit réduire ses effectifs pour raisons économiques. Quelles démarches avant de licencier ?",
+   "expected": [
+    "66",
+    "67"
+   ],
+   "articles": {
+    "bm25": [
+     "498",
+     "186",
+     "120",
+     "66",
+     "53"
+    ],
+    "dense": [
+     "66",
+     "67",
+     "186",
+     "69",
+     "71"
+    ],
+    "fused": [
+     "66",
+     "186",
+     "67",
+     "498",
+     "71"
+    ],
+    "final": [
+     "66",
+     "62",
+     "67",
+     "498",
+     "70"
+    ]
+   },
+   "ranks": {
+    "bm25": 4,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.4306527558639638,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "66"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.023600005079060793,
+    "bm25": 0.4344999906606972,
+    "dense": 179.99680002685636,
+    "fusion": 0.031400006264448166,
+    "rerank": 10305.840299988631
+   }
+  },
+  {
+   "id": "g031",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ?",
+   "expected": [
+    "73"
+   ],
+   "articles": {
+    "bm25": [
+     "245",
+     "510",
+     "208",
+     "518",
+     "122"
+    ],
+    "dense": [
+     "73",
+     "72",
+     "370",
+     "22",
+     "74"
+    ],
+    "fused": [
+     "42",
+     "19",
+     "245",
+     "73",
+     "510"
+    ],
+    "final": [
+     "19",
+     "246",
+     "73",
+     "72",
+     "74"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 1,
+    "fused": 4,
+    "final": 3
+   },
+   "top_score": 0.0014437036524325344,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018899969290941954,
+    "bm25": 0.4026000387966633,
+    "dense": 207.27319997968152,
+    "fusion": 0.032100011594593525,
+    "rerank": 10337.968400039244
+   }
+  },
+  {
+   "id": "g032",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Nous confions le nettoyage de nos locaux à une société extérieure. Faut-il un contrat particulier ?",
+   "expected": [
+    "86"
+   ],
+   "articles": {
+    "bm25": [
+     "191",
+     "306",
+     "169",
+     "330",
+     "321"
+    ],
+    "dense": [
+     "281",
+     "86",
+     "304",
+     "135",
+     "330"
+    ],
+    "fused": [
+     "281",
+     "330",
+     "282",
+     "306",
+     "86"
+    ],
+    "final": [
+     "191",
+     "86",
+     "89",
+     "281",
+     "489"
+    ]
+   },
+   "ranks": {
+    "bm25": 20,
+    "dense": 2,
+    "fused": 5,
+    "final": 2
+   },
+   "top_score": 0.00534369186467953,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.02080004196614027,
+    "bm25": 0.4120999947190285,
+    "dense": 182.17430001823232,
+    "fusion": 0.039000005926936865,
+    "rerank": 9656.358700012788
+   }
+  },
+  {
+   "id": "g033",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Qui a le droit de négocier et signer une convention collective pour notre branche ?",
+   "expected": [
+    "104"
+   ],
+   "articles": {
+    "bm25": [
+     "118",
+     "97",
+     "134",
+     "113",
+     "119"
+    ],
+    "dense": [
+     "92",
+     "104",
+     "108",
+     "102",
+     "95"
+    ],
+    "fused": [
+     "113",
+     "104",
+     "111",
+     "112",
+     "108"
+    ],
+    "final": [
+     "92",
+     "101",
+     "108",
+     "112",
+     "104"
+    ]
+   },
+   "ranks": {
+    "bm25": 21,
+    "dense": 2,
+    "fused": 2,
+    "final": 5
+   },
+   "top_score": 0.44027481049782075,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "92"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.020400038920342922,
+    "bm25": 0.4044999950565398,
+    "dense": 174.5490999892354,
+    "fusion": 0.031200004741549492,
+    "rerank": 9053.522600035649
+   }
+  },
+  {
+   "id": "g034",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "J'ai ouvert un atelier avec 12 employés il y a un an. Suis-je obligé d'avoir un règlement intérieur ?",
+   "expected": [
+    "138"
+   ],
+   "articles": {
+    "bm25": [
+     "140",
+     "14",
+     "138",
+     "509",
+     "142"
+    ],
+    "dense": [
+     "138",
+     "139",
+     "140",
+     "141",
+     "142"
+    ],
+    "fused": [
+     "138",
+     "140",
+     "139",
+     "142",
+     "141"
+    ],
+    "final": [
+     "138",
+     "140",
+     "139",
+     "141",
+     "142"
+    ]
+   },
+   "ranks": {
+    "bm25": 3,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8093104902497499,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "138"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01899997005239129,
+    "bm25": 0.41530001908540726,
+    "dense": 179.75720000686124,
+    "fusion": 0.04140002420172095,
+    "rerank": 8496.580600040033
+   }
+  },
+  {
+   "id": "g035",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je suis enceinte de six mois. À partir de quand je peux arrêter de travailler avant l'accouchement ?",
+   "expected": [
+    "154"
+   ],
+   "articles": {
+    "bm25": [
+     "154",
+     "327",
+     "458",
+     "506",
+     "251"
+    ],
+    "dense": [
+     "154",
+     "156",
+     "159",
+     "161",
+     "153"
+    ],
+    "fused": [
+     "154",
+     "156",
+     "153",
+     "161",
+     "327"
+    ],
+    "final": [
+     "154",
+     "156",
+     "153",
+     "45"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8937671371004093,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "154"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.020499981474131346,
+    "bm25": 0.40469999657943845,
+    "dense": 182.51080001937225,
+    "fusion": 0.03679998917505145,
+    "rerank": 10000.08309999248
+   }
+  },
+  {
+   "id": "g036",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Est-ce qu'une femme peut être affectée à des horaires de nuit dans une usine ?",
+   "expected": [
+    "172"
+   ],
+   "articles": {
+    "bm25": [
+     "174",
+     "172",
+     "176",
+     "177",
+     "175"
+    ],
+    "dense": [
+     "172",
+     "174",
+     "175",
+     "176",
+     "177"
+    ],
+    "fused": [
+     "172",
+     "174",
+     "175",
+     "173",
+     "177"
+    ],
+    "final": [
+     "172",
+     "174",
+     "177",
+     "173"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.7195660254850486,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "172"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.020599982235580683,
+    "bm25": 0.394799979403615,
+    "dense": 172.02830000314862,
+    "fusion": 0.03270001616328955,
+    "rerank": 9892.33659999445
+   }
+  },
+  {
+   "id": "g037",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Notre activité baisse fortement certains mois. Peut-on répartir les heures de travail différemment sur l'année ?",
+   "expected": [
+    "185"
+   ],
+   "articles": {
+    "bm25": [
+     "184",
+     "207",
+     "199",
+     "53",
+     "238"
+    ],
+    "dense": [
+     "185",
+     "184",
+     "213",
+     "186",
+     "189"
+    ],
+    "fused": [
+     "184",
+     "185",
+     "207",
+     "199",
+     "277"
+    ],
+    "final": [
+     "184",
+     "199",
+     "185",
+     "349"
+    ]
+   },
+   "ranks": {
+    "bm25": 7,
+    "dense": 1,
+    "fused": 2,
+    "final": 3
+   },
+   "top_score": 0.6296944579125879,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "184"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.02220005262643099,
+    "bm25": 0.42380002560094,
+    "dense": 185.3214000002481,
+    "fusion": 0.03819999983534217,
+    "rerank": 10318.825599970296
+   }
+  },
+  {
+   "id": "g038",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Mes heures supplémentaires de mars ne m'ont été payées qu'en juin. C'est normal ?",
+   "expected": [
+    "198"
+   ],
+   "articles": {
+    "bm25": [
+     "198",
+     "348",
+     "199",
+     "197",
+     "201"
+    ],
+    "dense": [
+     "202",
+     "198",
+     "201",
+     "200",
+     "196"
+    ],
+    "fused": [
+     "198",
+     "202",
+     "201",
+     "199",
+     "197"
+    ],
+    "final": [
+     "198",
+     "197",
+     "202",
+     "201",
+     "199"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 2,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.017173819370304703,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01580000389367342,
+    "bm25": 0.3440000000409782,
+    "dense": 179.00250002276152,
+    "fusion": 0.03940000897273421,
+    "rerank": 8478.593899984844
+   }
+  },
+  {
+   "id": "g039",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Mon employeur m'impose le mardi comme jour de repos. Le jour de repos est-il libre ?",
+   "expected": [
+    "206"
+   ],
+   "articles": {
+    "bm25": [
+     "227",
+     "222",
+     "224",
+     "219",
+     "366"
+    ],
+    "dense": [
+     "222",
+     "224",
+     "207",
+     "225",
+     "217"
+    ],
+    "fused": [
+     "222",
+     "224",
+     "225",
+     "219",
+     "227"
+    ],
+    "final": [
+     "224",
+     "222",
+     "210",
+     "227",
+     "206"
+    ]
+   },
+   "ranks": {
+    "bm25": 9,
+    "dense": 10,
+    "fused": 7,
+    "final": 5
+   },
+   "top_score": 0.33743677874493555,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "224"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.021599989850074053,
+    "bm25": 0.4311000229790807,
+    "dense": 172.81439999351278,
+    "fusion": 0.03389996709302068,
+    "rerank": 7534.657099982724
+   }
+  },
+  {
+   "id": "g040",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Mon patron veut nous faire travailler le jour de la Fête du Trône. Peut-il l'exiger ?",
+   "expected": [
+    "217"
+   ],
+   "articles": {
+    "bm25": [
+     "221",
+     "219",
+     "227",
+     "220",
+     "222"
+    ],
+    "dense": [
+     "223",
+     "224",
+     "217",
+     "222",
+     "219"
+    ],
+    "fused": [
+     "219",
+     "222",
+     "223",
+     "224",
+     "227"
+    ],
+    "final": [
+     "217",
+     "226",
+     "224",
+     "223",
+     "379"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 3,
+    "fused": 13,
+    "final": 1
+   },
+   "top_score": 0.1917992963524775,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.020599982235580683,
+    "bm25": 0.4126999992877245,
+    "dense": 178.52770001627505,
+    "fusion": 0.02989999484270811,
+    "rerank": 6934.363899985328
+   }
+  },
+  {
+   "id": "g041",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je voudrais prendre mes congés en plusieurs petites périodes. Est-ce permis ?",
+   "expected": [
+    "240"
+   ],
+   "articles": {
+    "bm25": [
+     "54",
+     "104",
+     "239",
+     "6",
+     "351"
+    ],
+    "dense": [
+     "240",
+     "213",
+     "208",
+     "207",
+     "215"
+    ],
+    "fused": [
+     "275",
+     "274",
+     "269",
+     "240",
+     "277"
+    ],
+    "final": [
+     "240",
+     "208",
+     "239",
+     "54",
+     "275"
+    ]
+   },
+   "ranks": {
+    "bm25": 45,
+    "dense": 1,
+    "fused": 4,
+    "final": 1
+   },
+   "top_score": 0.04857036223533097,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01850002445280552,
+    "bm25": 0.3705999697558582,
+    "dense": 171.3457999867387,
+    "fusion": 0.027699978090822697,
+    "rerank": 7341.6538999881595
+   }
+  },
+  {
+   "id": "g042",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je viens d'avoir un bébé. Combien de jours de congé ai-je en tant que père ?",
+   "expected": [
+    "269"
+   ],
+   "articles": {
+    "bm25": [
+     "235",
+     "276",
+     "236",
+     "253",
+     "240"
+    ],
+    "dense": [
+     "269",
+     "270",
+     "152",
+     "274",
+     "156"
+    ],
+    "fused": [
+     "269",
+     "270",
+     "235",
+     "240",
+     "156"
+    ],
+    "final": [
+     "269",
+     "270",
+     "156",
+     "272",
+     "276"
+    ]
+   },
+   "ranks": {
+    "bm25": 7,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8279435575248472,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "269"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.020200037397444248,
+    "bm25": 0.35419996129348874,
+    "dense": 176.02039995836094,
+    "fusion": 0.029099988751113415,
+    "rerank": 6990.07449997589
+   }
+  },
+  {
+   "id": "g043",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Notre entreprise industrielle compte 60 salariés. Sommes-nous obligés d'avoir un médecin du travail ?",
+   "expected": [
+    "304"
+   ],
+   "articles": {
+    "bm25": [
+     "74",
+     "76",
+     "412",
+     "314",
+     "79"
+    ],
+    "dense": [
+     "306",
+     "305",
+     "327",
+     "304",
+     "323"
+    ],
+    "fused": [
+     "323",
+     "325",
+     "320",
+     "314",
+     "326"
+    ],
+    "final": [
+     "306",
+     "323",
+     "326",
+     "312",
+     "318"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 4,
+    "fused": 26,
+    "final": null
+   },
+   "top_score": 0.7108083469202924,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "306"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01729995710775256,
+    "bm25": 0.35229994682595134,
+    "dense": 177.11119999876246,
+    "fusion": 0.03109994577243924,
+    "rerank": 6187.728899996728
+   }
+  },
+  {
+   "id": "g044",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je suis ouvrier dans le bâtiment et on me paie une seule fois par mois. Est-ce légal ?",
+   "expected": [
+    "363"
+   ],
+   "articles": {
+    "bm25": [
+     "387",
+     "500",
+     "14",
+     "17",
+     "363"
+    ],
+    "dense": [
+     "187",
+     "195",
+     "185",
+     "141",
+     "363"
+    ],
+    "fused": [
+     "363",
+     "387",
+     "366",
+     "378",
+     "356"
+    ],
+    "final": [
+     "363",
+     "366",
+     "14",
+     "359",
+     "17"
+    ]
+   },
+   "ranks": {
+    "bm25": 5,
+    "dense": 5,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.07104165900824493,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01939997309818864,
+    "bm25": 0.345699954777956,
+    "dense": 180.6994999642484,
+    "fusion": 0.03940000897273421,
+    "rerank": 8647.4145000102
+   }
+  },
+  {
+   "id": "g045",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "J'ai signé ma fiche de paie en écrivant que je l'approuvais, mais il manque une prime. Ai-je perdu le droit de la réclamer ?",
+   "expected": [
+    "370"
+   ],
+   "articles": {
+    "bm25": [
+     "325",
+     "402",
+     "270",
+     "354",
+     "88"
+    ],
+    "dense": [
+     "353",
+     "382",
+     "350",
+     "389",
+     "351"
+    ],
+    "fused": [
+     "354",
+     "355",
+     "351",
+     "350",
+     "361"
+    ],
+    "final": [
+     "361",
+     "389",
+     "350",
+     "402",
+     "354"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 12,
+    "fused": 23,
+    "final": null
+   },
+   "top_score": 0.0026044186869575913,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.024800014216452837,
+    "bm25": 0.443600001744926,
+    "dense": 205.72020002873614,
+    "fusion": 0.03659998765215278,
+    "rerank": 9683.541600010358
+   }
+  },
+  {
+   "id": "g046",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "J'ai quitté mon travail il y a trois ans et je n'ai jamais touché ma dernière paie. Puis-je encore la réclamer ?",
+   "expected": [
+    "395"
+   ],
+   "articles": {
+    "bm25": [
+     "556",
+     "192",
+     "270",
+     "117",
+     "365"
+    ],
+    "dense": [
+     "227",
+     "253",
+     "41",
+     "402",
+     "254"
+    ],
+    "fused": [
+     "402",
+     "351",
+     "373",
+     "365",
+     "227"
+    ],
+    "final": [
+     "270",
+     "41",
+     "351",
+     "402",
+     "365"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 39,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.004412791897345332,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.022899999748915434,
+    "bm25": 0.4290000069886446,
+    "dense": 191.64309999905527,
+    "fusion": 0.03789999755099416,
+    "rerank": 10405.899600009434
+   }
+  },
+  {
+   "id": "g047",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Nous sommes 15 salariés permanents dans une agence. Doit-on élire des délégués du personnel ?",
+   "expected": [
+    "430"
+   ],
+   "articles": {
+    "bm25": [
+     "431",
+     "430",
+     "586",
+     "376",
+     "337"
+    ],
+    "dense": [
+     "430",
+     "431",
+     "433",
+     "456",
+     "434"
+    ],
+    "fused": [
+     "430",
+     "431",
+     "433",
+     "434",
+     "456"
+    ],
+    "final": [
+     "430",
+     "437",
+     "447",
+     "431",
+     "434"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8186487437421214,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "430"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.021499989088624716,
+    "bm25": 0.3913000109605491,
+    "dense": 177.53569997148588,
+    "fusion": 0.02819998189806938,
+    "rerank": 9022.032999957446
+   }
+  },
+  {
+   "id": "g048",
+   "language": "fr",
+   "type": "single",
+   "status": "draft",
+   "question": "Je suis délégué du personnel et mon employeur veut me licencier. A-t-il besoin d'une autorisation ?",
+   "expected": [
+    "457"
+   ],
+   "articles": {
+    "bm25": [
+     "507",
+     "473",
+     "67",
+     "516",
+     "521"
+    ],
+    "dense": [
+     "459",
+     "457",
+     "456",
+     "67",
+     "455"
+    ],
+    "fused": [
+     "67",
+     "456",
+     "457",
+     "473",
+     "459"
+    ],
+    "final": [
+     "67",
+     "70",
+     "457",
+     "459",
+     "62"
+    ]
+   },
+   "ranks": {
+    "bm25": 15,
+    "dense": 2,
+    "fused": 3,
+    "final": 3
+   },
+   "top_score": 0.6541699207584085,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "67"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.02099998528137803,
+    "bm25": 0.4495999892242253,
+    "dense": 185.4252999764867,
+    "fusion": 0.03060000017285347,
+    "rerank": 9310.915899986867
+   }
+  },
+  {
+   "id": "g049",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "أشتغل في متجر منذ ثلاث سنوات بأجر شهري لكن دون أي عقد مكتوب. هل أعتبر أجيرا وكيف أثبت ذلك؟",
+   "expected": [
+    "6",
+    "18"
+   ],
+   "articles": {
+    "bm25": [
+     "119",
+     "86",
+     "145",
+     "159",
+     "568"
+    ],
+    "dense": [
+     "438",
+     "6",
+     "327",
+     "166",
+     "345"
+    ],
+    "fused": [
+     "159",
+     "379",
+     "186",
+     "350",
+     "433"
+    ],
+    "final": [
+     "6",
+     "379",
+     "350",
+     "438",
+     "166"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 2,
+    "fused": 11,
+    "final": 1
+   },
+   "top_score": 0.09745924703000713,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.017600017599761486,
+    "bm25": 0.35740004386752844,
+    "dense": 193.25680000474676,
+    "fusion": 0.03479997394606471,
+    "rerank": 9819.332599989139
+   }
+  },
+  {
+   "id": "g050",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أخبرني المدير أنه سيفصلني لأنني انضممت إلى نقابة. هل هذا سبب مقبول قانونا؟",
+   "expected": [
+    "36"
+   ],
+   "articles": {
+    "bm25": [
+     "359",
+     "116",
+     "427",
+     "499",
+     "413"
+    ],
+    "dense": [
+     "417",
+     "426",
+     "36",
+     "402",
+     "416"
+    ],
+    "fused": [
+     "426",
+     "427",
+     "402",
+     "413",
+     "417"
+    ],
+    "final": [
+     "36",
+     "35",
+     "426",
+     "417",
+     "9"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 3,
+    "fused": 14,
+    "final": 1
+   },
+   "top_score": 0.49645771331711674,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "36"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.016700010746717453,
+    "bm25": 0.44920004438608885,
+    "dense": 180.12420000741258,
+    "fusion": 0.04269997589290142,
+    "rerank": 9114.92849997012
+   }
+  },
+  {
+   "id": "g051",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "فصلتني الشركة وقالت إن ذلك لأسباب تنظيمية دون أن تشرح شيئا. من عليه أن يثبت سبب الفصل؟",
+   "expected": [
+    "35",
+    "63"
+   ],
+   "articles": {
+    "bm25": [
+     "66",
+     "271",
+     "28",
+     "56",
+     "67"
+    ],
+    "dense": [
+     "67",
+     "36",
+     "66",
+     "426",
+     "64"
+    ],
+    "fused": [
+     "66",
+     "67",
+     "271",
+     "160",
+     "64"
+    ],
+    "final": [
+     "67",
+     "66",
+     "64",
+     "160",
+     "70"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 7,
+    "fused": 18,
+    "final": null
+   },
+   "top_score": 0.1270350847381141,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.021199986804276705,
+    "bm25": 0.4943999811075628,
+    "dense": 188.11309995362535,
+    "fusion": 0.0391000066883862,
+    "rerank": 9742.432500002906
+   }
+  },
+  {
+   "id": "g052",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "إذا ضبطنا أحد العمال يرتكب خطأ جسيما، هل يجب أن نمنحه أجل الإخطار والتعويض عند فصله؟",
+   "expected": [
+    "61"
+   ],
+   "articles": {
+    "bm25": [
+     "13",
+     "61",
+     "59",
+     "293",
+     "82"
+    ],
+    "dense": [
+     "61",
+     "293",
+     "39",
+     "37",
+     "301"
+    ],
+    "fused": [
+     "61",
+     "293",
+     "47",
+     "43",
+     "59"
+    ],
+    "final": [
+     "61",
+     "293",
+     "13",
+     "51",
+     "43"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9735780382760202,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "61"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01950003206729889,
+    "bm25": 0.36259996704757214,
+    "dense": 194.98400000156835,
+    "fusion": 0.03460003063082695,
+    "rerank": 9034.36970000621
+   }
+  },
+  {
+   "id": "g053",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "ما هي مسؤولية صاحب المصنع تجاه صحة العمال وسلامتهم وكرامتهم؟",
+   "expected": [
+    "24"
+   ],
+   "articles": {
+    "bm25": [
+     "314",
+     "384",
+     "527",
+     "331",
+     "343"
+    ],
+    "dense": [
+     "24",
+     "338",
+     "337",
+     "281",
+     "336"
+    ],
+    "fused": [
+     "24",
+     "336",
+     "337",
+     "87",
+     "294"
+    ],
+    "final": [
+     "24",
+     "337",
+     "326",
+     "323",
+     "338"
+    ]
+   },
+   "ranks": {
+    "bm25": 12,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.5714323627344677,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "24"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01899997005239129,
+    "bm25": 0.3932000254280865,
+    "dense": 164.21150002861395,
+    "fusion": 0.03840000135824084,
+    "rerank": 7666.781899984926
+   }
+  },
+  {
+   "id": "g054",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟",
+   "expected": [
+    "32"
+   ],
+   "articles": {
+    "bm25": [
+     "502",
+     "72",
+     "17",
+     "14",
+     "41"
+    ],
+    "dense": [
+     "272",
+     "159",
+     "271",
+     "32",
+     "72"
+    ],
+    "fused": [
+     "72",
+     "271",
+     "272",
+     "513",
+     "159"
+    ],
+    "final": [
+     "272",
+     "271",
+     "159",
+     "32"
+    ]
+   },
+   "ranks": {
+    "bm25": 46,
+    "dense": 4,
+    "fused": 7,
+    "final": 4
+   },
+   "top_score": 0.2053227146443381,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "272"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.021700048819184303,
+    "bm25": 0.44729997171089053,
+    "dense": 183.48310003057122,
+    "fusion": 0.03789999755099416,
+    "rerank": 9250.67640002817
+   }
+  },
+  {
+   "id": "g055",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "ثبت أن فصلي من العمل كان تعسفيا. ما هي التعويضات التي أستحقها؟",
+   "expected": [
+    "59"
+   ],
+   "articles": {
+    "bm25": [
+     "41",
+     "57",
+     "389",
+     "13",
+     "219"
+    ],
+    "dense": [
+     "41",
+     "59",
+     "57",
+     "55",
+     "58"
+    ],
+    "fused": [
+     "41",
+     "57",
+     "59",
+     "53",
+     "301"
+    ],
+    "final": [
+     "59",
+     "41",
+     "53",
+     "57",
+     "55"
+    ]
+   },
+   "ranks": {
+    "bm25": 15,
+    "dense": 2,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.8230008329653289,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "59"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.019000028260052204,
+    "bm25": 0.39409997407346964,
+    "dense": 175.94829999143258,
+    "fusion": 0.03320001997053623,
+    "rerank": 8607.557900017127
+   }
+  },
+  {
+   "id": "g056",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "ابنتي عمرها ستة عشر عاما وعرضت عليها شركة إنتاج دورا في عرض مسرحي. هل يحتاج ذلك إلى إذن؟",
+   "expected": [
+    "145"
+   ],
+   "articles": {
+    "bm25": [
+     "507",
+     "467",
+     "157",
+     "178",
+     "318"
+    ],
+    "dense": [
+     "147",
+     "145",
+     "143",
+     "144",
+     "162"
+    ],
+    "fused": [
+     "145",
+     "149",
+     "150",
+     "144",
+     "264"
+    ],
+    "final": [
+     "145",
+     "178",
+     "149",
+     "147"
+    ]
+   },
+   "ranks": {
+    "bm25": 21,
+    "dense": 2,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.07318627568154629,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.021899992134422064,
+    "bm25": 0.4351999959908426,
+    "dense": 188.31120000686496,
+    "fusion": 0.03840000135824084,
+    "rerank": 7866.166000021622
+   }
+  },
+  {
+   "id": "g057",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "هل يجوز أن نكلف عاملا عمره سبعة عشر عاما بأشغال خطيرة على صحته في الورش؟",
+   "expected": [
+    "147"
+   ],
+   "articles": {
+    "bm25": [
+     "156",
+     "290",
+     "147",
+     "289",
+     "6"
+    ],
+    "dense": [
+     "147",
+     "144",
+     "181",
+     "145",
+     "180"
+    ],
+    "fused": [
+     "147",
+     "289",
+     "156",
+     "290",
+     "144"
+    ],
+    "final": [
+     "147",
+     "289",
+     "287",
+     "144",
+     "181"
+    ]
+   },
+   "ranks": {
+    "bm25": 3,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.627045816893634,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "147"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.021099986042827368,
+    "bm25": 0.514300016220659,
+    "dense": 175.5612999550067,
+    "fusion": 0.024900014977902174,
+    "rerank": 6542.868299991824
+   }
+  },
+  {
+   "id": "g058",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أنا حامل وأريد ترك عملي نهائيا. هل يجب أن أحترم مهلة الإخطار أو أدفع تعويضا؟",
+   "expected": [
+    "158"
+   ],
+   "articles": {
+    "bm25": [
+     "158",
+     "45",
+     "51",
+     "365",
+     "510"
+    ],
+    "dense": [
+     "158",
+     "155",
+     "160",
+     "165",
+     "159"
+    ],
+    "fused": [
+     "158",
+     "45",
+     "51",
+     "301",
+     "47"
+    ],
+    "final": [
+     "158",
+     "157",
+     "43",
+     "51",
+     "61"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.7839095191554529,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "158"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.015600002370774746,
+    "bm25": 0.3263999824412167,
+    "dense": 176.65999999735504,
+    "fusion": 0.02400000812485814,
+    "rerank": 6073.508300003596
+   }
+  },
+  {
+   "id": "g059",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أصبت بإعاقة بعد حادث سير. هل يحق للشركة أن تتخلى عني؟",
+   "expected": [
+    "166"
+   ],
+   "articles": {
+    "bm25": [
+     "22",
+     "309",
+     "156",
+     "145",
+     "144"
+    ],
+    "dense": [
+     "266",
+     "265",
+     "166",
+     "41",
+     "83"
+    ],
+    "fused": [
+     "41",
+     "166",
+     "266",
+     "83",
+     "39"
+    ],
+    "final": [
+     "144",
+     "166",
+     "41",
+     "265",
+     "266"
+    ]
+   },
+   "ranks": {
+    "bm25": 36,
+    "dense": 3,
+    "fused": 2,
+    "final": 2
+   },
+   "top_score": 0.006736972717497003,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.018799968529492617,
+    "bm25": 0.37269998574629426,
+    "dense": 174.3739999947138,
+    "fusion": 0.04090002039447427,
+    "rerank": 6516.92780002486
+   }
+  },
+  {
+   "id": "g060",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "توقف المصنع ثلاثة أيام بسبب عطل كهربائي. هل يمكن للإدارة أن تطلب منا تعويض الساعات الضائعة؟",
+   "expected": [
+    "189"
+   ],
+   "articles": {
+    "bm25": [
+     "227",
+     "230",
+     "229",
+     "189",
+     "352"
+    ],
+    "dense": [
+     "189",
+     "196",
+     "253",
+     "227",
+     "348"
+    ],
+    "fused": [
+     "189",
+     "227",
+     "348",
+     "192",
+     "230"
+    ],
+    "final": [
+     "196",
+     "189",
+     "227",
+     "348"
+    ]
+   },
+   "ranks": {
+    "bm25": 4,
+    "dense": 1,
+    "fused": 1,
+    "final": 2
+   },
+   "top_score": 0.057227743014784706,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.0219999928958714,
+    "bm25": 0.4151000175625086,
+    "dense": 185.25310000404716,
+    "fusion": 0.03339996328577399,
+    "rerank": 6630.897199967876
+   }
+  },
+  {
+   "id": "g061",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "عقدي محدد المدة وينتهي بعد شهرين ولم آخذ أي عطلة. ماذا يقول القانون؟",
+   "expected": [
+    "233"
+   ],
+   "articles": {
+    "bm25": [
+     "83",
+     "248",
+     "17",
+     "221",
+     "172"
+    ],
+    "dense": [
+     "251",
+     "16",
+     "159",
+     "33",
+     "43"
+    ],
+    "fused": [
+     "17",
+     "16",
+     "52",
+     "33",
+     "233"
+    ],
+    "final": [
+     "33",
+     "17",
+     "16",
+     "83",
+     "43"
+    ]
+   },
+   "ranks": {
+    "bm25": 39,
+    "dense": 6,
+    "fused": 5,
+    "final": null
+   },
+   "top_score": 0.2644703704841537,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "33"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.020499981474131346,
+    "bm25": 0.37109997356310487,
+    "dense": 178.8556999526918,
+    "fusion": 0.0371999922208488,
+    "rerank": 6744.679199997336
+   }
+  },
+  {
+   "id": "g062",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "من يقرر تواريخ العطلة السنوية في الشركة، أنا أم المشغل؟",
+   "expected": [
+    "245"
+   ],
+   "articles": {
+    "bm25": [
+     "245",
+     "261",
+     "262",
+     "240",
+     "256"
+    ],
+    "dense": [
+     "245",
+     "210",
+     "185",
+     "248",
+     "258"
+    ],
+    "fused": [
+     "245",
+     "262",
+     "244",
+     "231",
+     "256"
+    ],
+    "final": [
+     "245",
+     "248",
+     "244",
+     "247",
+     "253"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9861398065287394,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "245"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.020099978428333998,
+    "bm25": 0.4097999772056937,
+    "dense": 165.9415999893099,
+    "fusion": 0.032100011594593525,
+    "rerank": 6311.326100025326
+   }
+  },
+  {
+   "id": "g063",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "نشتغل 48 ساعة كل أسبوع في شركة تجارية. هل الساعات الزائدة تعتبر ساعات إضافية وبكم يزاد عنها؟",
+   "expected": [
+    "184",
+    "201"
+   ],
+   "articles": {
+    "bm25": [
+     "200",
+     "199",
+     "49",
+     "197",
+     "349"
+    ],
+    "dense": [
+     "199",
+     "200",
+     "197",
+     "349",
+     "201"
+    ],
+    "fused": [
+     "200",
+     "199",
+     "197",
+     "349",
+     "201"
+    ],
+    "final": [
+     "197",
+     "200",
+     "199",
+     "202",
+     "201"
+    ]
+   },
+   "ranks": {
+    "bm25": 8,
+    "dense": 5,
+    "fused": 5,
+    "final": 5
+   },
+   "top_score": 0.7705740156064602,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "197"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.018900027498602867,
+    "bm25": 0.3665999975055456,
+    "dense": 192.46449996717274,
+    "fusion": 0.03609998384490609,
+    "rerank": 6426.801100024022
+   }
+  },
+  {
+   "id": "g064",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "توفي والدي أمس. كم يوما يحق لي أن أتغيب عن العمل؟",
+   "expected": [
+    "274"
+   ],
+   "articles": {
+    "bm25": [
+     "257",
+     "219",
+     "410",
+     "41",
+     "156"
+    ],
+    "dense": [
+     "49",
+     "271",
+     "272",
+     "274",
+     "276"
+    ],
+    "fused": [
+     "189",
+     "156",
+     "272",
+     "257",
+     "157"
+    ],
+    "final": [
+     "274",
+     "49",
+     "271"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 4,
+    "fused": 13,
+    "final": 1
+   },
+   "top_score": 0.311100000135492,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "274"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.017900019884109497,
+    "bm25": 0.36559998989105225,
+    "dense": 162.22860000561923,
+    "fusion": 0.03479997394606471,
+    "rerank": 7252.494899963494
+   }
+  },
+  {
+   "id": "g065",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "مكان العمل متسخ ولا توجد فيه تهوية ولا ماء صالح للشرب. هل المشغل ملزم بتوفير ذلك؟",
+   "expected": [
+    "281"
+   ],
+   "articles": {
+    "bm25": [
+     "281",
+     "8",
+     "511",
+     "157",
+     "158"
+    ],
+    "dense": [
+     "281",
+     "282",
+     "284",
+     "169",
+     "304"
+    ],
+    "fused": [
+     "281",
+     "8",
+     "89",
+     "293",
+     "289"
+    ],
+    "final": [
+     "281",
+     "169",
+     "282"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8377973958288724,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "281"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.02169999061152339,
+    "bm25": 0.4167999722994864,
+    "dense": 176.69290001504123,
+    "fusion": 0.03739999374374747,
+    "rerank": 6459.428799978923
+   }
+  },
+  {
+   "id": "g066",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "تشغل شركتنا الصناعية ثمانين عاملا. ما هي الهيئات المتعلقة بالصحة والسلامة التي يجب إحداثها؟",
+   "expected": [
+    "304",
+    "336"
+   ],
+   "articles": {
+    "bm25": [
+     "304",
+     "336",
+     "305",
+     "343",
+     "423"
+    ],
+    "dense": [
+     "336",
+     "337",
+     "338",
+     "305",
+     "304"
+    ],
+    "fused": [
+     "336",
+     "304",
+     "305",
+     "338",
+     "337"
+    ],
+    "final": [
+     "336",
+     "304",
+     "305",
+     "338"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.7988822882926598,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "336"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01999997766688466,
+    "bm25": 0.4103000392206013,
+    "dense": 186.0599999781698,
+    "fusion": 0.030800001695752144,
+    "rerank": 6056.8628999753855
+   }
+  },
+  {
+   "id": "g067",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "اقترح علي المشغل أجرا أقل من الحد الأدنى ووافقت كتابة. هل هذا الاتفاق صحيح؟",
+   "expected": [
+    "356",
+    "360"
+   ],
+   "articles": {
+    "bm25": [
+     "360",
+     "387",
+     "359",
+     "378",
+     "357"
+    ],
+    "dense": [
+     "360",
+     "359",
+     "356",
+     "358",
+     "357"
+    ],
+    "fused": [
+     "360",
+     "359",
+     "356",
+     "358",
+     "357"
+    ],
+    "final": [
+     "360",
+     "345",
+     "15",
+     "56"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.1560284804805446,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.014499993994832039,
+    "bm25": 0.4208000027574599,
+    "dense": 185.82870002137497,
+    "fusion": 0.038300000596791506,
+    "rerank": 6571.738799975719
+   }
+  },
+  {
+   "id": "g068",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "يريد صاحب الشركة أن يدفع لي جزءا من الأجر بالأورو. هل يجوز له ذلك؟",
+   "expected": [
+    "362"
+   ],
+   "articles": {
+    "bm25": [
+     "378",
+     "387",
+     "384",
+     "350",
+     "347"
+    ],
+    "dense": [
+     "362",
+     "375",
+     "376",
+     "387",
+     "379"
+    ],
+    "fused": [
+     "387",
+     "378",
+     "350",
+     "347",
+     "376"
+    ],
+    "final": [
+     "386",
+     "387",
+     "378",
+     "385",
+     "353"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 1,
+    "fused": 21,
+    "final": null
+   },
+   "top_score": 0.010052586937602808,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.018199963960796595,
+    "bm25": 0.3779999678954482,
+    "dense": 163.5833999607712,
+    "fusion": 0.028499984182417393,
+    "rerank": 6673.576899978798
+   }
+  },
+  {
+   "id": "g069",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "اقتطع المشغل من أجري ثمن سلع اشتريتها من متجر الشركة. هل يحق له ذلك؟",
+   "expected": [
+    "385"
+   ],
+   "articles": {
+    "bm25": [
+     "393",
+     "86",
+     "222",
+     "219",
+     "271"
+    ],
+    "dense": [
+     "385",
+     "386",
+     "376",
+     "379",
+     "392"
+    ],
+    "fused": [
+     "393",
+     "376",
+     "22",
+     "301",
+     "41"
+    ],
+    "final": [
+     "376",
+     "386",
+     "393",
+     "385",
+     "379"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 1,
+    "fused": 14,
+    "final": 4
+   },
+   "top_score": 0.30856274174399273,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "376"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.016300007700920105,
+    "bm25": 0.3025000332854688,
+    "dense": 176.67070002062246,
+    "fusion": 0.037400051951408386,
+    "rerank": 6503.623500000685
+   }
+  },
+  {
+   "id": "g070",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "نحن في خلاف جماعي مع الإدارة حول الأجور. أمام من تتم محاولة الصلح؟",
+   "expected": [
+    "551"
+   ],
+   "articles": {
+    "bm25": [
+     "551",
+     "552",
+     "556",
+     "567",
+     "553"
+    ],
+    "dense": [
+     "551",
+     "552",
+     "549",
+     "92",
+     "553"
+    ],
+    "fused": [
+     "551",
+     "552",
+     "556",
+     "553",
+     "567"
+    ],
+    "final": [
+     "551",
+     "552",
+     "554"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9906798530834927,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "551"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.018600025214254856,
+    "bm25": 0.38590002804994583,
+    "dense": 168.16050000488758,
+    "fusion": 0.034400029107928276,
+    "rerank": 6205.517599999439
+   }
+  },
+  {
+   "id": "g071",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أصبح عدد الأجراء في شركتنا ستين. هل يلزمنا إحداث لجنة داخل المقاولة؟",
+   "expected": [
+    "464"
+   ],
+   "articles": {
+    "bm25": [
+     "182",
+     "464",
+     "451",
+     "468",
+     "465"
+    ],
+    "dense": [
+     "464",
+     "465",
+     "66",
+     "467",
+     "336"
+    ],
+    "fused": [
+     "464",
+     "465",
+     "467",
+     "468",
+     "466"
+    ],
+    "final": [
+     "464",
+     "398",
+     "467",
+     "465",
+     "186"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.5577216799817964,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "464"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018000020645558834,
+    "bm25": 0.39250002009794116,
+    "dense": 181.7113000433892,
+    "fusion": 0.03579998156055808,
+    "rerank": 6773.31190003315
+   }
+  },
+  {
+   "id": "g072",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "ما هو الدور الذي يقوم به مندوب الأجراء داخل الشركة؟",
+   "expected": [
+    "432"
+   ],
+   "articles": {
+    "bm25": [
+     "407",
+     "473",
+     "436",
+     "86",
+     "359"
+    ],
+    "dense": [
+     "432",
+     "431",
+     "460",
+     "456",
+     "455"
+    ],
+    "fused": [
+     "456",
+     "450",
+     "457",
+     "436",
+     "440"
+    ],
+    "final": [
+     "432",
+     "460",
+     "455",
+     "456",
+     "433"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 1,
+    "fused": 13,
+    "final": 1
+   },
+   "top_score": 0.9345983721877719,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "432"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.02039998071268201,
+    "bm25": 0.32589997863397,
+    "dense": 159.27230002125725,
+    "fusion": 0.0363999861292541,
+    "rerank": 5834.206200030167
+   }
+  },
+  {
+   "id": "g073",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أريد فتح مكتب يساعد الشركات في إيجاد موظفين. هل أحتاج إلى ترخيص؟",
+   "expected": [
+    "477"
+   ],
+   "articles": {
+    "bm25": [
+     "135",
+     "137",
+     "547",
+     "470",
+     "481"
+    ],
+    "dense": [
+     "135",
+     "481",
+     "483",
+     "516",
+     "477"
+    ],
+    "fused": [
+     "135",
+     "481",
+     "477",
+     "195",
+     "492"
+    ],
+    "final": [
+     "477",
+     "481",
+     "483",
+     "135"
+    ]
+   },
+   "ranks": {
+    "bm25": 18,
+    "dense": 5,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.025089403420907406,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.017899961676448584,
+    "bm25": 0.35280000884085894,
+    "dense": 165.08900001645088,
+    "fusion": 0.039300008211284876,
+    "rerank": 6740.773600002285
+   }
+  },
+  {
+   "id": "g074",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أعمل في شركة عن طريق مقاولة للتشغيل المؤقت. من يدفع أجري ومن يتحمل الالتزامات القانونية؟",
+   "expected": [
+    "495"
+   ],
+   "articles": {
+    "bm25": [
+     "495",
+     "136",
+     "501",
+     "497",
+     "498"
+    ],
+    "dense": [
+     "495",
+     "504",
+     "89",
+     "501",
+     "503"
+    ],
+    "fused": [
+     "495",
+     "501",
+     "496",
+     "499",
+     "504"
+    ],
+    "final": [
+     "495",
+     "496",
+     "503",
+     "501",
+     "499"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9593565130392132,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "495"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.02269999822601676,
+    "bm25": 0.4197999951429665,
+    "dense": 183.84020001394674,
+    "fusion": 0.04900002386420965,
+    "rerank": 5600.847099965904
+   }
+  },
+  {
+   "id": "g075",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "أريد توظيف مهندس من إسبانيا في شركتي بالدار البيضاء. ما الإجراء المطلوب؟",
+   "expected": [
+    "516"
+   ],
+   "articles": {
+    "bm25": [
+     "163",
+     "337",
+     "507",
+     "53",
+     "438"
+    ],
+    "dense": [
+     "512",
+     "516",
+     "520",
+     "439",
+     "66"
+    ],
+    "fused": [
+     "501",
+     "133",
+     "87",
+     "138",
+     "311"
+    ],
+    "final": [
+     "516",
+     "512",
+     "501",
+     "513",
+     "133"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 2,
+    "fused": 9,
+    "final": 1
+   },
+   "top_score": 0.003708924630887859,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.018900027498602867,
+    "bm25": 0.3921000170521438,
+    "dense": 170.1141000376083,
+    "fusion": 0.04040001658722758,
+    "rerank": 6552.424900000915
+   }
+  },
+  {
+   "id": "g076",
+   "language": "ar",
+   "type": "single",
+   "status": "draft",
+   "question": "سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟",
+   "expected": [
+    "526"
+   ],
+   "articles": {
+    "bm25": [
+     "526",
+     "363",
+     "91",
+     "17",
+     "41"
+    ],
+    "dense": [
+     "526",
+     "60",
+     "586",
+     "528",
+     "527"
+    ],
+    "fused": [
+     "526",
+     "272",
+     "66",
+     "320",
+     "363"
+    ],
+    "final": [
+     "526",
+     "60",
+     "586",
+     "17"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8723743334486289,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "526"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.021099986042827368,
+    "bm25": 0.37540000630542636,
+    "dense": 182.19959997804835,
+    "fusion": 0.031000003218650818,
+    "rerank": 5967.433299985714
+   }
+  },
+  {
+   "id": "g077",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟",
+   "expected": [
+    "184"
+   ],
+   "articles": {
+    "bm25": [
+     "73",
+     "74",
+     "76",
+     "161",
+     "365"
+    ],
+    "dense": [
+     "202",
+     "176",
+     "196",
+     "412",
+     "376"
+    ],
+    "fused": [
+     "199",
+     "161",
+     "367",
+     "200",
+     "377"
+    ],
+    "final": [
+     "202",
+     "161",
+     "199",
+     "200",
+     "383"
+    ]
+   },
+   "ranks": {
+    "bm25": 7,
+    "dense": null,
+    "fused": 23,
+    "final": null
+   },
+   "top_score": 0.0005574200530418337,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01580000389367342,
+    "bm25": 0.32190000638365746,
+    "dense": 163.0338000250049,
+    "fusion": 0.04379998426884413,
+    "rerank": 6288.324100023601
+   }
+  },
+  {
+   "id": "g078",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "أنا خدام فالشانطي والباطرون كيخلصني غير مرة فالشهر، واش هادشي قانوني؟",
+   "expected": [
+    "363"
+   ],
+   "articles": {
+    "bm25": [
+     "363",
+     "493",
+     "17",
+     "357",
+     "387"
+    ],
+    "dense": [
+     "175",
+     "168",
+     "481",
+     "487",
+     "494"
+    ],
+    "fused": [
+     "493",
+     "502",
+     "390",
+     "327",
+     "500"
+    ],
+    "final": [
+     "363",
+     "187",
+     "367",
+     "493",
+     "357"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": null,
+    "fused": 11,
+    "final": 1
+   },
+   "top_score": 0.00078056644740349,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018599967006593943,
+    "bm25": 0.33979996806010604,
+    "dense": 178.97140001878142,
+    "fusion": 0.03789999755099416,
+    "rerank": 7362.538199988194
+   }
+  },
+  {
+   "id": "g079",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "واش يقدر الباطرون يجريني بلا ما يسمع ليا ويعطيني الفرصة ندافع على راسي؟",
+   "expected": [
+    "62"
+   ],
+   "articles": {
+    "bm25": [
+     "55",
+     "302",
+     "62",
+     "425",
+     "53"
+    ],
+    "dense": [
+     "175",
+     "176",
+     "293",
+     "158",
+     "412"
+    ],
+    "fused": [
+     "62",
+     "385",
+     "393",
+     "70",
+     "384"
+    ],
+    "final": [
+     "62",
+     "70",
+     "176",
+     "302",
+     "293"
+    ]
+   },
+   "ranks": {
+    "bm25": 3,
+    "dense": 6,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.0022092232220947347,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.020300038158893585,
+    "bm25": 0.37369999336078763,
+    "dense": 179.40780002390966,
+    "fusion": 0.03090000245720148,
+    "rerank": 7518.7364999437705
+   }
+  },
+  {
+   "id": "g080",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟",
+   "expected": [
+    "269"
+   ],
+   "articles": {
+    "bm25": [],
+    "dense": [
+     "492",
+     "22",
+     "285",
+     "274",
+     "166"
+    ],
+    "fused": [
+     "492",
+     "22",
+     "285",
+     "274",
+     "166"
+    ],
+    "final": [
+     "274",
+     "201",
+     "19",
+     "563",
+     "74"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 2.986049407026446e-05,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018600025214254856,
+    "bm25": 0.2820999943651259,
+    "dense": 175.4685000050813,
+    "fusion": 0.018000020645558834,
+    "rerank": 7643.068200035486
+   }
+  },
+  {
+   "id": "g081",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟",
+   "expected": [
+    "231"
+   ],
+   "articles": {
+    "bm25": [
+     "190",
+     "1",
+     "413",
+     "531",
+     "3"
+    ],
+    "dense": [
+     "264",
+     "79",
+     "430",
+     "307",
+     "233"
+    ],
+    "fused": [
+     "190",
+     "264",
+     "1",
+     "79",
+     "413"
+    ],
+    "final": [
+     "261",
+     "237",
+     "233",
+     "439",
+     "79"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 8.799820358764751e-05,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.016400008462369442,
+    "bm25": 0.30639994656667113,
+    "dense": 170.6405999721028,
+    "fusion": 0.015300000086426735,
+    "rerank": 7254.016400023829
+   }
+  },
+  {
+   "id": "g082",
+   "language": "darija",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟",
+   "expected": [
+    "52",
+    "53"
+   ],
+   "articles": {
+    "bm25": [
+     "510",
+     "191",
+     "351",
+     "477",
+     "377"
+    ],
+    "dense": [
+     "82",
+     "266",
+     "264",
+     "83",
+     "52"
+    ],
+    "fused": [
+     "510",
+     "191",
+     "256",
+     "52",
+     "166"
+    ],
+    "final": [
+     "350",
+     "166",
+     "191",
+     "52",
+     "251"
+    ]
+   },
+   "ranks": {
+    "bm25": 33,
+    "dense": 5,
+    "fused": 4,
+    "final": 4
+   },
+   "top_score": 0.001444440752021855,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.019799976143985987,
+    "bm25": 0.37759996484965086,
+    "dense": 175.4184999736026,
+    "fusion": 0.03559998003765941,
+    "rerank": 6636.578599980567
+   }
+  },
+  {
+   "id": "g083",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟",
+   "expected": [
+    "143"
+   ],
+   "articles": {
+    "bm25": [
+     "3",
+     "1",
+     "413",
+     "106",
+     "531"
+    ],
+    "dense": [
+     "481",
+     "175",
+     "510",
+     "487",
+     "195"
+    ],
+    "fused": [
+     "4",
+     "3",
+     "481",
+     "175",
+     "1"
+    ],
+    "final": [
+     "4",
+     "195",
+     "175",
+     "144",
+     "383"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 28,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.0008729179809786698,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.019499973859637976,
+    "bm25": 0.3340000403113663,
+    "dense": 189.5706999930553,
+    "fusion": 0.03749999450519681,
+    "rerank": 7027.429100009613
+   }
+  },
+  {
+   "id": "g084",
+   "language": "darija",
+   "type": "single",
+   "status": "draft",
+   "question": "الشاف ديالي كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟",
+   "expected": [
+    "40"
+   ],
+   "articles": {
+    "bm25": [
+     "510",
+     "351",
+     "377",
+     "86",
+     "256"
+    ],
+    "dense": [
+     "319",
+     "36",
+     "29",
+     "62",
+     "39"
+    ],
+    "fused": [
+     "29",
+     "175",
+     "510",
+     "386",
+     "271"
+    ],
+    "final": [
+     "39",
+     "62",
+     "36",
+     "64",
+     "510"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 8,
+    "fused": 23,
+    "final": null
+   },
+   "top_score": 7.402730320118492e-05,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.020200037397444248,
+    "bm25": 0.32649998320266604,
+    "dense": 192.1851999941282,
+    "fusion": 0.03759999526664615,
+    "rerank": 6540.005000017118
+   }
+  },
+  {
+   "id": "g085",
+   "language": "fr",
+   "type": "named_article",
+   "status": "draft",
+   "question": "Que dit l'article 39 sur les fautes qui permettent de renvoyer un salarié ?",
+   "expected": [
+    "39"
+   ],
+   "articles": {
+    "bm25": [
+     "40",
+     "39",
+     "371",
+     "35",
+     "57"
+    ],
+    "dense": [
+     "39",
+     "37",
+     "40",
+     "379",
+     "293"
+    ],
+    "fused": [
+     "40",
+     "39",
+     "35",
+     "22",
+     "42"
+    ],
+    "final": [
+     "39"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "39"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.05470000905916095,
+    "bm25": 0.41019998025149107,
+    "dense": 161.98629996506497,
+    "fusion": 0.037299992982298136,
+    "rerank": 0.000700005330145359
+   }
+  },
+  {
+   "id": "g086",
+   "language": "ar",
+   "type": "named_article",
+   "status": "draft",
+   "question": "ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟",
+   "expected": [
+    "16"
+   ],
+   "articles": {
+    "bm25": [
+     "16",
+     "17",
+     "69",
+     "83",
+     "496"
+    ],
+    "dense": [
+     "16",
+     "17",
+     "80",
+     "14",
+     "19"
+    ],
+    "fused": [
+     "16",
+     "17",
+     "83",
+     "80",
+     "34"
+    ],
+    "final": [
+     "16"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "16"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.04350004019215703,
+    "bm25": 0.36910001654177904,
+    "dense": 164.10490003181621,
+    "fusion": 0.031200004741549492,
+    "rerank": 0.000800006091594696
+   }
+  },
+  {
+   "id": "g087",
+   "language": "fr",
+   "type": "named_article",
+   "status": "draft",
+   "question": "Que prévoit l'article 231 pour les congés payés ?",
+   "expected": [
+    "231"
+   ],
+   "articles": {
+    "bm25": [
+     "248",
+     "251",
+     "247",
+     "261",
+     "240"
+    ],
+    "dense": [
+     "231",
+     "251",
+     "225",
+     "235",
+     "260"
+    ],
+    "fused": [
+     "251",
+     "261",
+     "231",
+     "237",
+     "247"
+    ],
+    "final": [
+     "231"
+    ]
+   },
+   "ranks": {
+    "bm25": 15,
+    "dense": 1,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "231"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.04650000482797623,
+    "bm25": 0.3583999932743609,
+    "dense": 152.0232000038959,
+    "fusion": 0.030700000934302807,
+    "rerank": 0.000700005330145359
+   }
+  },
+  {
+   "id": "g088",
+   "language": "ar",
+   "type": "named_article",
+   "status": "draft",
+   "question": "ما الذي تنص عليه المادة 152 بشأن إجازة الأم بعد الحمل؟",
+   "expected": [
+    "152"
+   ],
+   "articles": {
+    "bm25": [
+     "156",
+     "154",
+     "269",
+     "87",
+     "152"
+    ],
+    "dense": [
+     "152",
+     "156",
+     "161",
+     "158",
+     "269"
+    ],
+    "fused": [
+     "156",
+     "152",
+     "269",
+     "159",
+     "154"
+    ],
+    "final": [
+     "152"
+    ]
+   },
+   "ranks": {
+    "bm25": 5,
+    "dense": 1,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "152"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.040300015825778246,
+    "bm25": 0.32359996112063527,
+    "dense": 156.41799999866635,
+    "fusion": 0.036100042052567005,
+    "rerank": 0.000700005330145359
+   }
+  },
+  {
+   "id": "g089",
+   "language": "fr",
+   "type": "named_article",
+   "status": "draft",
+   "question": "Article 526 : à quel âge un salarié doit-il partir à la retraite ?",
+   "expected": [
+    "526"
+   ],
+   "articles": {
+    "bm25": [
+     "528",
+     "526",
+     "60",
+     "527",
+     "529"
+    ],
+    "dense": [
+     "526",
+     "528",
+     "527",
+     "60",
+     "586"
+    ],
+    "fused": [
+     "526",
+     "528",
+     "60",
+     "527",
+     "529"
+    ],
+    "final": [
+     "526"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "526"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.05069997860118747,
+    "bm25": 0.380899989977479,
+    "dense": 167.1593999490142,
+    "fusion": 0.030099996365606785,
+    "rerank": 0.000800006091594696
+   }
+  },
+  {
+   "id": "g090",
+   "language": "ar",
+   "type": "named_article",
+   "status": "draft",
+   "question": "اشرح لي المادة 363 من مدونة الشغل.",
+   "expected": [
+    "363"
+   ],
+   "articles": {
+    "bm25": [
+     "363",
+     "375",
+     "86",
+     "470",
+     "507"
+    ],
+    "dense": [
+     "375",
+     "586",
+     "368",
+     "103",
+     "176"
+    ],
+    "fused": [
+     "375",
+     "507",
+     "326",
+     "382",
+     "586"
+    ],
+    "final": [
+     "363"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": null,
+    "fused": 7,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "363"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.041000021155923605,
+    "bm25": 0.3281999961473048,
+    "dense": 152.51549996901304,
+    "fusion": 0.037299992982298136,
+    "rerank": 0.000700005330145359
+   }
+  },
+  {
+   "id": "g091",
+   "language": "fr",
+   "type": "named_article",
+   "status": "draft",
+   "question": "Que dit l'art. 184 sur le temps de travail hebdomadaire ?",
+   "expected": [
+    "184"
+   ],
+   "articles": {
+    "bm25": [
+     "206",
+     "371",
+     "456",
+     "329",
+     "205"
+    ],
+    "dense": [
+     "188",
+     "214",
+     "194",
+     "213",
+     "205"
+    ],
+    "fused": [
+     "205",
+     "214",
+     "206",
+     "210",
+     "213"
+    ],
+    "final": [
+     "184"
+    ]
+   },
+   "ranks": {
+    "bm25": 33,
+    "dense": 9,
+    "fused": 9,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "184"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.05080003757029772,
+    "bm25": 0.4121999954804778,
+    "dense": 162.3008000315167,
+    "fusion": 0.03390002530068159,
+    "rerank": 0.000700005330145359
+   }
+  },
+  {
+   "id": "g092",
+   "language": "ar",
+   "type": "named_article",
+   "status": "draft",
+   "question": "ما مضمون المادة 430؟",
+   "expected": [
+    "430"
+   ],
+   "articles": {
+    "bm25": [
+     "430",
+     "444",
+     "53",
+     "45",
+     "122"
+    ],
+    "dense": [
+     "230",
+     "360",
+     "335",
+     "462",
+     "78"
+    ],
+    "fused": [
+     "292",
+     "488",
+     "343",
+     "430",
+     "230"
+    ],
+    "final": [
+     "430"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 41,
+    "fused": 4,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "430"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.04160002572461963,
+    "bm25": 0.324999971780926,
+    "dense": 125.61659998027608,
+    "fusion": 0.03649998689070344,
+    "rerank": 0.000700005330145359
+   }
+  },
+  {
+   "id": "g093",
+   "language": "fr",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "Quel est le taux de cotisation CNSS payé par l'employeur sur mon salaire ?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "224",
+     "348",
+     "253",
+     "493",
+     "370"
+    ],
+    "dense": [
+     "387",
+     "201",
+     "389",
+     "350",
+     "378"
+    ],
+    "fused": [
+     "387",
+     "348",
+     "365",
+     "378",
+     "370"
+    ],
+    "final": [
+     "387",
+     "350",
+     "226",
+     "348",
+     "201"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.01668917897918061,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.01829996472224593,
+    "bm25": 0.36480004200711846,
+    "dense": 164.85840000677854,
+    "fusion": 0.031999952625483274,
+    "rerank": 7081.99080004124
+   }
+  },
+  {
+   "id": "g094",
+   "language": "ar",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "كم هي نسبة الضريبة على الدخل التي تقتطع من أجري الشهري؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "4",
+     "76",
+     "493",
+     "387",
+     "376"
+    ],
+    "dense": [
+     "390",
+     "375",
+     "354",
+     "350",
+     "387"
+    ],
+    "fused": [
+     "387",
+     "493",
+     "386",
+     "354",
+     "358"
+    ],
+    "final": [
+     "493",
+     "387",
+     "350",
+     "390",
+     "386"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.008149562474185006,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.01650000922381878,
+    "bm25": 0.35769998794421554,
+    "dense": 164.86790002090856,
+    "fusion": 0.03090000245720148,
+    "rerank": 8153.708700032439
+   }
+  },
+  {
+   "id": "g095",
+   "language": "fr",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "Combien touche-t-on par jour d'arrêt après un accident du travail ?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "580",
+     "327",
+     "227",
+     "200",
+     "386"
+    ],
+    "dense": [
+     "266",
+     "265",
+     "216",
+     "230",
+     "53"
+    ],
+    "fused": [
+     "266",
+     "265",
+     "272",
+     "227",
+     "222"
+    ],
+    "final": [
+     "266",
+     "272",
+     "265",
+     "54"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.03967880198056839,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.01999997766688466,
+    "bm25": 0.3299000090919435,
+    "dense": 162.96250000596046,
+    "fusion": 0.029999995604157448,
+    "rerank": 8083.2994999946095
+   }
+  },
+  {
+   "id": "g096",
+   "language": "ar",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "أنا موظف في وزارة الصحة، كم يوما من العطلة السنوية يحق لي؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "144",
+     "253",
+     "232",
+     "238",
+     "252"
+    ],
+    "dense": [
+     "184",
+     "271",
+     "238",
+     "269",
+     "272"
+    ],
+    "fused": [
+     "238",
+     "232",
+     "253",
+     "235",
+     "240"
+    ],
+    "final": [
+     "232",
+     "238",
+     "231",
+     "235"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.16000351374403288,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.019700033590197563,
+    "bm25": 0.4050999996252358,
+    "dense": 173.57939999783412,
+    "fusion": 0.036699988413602114,
+    "rerank": 7846.921299991664
+   }
+  },
+  {
+   "id": "g097",
+   "language": "fr",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "Mon propriétaire veut m'expulser de mon appartement : quel préavis doit-il me donner ?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "87",
+     "43",
+     "51",
+     "44",
+     "47"
+    ],
+    "dense": [
+     "77",
+     "62",
+     "37",
+     "64",
+     "97"
+    ],
+    "fused": [
+     "97",
+     "13",
+     "47",
+     "44",
+     "51"
+    ],
+    "final": [
+     "97",
+     "13",
+     "43",
+     "44",
+     "51"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.03603713497828402,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.017000013031065464,
+    "bm25": 0.3668999997898936,
+    "dense": 205.8995999977924,
+    "fusion": 0.04009995609521866,
+    "rerank": 6846.034600050189
+   }
+  },
+  {
+   "id": "g098",
+   "language": "ar",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "كيف تقسم التركة بين الأبناء والبنات؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "274",
+     "199",
+     "95",
+     "201",
+     "92"
+    ],
+    "dense": [
+     "377",
+     "346",
+     "214",
+     "162",
+     "181"
+    ],
+    "fused": [
+     "274",
+     "346",
+     "151",
+     "188",
+     "174"
+    ],
+    "final": [
+     "346",
+     "377",
+     "274",
+     "199",
+     "240"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.0002586196598193687,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.02540001878514886,
+    "bm25": 0.7195000071078539,
+    "dense": 169.45079999277368,
+    "fusion": 0.03560003824532032,
+    "rerank": 5631.775099958759
+   }
+  },
+  {
+   "id": "g099",
+   "language": "fr",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "Quel capital minimum faut-il pour créer une SARL au Maroc ?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "306",
+     "408",
+     "387",
+     "520",
+     "357"
+    ],
+    "dense": [
+     "481",
+     "416",
+     "482",
+     "356",
+     "358"
+    ],
+    "fused": [
+     "481",
+     "482",
+     "356",
+     "358",
+     "357"
+    ],
+    "final": [
+     "481",
+     "483",
+     "138",
+     "416",
+     "439"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.018449217481416712,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.016700010746717453,
+    "bm25": 0.3405000315979123,
+    "dense": 162.7351000206545,
+    "fusion": 0.029999995604157448,
+    "rerank": 6585.924200015143
+   }
+  },
+  {
+   "id": "g100",
+   "language": "ar",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "ما هي أفضل طريقة لتعلم البرمجة بسرعة؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "187",
+     "123",
+     "48",
+     "52",
+     "97"
+    ],
+    "dense": [
+     "13",
+     "23",
+     "14",
+     "502",
+     "97"
+    ],
+    "fused": [
+     "13",
+     "97",
+     "187",
+     "192",
+     "123"
+    ],
+    "final": [
+     "14",
+     "502",
+     "92",
+     "13",
+     "123"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 1.753779626145522e-05,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "not_found",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.014499993994832039,
+    "bm25": 0.3972999984398484,
+    "dense": 152.79020002344623,
+    "fusion": 0.03980001201853156,
+    "rerank": 5784.15349998977
+   }
+  }
+ ]
+}

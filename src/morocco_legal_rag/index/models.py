@@ -13,6 +13,7 @@ import hashlib
 import logging
 import math
 from collections.abc import Callable
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
@@ -237,3 +238,162 @@ def token_counter(  # pragma: no cover - needs the ml extra
         return len(tokenizer(text, add_special_tokens=True)["input_ids"])
 
     return count
+
+
+class OnnxInt8Reranker:  # pragma: no cover - needs the ml and onnx extras and a model download
+    """bge-reranker-v2-m3 exported to ONNX with int8 dynamic quantization, run by onnxruntime.
+
+    The export (``torch.onnx``) and quantization (``onnxruntime.quantization``) run once and
+    are cached under ``cache_dir``; scores go through the same sigmoid as :class:`BgeReranker`.
+    """
+
+    fake = False
+
+    def __init__(
+        self,
+        model: str,
+        revision: str,
+        *,
+        cache_dir: Path,
+        max_tokens: int = 512,
+        batch_size: int = 8,
+        threads: int = 4,
+    ) -> None:
+        """Export and quantize on first use, then open an onnxruntime session."""
+        import onnxruntime as ort
+        from transformers import AutoTokenizer
+
+        self._model_id = f"{model}@{revision}+onnx-int8"
+        self._tokenizer: Any = AutoTokenizer.from_pretrained(model, revision=revision)
+        self._max_tokens = max_tokens
+        self._batch_size = batch_size
+        folder = cache_dir / f"{model.replace('/', '--')}@{revision}"
+        quantized = folder / "model_int8.onnx"
+        if not quantized.is_file():
+            _export_int8(model, revision, folder)
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = threads
+        self._session: Any = ort.InferenceSession(
+            str(quantized), options, providers=["CPUExecutionProvider"]
+        )
+        self._inputs = {i.name for i in self._session.get_inputs()}
+
+    @property
+    def name(self) -> str:
+        """Model id, revision and backend."""
+        return self._model_id
+
+    def release(self) -> None:
+        """Drop the session so its memory can be freed."""
+        self._session = None
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        """One relevance score in [0, 1] per text."""
+        scores: list[float] = []
+        for start in range(0, len(texts), self._batch_size):
+            batch = texts[start : start + self._batch_size]
+            encoded = self._tokenizer(
+                [query] * len(batch),
+                batch,
+                truncation=True,
+                max_length=self._max_tokens,
+                padding=True,
+                return_tensors="np",
+            )
+            feed = {k: v.astype(np.int64) for k, v in encoded.items() if k in self._inputs}
+            logits = self._session.run(None, feed)[0].reshape(-1)
+            scores += [1.0 / (1.0 + math.exp(-float(x))) for x in logits]
+        return scores
+
+
+def _export_int8(model: str, revision: str, folder: Path) -> None:  # pragma: no cover
+    """Export the cross-encoder to ONNX (fp32), then quantize its weights to int8."""
+    import torch
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    folder.mkdir(parents=True, exist_ok=True)
+    tokenizer = AutoTokenizer.from_pretrained(model, revision=revision)
+    network = AutoModelForSequenceClassification.from_pretrained(model, revision=revision)
+    network.eval()
+    sample = tokenizer(["query"], ["a passage of text"], return_tensors="pt")
+    fp32 = folder / "model_fp32.onnx"
+    batch, length = torch.export.Dim("batch"), torch.export.Dim("length")
+    torch.onnx.export(
+        network,
+        (),
+        str(fp32),
+        kwargs={"input_ids": sample["input_ids"], "attention_mask": sample["attention_mask"]},
+        input_names=["input_ids", "attention_mask"],
+        output_names=["logits"],
+        dynamic_shapes={
+            "input_ids": {0: batch, 1: length},
+            "attention_mask": {0: batch, 1: length},
+        },
+        external_data=True,
+    )
+    quantize_dynamic(
+        str(fp32),
+        str(folder / "model_int8.onnx"),
+        weight_type=QuantType.QInt8,
+        use_external_data_format=True,
+    )
+    for path in folder.glob("model_fp32.onnx*"):  # the fp32 export is only an intermediate
+        path.unlink()
+
+
+class CachedOnlyEmbedder:
+    """Stands in for the embedder when every query's candidates are already cached.
+
+    It carries the index's embedder name, so the manifest check passes, and refuses to encode:
+    a rerank-only evaluation run then never loads the embedding model.
+    """
+
+    def __init__(self, name: str, *, fake: bool, dim: int = 0) -> None:
+        """Pretend to be the embedder called ``name``."""
+        self._name = name
+        self._fake = fake
+        self._dim = dim
+
+    @property
+    def name(self) -> str:
+        """The index's embedder name."""
+        return self._name
+
+    @property
+    def fake(self) -> bool:
+        """Whether the index is a fake one."""
+        return self._fake
+
+    @property
+    def dim(self) -> int:
+        """Unknown (never encodes)."""
+        return self._dim
+
+    def encode(self, texts: list[str]) -> Vectors:
+        """Never called when the cache is complete."""
+        msg = "query not in the candidate cache: run without the cache-only embedder"
+        raise RuntimeError(msg)
+
+
+class NoReranker:
+    """Stands in for the reranker when only retrieval candidates are computed."""
+
+    def __init__(self, *, fake: bool) -> None:
+        """Match the embedder's kind (fake or real) for the index check."""
+        self._fake = fake
+
+    @property
+    def name(self) -> str:
+        """No model."""
+        return "none"
+
+    @property
+    def fake(self) -> bool:
+        """Whether it stands beside a fake embedder."""
+        return self._fake
+
+    def score(self, query: str, texts: list[str]) -> list[float]:
+        """Never called by a candidates-only run."""
+        msg = "no reranker loaded (candidates-only run)"
+        raise RuntimeError(msg)

@@ -1,0 +1,6 @@
+# Digest of the Code du travail parse (tests/integration/test_parse_regression.py).
+articles: 589
+articles_sha256: "8e44e1c17a05d9feccb917bf81e1d27b075bf8e44ca3a147b96e937dddf3b676"  # pragma: allowlist secret (digest of public text)
+chunks: 1200
+chunk_ids_sha256: "a8ffb7369f4e1f87fc56d14d44c3812ce382909e5d96216b5719516592f85013"  # pragma: allowlist secret (digest of public text)
+text_hashes_sha256: "f767f8bf0974f47951503cedc279d573395dfca52096862ffac6b7d01dd170b0"  # pragma: allowlist secret (digest of public text)

@@ -52,6 +52,17 @@ def test_api_key_is_not_exposed_in_repr(monkeypatch: pytest.MonkeyPatch) -> None
     assert settings.gemini_api_key.get_secret_value() == "dummy-value-for-test"
 
 
+def test_reranker_backend_defaults_to_int8_and_accepts_torch_for_fp32(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert Settings().reranker_backend == "onnx-int8"
+    assert Settings(reranker_backend="fp32").reranker_backend == "fp32"
+    monkeypatch.setenv("RERANKER_BACKEND", "torch")
+    assert Settings().reranker_backend == "fp32"
+    with pytest.raises(ValidationError):
+        Settings(reranker_backend="int4")
+
+
 def test_negative_seed_rejected() -> None:
     with pytest.raises(ValidationError):
         Settings(seed=-1)

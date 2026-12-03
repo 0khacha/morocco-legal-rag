@@ -16,6 +16,7 @@ from pathlib import Path
 
 import yaml
 
+from morocco_legal_rag.article_ref import chunk_article_key, split_article_key
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.index.models import Embedder, Reranker
 from morocco_legal_rag.index.store import Bm25Index, build_bm25
@@ -134,7 +135,12 @@ def load_smoke_set(path: Path) -> list[SmokeQuery]:
     """Read the smoke-set YAML."""
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     return [
-        SmokeQuery(q["id"], q["kind"], q["query"], [str(a) for a in q["expected"]])
+        SmokeQuery(
+            q["id"],
+            q["kind"],
+            q["query"],
+            [":".join(split_article_key(str(a))) for a in q["expected"]],
+        )
         for q in data["queries"]
     ]
 
@@ -197,8 +203,7 @@ def run_smoke(
 
 
 def _row(query: SmokeQuery, result: SearchResult) -> SmokeRow:
-    def article(chunk_id: str) -> str:
-        return chunk_id.split(":art-")[1].rsplit(":p", 1)[0].replace("-", " ")
+    article = chunk_article_key
 
     def first(ids: list[str]) -> int | None:
         return next(

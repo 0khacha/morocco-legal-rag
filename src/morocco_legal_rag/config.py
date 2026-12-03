@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from morocco_legal_rag.utils.cpu import physical_cores
@@ -20,6 +20,7 @@ RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"  # pragma: allowl
 
 LLMProvider = Literal["mock", "gemini"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
+RerankerBackend = Literal["fp32", "onnx-int8"]
 
 
 class Settings(BaseSettings):
@@ -62,15 +63,46 @@ class Settings(BaseSettings):
     retrieve_top_n: int = Field(default=50, ge=1, description="Candidates from BM25 and dense.")
     rrf_k: int = Field(default=60, ge=1)
     rerank_candidates: int = Field(default=15, ge=1, description="Fused candidates reranked.")
+    reranker_backend: RerankerBackend = Field(
+        default="onnx-int8",
+        description="onnx-int8 (needs the ml and onnx extras; exported once, cached) or fp32 "
+        "(PyTorch). 'torch' is accepted for fp32.",
+    )
     rerank_max_tokens: int = Field(
         default=256, ge=32, description="Query + chunk tokens seen by the reranker."
     )
     top_k: int = Field(default=5, ge=1, description="Results returned after reranking.")
     refusal_threshold: float = Field(
-        default=0.2,
+        default=0.05,
         ge=0.0,
         le=1.0,
-        description="Refuse when the top rerank score is below this (named articles bypass it).",
+        description="Refuse when the top rerank score is below this (named articles bypass it). "
+        "0.05: the lowest threshold keeping correct refusals at 90% or more (RECOMMENDATIONS.md).",
+    )
+    scope_file: Path | None = Field(
+        default=Path("data") / "scope" / "out_of_scope.yaml",
+        description="Nearby domains that are not indexed, with trigger terms (scope check).",
+    )
+    scope_confident_score: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        description="A strong out-of-scope match refuses only when the top rerank score is "
+        "below this (a confident in-scope hit always wins).",
+    )
+    query_rewriter: Literal["mock", "gemini", "off"] = Field(
+        default="mock",
+        description="Rewrite queries before retrieval (the original is searched too): mock "
+        "(reviewed Darija lexicon terms, rule-based condensing), gemini (phase 9 stub), off.",
+    )
+    rewrite_condense: bool = Field(
+        default=False,
+        description="Mock rewriter: condense long questions to the question (off by default: "
+        "fewer false refusals, but a second rerank pass and lower citation accuracy).",
+    )
+    law_aliases: Path = Field(
+        default=Path("data") / "laws" / "aliases.yaml",
+        description="How users name each law; a named law restricts lookup and retrieval.",
     )
     darija_lexicon: Path = Field(
         default=Path("data") / "lexicons" / "darija_msa.yaml",
@@ -85,6 +117,12 @@ class Settings(BaseSettings):
 
     seed: int = Field(default=42, ge=0)
     log_level: LogLevel = "INFO"
+
+    @field_validator("reranker_backend", mode="before")
+    @classmethod
+    def _torch_means_fp32(cls, value: object) -> object:
+        """Accept the old name ``torch`` for the fp32 backend."""
+        return "fp32" if isinstance(value, str) and value.lower() == "torch" else value
 
     @model_validator(mode="after")
     def _require_key_for_gemini(self) -> Self:

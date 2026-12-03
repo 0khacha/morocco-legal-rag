@@ -44,6 +44,7 @@ FAULTS: tuple[Fault, ...] = (
 
 _SENTENCE_END = re.compile(r"[.;؛:!?](?=\s|$)")
 _MAX_QUOTE_WORDS = 40
+MIN_QUOTE_WORDS = 3  # the citation check's minimum (enforce.py)
 
 
 class CitationJSON(TypedDict):
@@ -99,10 +100,25 @@ class LLMProvider(Protocol):
 
 
 def first_sentence(text: str) -> str:
-    """The first sentence of the first paragraph, at most 40 words (an exact slice)."""
-    paragraph = text.split("\n", 1)[0]
-    match = _SENTENCE_END.search(paragraph)
-    sentence = paragraph[: match.end()] if match else paragraph
+    """The first sentence of at least 3 words, at most 40 words (an exact slice of ``text``).
+
+    Shorter fragments, such as the list marker "1." that opens a numbered paragraph, are
+    skipped: the citation check rejects quotes under 3 words. Falls back to the first
+    fragment when no sentence is long enough.
+    """
+    fragments: list[str] = []
+    for paragraph in text.split("\n"):
+        start = 0
+        for match in [*_SENTENCE_END.finditer(paragraph), None]:
+            end = match.end() if match else len(paragraph)
+            fragment = paragraph[start:end].strip()
+            start = end
+            if fragment:
+                fragments.append(fragment)
+            if match is None:
+                break
+    sentence = next((f for f in fragments if len(f.split()) >= MIN_QUOTE_WORDS), None)
+    sentence = sentence or (fragments[0] if fragments else "")
     words = list(re.finditer(r"\S+", sentence))
     if len(words) > _MAX_QUOTE_WORDS:
         sentence = sentence[: words[_MAX_QUOTE_WORDS - 1].end()]

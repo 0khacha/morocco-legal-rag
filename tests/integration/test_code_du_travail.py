@@ -15,6 +15,7 @@ points in storage (logical) order, never what a terminal displays.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -145,6 +146,17 @@ def test_lam_alef_and_numbers(source: Source) -> None:
     notes = " ".join(source.articles["4"].notes_ar)
     assert "19.12" in notes
     assert "21.91" not in notes
+
+
+def test_no_lam_alef_ligature_is_read_in_the_wrong_order(source: Source) -> None:
+    # Alef, hamza-alef, lam ("األولى" for "الأولى") is what a misread ligature looks like.
+    swapped = re.compile("ا[أإآ]ل")
+    found = {
+        number: m.group(0)
+        for number, article in source.articles.items()
+        if article.text_ar and (m := swapped.search(article.text_ar))
+    }
+    assert found == {}
 
 
 def test_lines_of_a_paragraph_are_top_to_bottom(source: Source) -> None:

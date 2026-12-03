@@ -24,14 +24,29 @@ question ─▶ Darija analysis ─▶ retrieval ─▶ refuse early? ─▶ LLM
 | When | Message | Model called |
 |---|---|---|
 | Nothing retrieved | not found in the texts | no |
-| No named article and top rerank score < `REFUSAL_THRESHOLD` (0.2) | not found in the texts | no |
+| No named article and top rerank score < `REFUSAL_THRESHOLD` (0.05), and the question matches an out-of-scope domain | "this seems to be about <domain>, which isn't in my sources yet; I currently cover: <indexed laws>" | no |
+| No named article, a strong out-of-scope match and top score < `SCOPE_CONFIDENT_SCORE` (0.5) | same | no |
+| No named article and top rerank score < `REFUSAL_THRESHOLD` (0.05) | not found in the texts | no |
 | Same, and the question is Darija | "Could you rephrase this in Modern Standard Arabic or French?" in Arabic and French | no |
 | The model answers `{"refuse": true}` | the articles found do not answer; nearest articles listed | yes |
 | Citation check fails twice | no answer with exact citations; nearest articles listed | yes (2 attempts) |
 
+**Scope check.** `data/scope/out_of_scope.yaml` lists nearby domains that are not indexed
+(public service, social security, penal law, family law, tax, commercial law, civil
+contracts and leases), each with French, MSA and Darija trigger terms. Terms are matched on
+BM25 tokens (accents and Arabic clitics folded); strong terms count 2, weak ones 1, and a
+score of 2 is a strong match. The message names the domain and lists the indexed laws (from
+the index itself). The check never blocks an indexed law: a domain is switched off as soon
+as one of its `law_ids` is indexed, named-article questions are never checked, and above
+the threshold it needs both a strong match and no hit scoring `SCOPE_CONFIDENT_SCORE` or
+more. `tests/unit/test_scope.py` checks both directions, including that no answerable
+golden question gets a strong match.
+
 A query that names an article ("المادة 39", "art. 39") bypasses the threshold: the article's
-chunks are returned without reranking, so there is no score to compare. The threshold sits
-between the phase 4 smoke-set scores: answered queries ≥ 0.88, no-answer queries ≤ 0.005.
+chunks are returned without reranking, so there is no score to compare. The threshold
+(0.05) is the lowest that keeps correct refusals at 90% or more on the provisional golden
+set (25 no-answer questions; see RECOMMENDATIONS.md); on the smoke set, answered queries
+score ≥ 0.88 and no-answer queries ≤ 0.005.
 
 ## Model contract
 

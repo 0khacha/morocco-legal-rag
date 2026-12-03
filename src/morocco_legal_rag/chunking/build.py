@@ -84,10 +84,17 @@ def chunk_id(law_id: str, language: Language, article_number: str, part: int) ->
 
 
 def article_label(article_number: str, language: Language) -> str:
-    """The article number written as the language writes it: "المادة 39", "Article 16 bis"."""
+    """The article number written as the language writes it: "المادة 39", "Article 16 bis".
+
+    ``article_number`` is canonical ("16-bis", "2-12"): a suffix is written as a word, a
+    sub-number keeps its hyphen.
+    """
+    number, suffix = article_number, ""
+    head, _, last = article_number.rpartition("-")
+    if head and last in _AR_SUFFIX:
+        number, suffix = head, last
     if language is Language.FR:
-        return f"Article {article_number}"
-    number, _, suffix = article_number.partition(" ")
+        return " ".join(p for p in ("Article", number, suffix) if p)
     return " ".join(p for p in ("المادة", number, _AR_SUFFIX.get(suffix, suffix)) if p)
 
 

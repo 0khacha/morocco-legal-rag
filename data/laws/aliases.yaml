@@ -1,0 +1,36 @@
+# How users name each law, for restricting article lookup and retrieval to it
+# (retrieve/laws.py). Matched on folded text (case, accents, Arabic letter variants and
+# diacritics folded) at word boundaries. Only laws in the index are used; entries for laws
+# not indexed yet are ignored.
+schema_version: 1
+laws:
+  code-du-travail:
+    - code du travail
+    - مدونة الشغل
+    - "65.99"
+    - "65-99"
+  loi-09-08:
+    - "09-08"
+    - "09.08"
+    - loi 09-08
+    - protection des données personnelles
+    - données à caractère personnel
+    - المعطيات ذات الطابع الشخصي
+    - حماية المعطيات الشخصية
+  code-de-la-famille:
+    - code de la famille
+    - moudawana
+    - mudawana
+    - مدونة الأسرة
+    - "70.03"
+    - "70-03"
+  doc:
+    - dahir des obligations et contrats
+    - code des obligations et des contrats
+    - DOC
+    - الالتزامات والعقود
+    - قانون الالتزامات والعقود
+    - ق.ل.ع
+  constitution:
+    - constitution
+    - الدستور

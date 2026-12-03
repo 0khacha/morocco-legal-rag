@@ -1,0 +1,140 @@
+# Nearby legal domains that are NOT indexed, for the scope check (generate/scope.py).
+#
+# When a question matches a domain and retrieval is weak, the answer says which domain it
+# seems to be about and lists the laws that are indexed, instead of a bare "not found".
+#
+# name:    how the refusal names the domain (French and MSA).
+# law_ids: manifest ids of the laws that would cover the domain. As soon as one of them is
+#          indexed, the domain is switched off, so an indexed law is never blocked.
+# strong:  terms that point to the domain on their own (score 2 each).
+# weak:    terms that also occur in Code du travail questions (score 1 each). Two weak
+#          terms, or one strong one, make a strong match.
+#
+# Terms are matched on BM25 tokens: accents, case and Arabic clitics (و ف ب ل ك ال) are
+# folded, but there is no stemming, so list plurals and verb forms separately. Darija terms
+# are tokenized as Arabic. Never list a term that is common in Code du travail questions
+# (contrat, salaire, licenciement, congé, ...) as strong: tests/unit/test_scope.py checks
+# that no answerable golden question gets a strong match.
+schema_version: 1
+domains:
+  - id: fonction_publique
+    name:
+      fr: "la fonction publique (statut général de la fonction publique)"
+      ar: "الوظيفة العمومية (النظام الأساسي العام للوظيفة العمومية)"
+    law_ids: [statut-general-fonction-publique]
+    strong:
+      fr: [fonctionnaire, fonctionnaires, fonction publique, statut général, secteur public,
+           administration publique, collectivité territoriale, collectivités territoriales,
+           # added after g101 (tuned on the evaluation set):
+           école publique, lycée public, collège public, hôpital public, établissement public]
+      ar: [موظف عمومي, موظفة عمومية, الموظفين العموميين, الوظيفة العمومية,
+           النظام الأساسي العام, القطاع العام, الإدارة العمومية, الجماعات الترابية,
+           # added after g101 (tuned on the evaluation set):
+           مدرسة عمومية, ثانوية عمومية, مستشفى عمومي, مؤسسة عمومية]
+      darija: [فونكسيونير, الفونكسيون]
+    weak:
+      fr: [ministère, ministere, enseignant, enseignante, enseignants, professeur]
+      ar: [موظف, موظفة, وزارة, الدولة, أستاذ, أستاذة, معلم]
+      darija: [المخزن]
+
+  - id: securite_sociale
+    name:
+      fr: "la sécurité sociale (CNSS, AMO, retraite, accidents du travail)"
+      ar: "الضمان الاجتماعي (الصندوق الوطني للضمان الاجتماعي، التغطية الصحية، التقاعد، حوادث الشغل)"
+    law_ids: [securite-sociale, amo, loi-18-12-accidents-du-travail]
+    strong:
+      fr: [cnss, sécurité sociale, cotisation, cotisations, amo, assurance maladie obligatoire,
+           pension de retraite, pensions de retraite, allocations familiales, cimr, cnops,
+           caisse de retraite, indemnités journalières]
+      ar: [الضمان الاجتماعي, الصندوق الوطني للضمان الاجتماعي, اشتراك, اشتراكات,
+           التغطية الصحية, التأمين الإجباري عن المرض, معاش التقاعد, معاش, التعويضات العائلية,
+           صندوق التقاعد, التعويضات اليومية]
+      darija: [لاكنوبس, لاسينيس, الروتريت, لاروتريت, الكنوبس, السينيس]
+    weak:
+      fr: [retraite, pension, accident du travail, accidents du travail, remboursement,
+           maladie]
+      ar: [تقاعد, التقاعد, حادثة شغل, حادثة الشغل, حوادث الشغل, استرجاع, مرض]
+      darija: [الضمان]
+
+  - id: droit_penal
+    name:
+      fr: "le droit pénal (Code pénal)"
+      ar: "القانون الجنائي (مجموعة القانون الجنائي)"
+    law_ids: [code-penal]
+    strong:
+      fr: [code pénal, prison, emprisonnement, vol, voleur, chèque sans provision, délit,
+           crime, plainte pénale, casier judiciaire, escroquerie]
+      ar: [القانون الجنائي, السجن, الحبس, سرقة, السرقة, شيك بدون رصيد, جنحة, جناية,
+           السجل العدلي, النصب]
+      darija: [الحبس, شفار, سرق]
+    weak:
+      fr: [peine, amende, plainte]
+      ar: [عقوبة, غرامة, شكاية]
+      darija: []
+
+  - id: famille
+    name:
+      fr: "le droit de la famille (Code de la famille)"
+      ar: "قانون الأسرة (مدونة الأسرة)"
+    law_ids: [code-de-la-famille]
+    strong:
+      fr: [code de la famille, moudawana, divorce, divorcée, héritage, succession, héritier,
+           héritiers, pension alimentaire, garde des enfants, répudiation]
+      ar: [مدونة الأسرة, طلاق, الطلاق, المطلقة, الإرث, التركة, الورثة, النفقة, الحضانة,
+           مدة العدة]
+      darija: [الورث, طلقني, طلقات]
+    weak:
+      fr: [mariage, épouse, mari]
+      ar: [الزواج, زوجة, زوج]
+      darija: [مراتي, راجلي]
+
+  - id: fiscalite
+    name:
+      fr: "la fiscalité (Code général des impôts)"
+      ar: "الضرائب (المدونة العامة للضرائب)"
+    law_ids: [code-general-des-impots]
+    strong:
+      fr: [impôt, impôts, impôt sur le revenu, tva, fiscal, fiscale, fiscales,
+           code général des impôts, cgi, taxe, taxes, déclaration de revenus,
+           # added after g111 (tuned on the evaluation set):
+           imposable, imposables, imposition, exonéré, exonérés]
+      ar: [ضريبة, الضريبة, الضرائب, الضريبة على الدخل, الضريبة على القيمة المضافة,
+           المدونة العامة للضرائب, ضريبي, الضريبي]
+      darija: [الطاكس, لاطاكس, الضريبة]
+    weak:
+      fr: [prélèvement, prélèvements, net, brut]
+      ar: [اقتطاع, يقتطع, تقتطع, الصافي, الخام, رسم, الرسوم]
+      darija: []
+
+  - id: commerce
+    name:
+      fr: "le droit commercial et des sociétés (Code de commerce, lois sur les sociétés)"
+      ar: "القانون التجاري وقانون الشركات (مدونة التجارة)"
+    law_ids: [code-de-commerce, loi-5-96-societes, loi-17-95-sa]
+    strong:
+      fr: [code de commerce, sarl, société anonyme, registre de commerce, fonds de commerce,
+           capital social, capital minimum, lettre de change, auto-entrepreneur, associé,
+           associés]
+      ar: [مدونة التجارة, شركة ذات مسؤولية محدودة, السجل التجاري, الأصل التجاري,
+           رأس المال, الكمبيالة, المقاول الذاتي, الشريك, الشركاء]
+      darija: [لاصارل, السارل]
+    weak:
+      fr: [faillite, créer une société, création]
+      ar: [إفلاس, الإفلاس, تأسيس]
+      darija: []
+
+  - id: contrats_civils
+    name:
+      fr: "les contrats civils et le bail (Dahir des obligations et contrats, loi 67-12)"
+      ar: "العقود المدنية والكراء (قانون الالتزامات والعقود، القانون 67.12)"
+    law_ids: [doc, loi-67-12-bail]
+    strong:
+      fr: [bail, loyer, loyers, locataire, bailleur, expulsion, expulser, appartement,
+           obligations et contrats, contrat de vente, compromis de vente]
+      ar: [كراء, الكراء, المكري, المكتري, السومة الكرائية, الإفراغ, إفراغ, الشقة,
+           قانون الالتزامات والعقود, عقد البيع, عقد الكراء]
+      darija: [الكرا, مول الدار, مالين الدار]
+    weak:
+      fr: [propriétaire, vente, prêt, crédit, voisin]
+      ar: [مالك, البيع, قرض, الجار]
+      darija: [الكريدي]

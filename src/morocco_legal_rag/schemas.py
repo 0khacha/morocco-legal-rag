@@ -168,7 +168,9 @@ class ParsedArticle(_Strict):
 
     law_id: str = Field(pattern=_LAW_ID)
     language: Language
-    article_number: str = Field(min_length=1, description='e.g. "1", "184" or "16 bis".')
+    article_number: str = Field(
+        min_length=1, description='Canonical: "1", "184", "16-bis", "2-12" (see article_ref.py).'
+    )
     hierarchy_path: list[str] = Field(description="Structural headings, outermost first.")
     text: str = Field(description="The article text as printed (extraction cleanup only).")
     search_text: str = Field(description="Folded copy of text, for matching only.")

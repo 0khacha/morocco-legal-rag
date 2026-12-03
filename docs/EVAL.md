@@ -3,27 +3,78 @@
 No evaluation results yet: the harness and golden set arrive in phase 6. The phase 4
 retrieval smoke set (12 queries) and its results are in `docs/RETRIEVAL.md`.
 
-## Golden set (planned)
+## Golden set (`data/eval/golden.yaml`)
 
-At least 100 question/answer pairs, mixing FR, AR and Darija. Each lists its expected
-article(s). Some questions have answers outside the corpus, and the correct output for
-those is a refusal.
+At least 100 questions, written in review batches of 20 (`mlrag golden --batch N` renders
+batch N as a review sheet in `samples/golden_batchN.md`).
+
+| Target | Count |
+|---|---|
+| French (MSA counterpart below) | ~35 |
+| Arabic (MSA) | ~35 |
+| Darija | ~10 |
+| Named article ("que dit l'article 53…") | ~10 |
+| No answer: other codes (penal, family, tax…) or off-topic | ~10 |
+| Multi-article (needs 2+ articles, e.g. 231 + 232), within the above | ≥ 10 |
+
+Each entry has `id`, `question`, `language` (fr / ar / darija), `expected_articles`
+(law-qualified article IDs such as `code-du-travail:14`),
+`key_facts` (what a correct answer must say), `type` (single / multi_article /
+named_article / no_answer) and `status` (draft / reviewed). **Only reviewed entries count
+in the metrics**, and every report states how many are reviewed.
+
+Questions are phrased like a real worker, employer or HR person. `mlrag golden` flags any
+question that shares a run of 5 or more consecutive words (after search folding) with the
+Arabic or French text of an expected article, and any expected article missing from the
+corpus; it exits with code 1 until they are fixed.
+
+## Running the evaluation
+
+```
+mlrag eval                        # reviewed golden entries only -> docs/results/
+mlrag eval --include-drafts       # provisional, drafts included -> docs/results/provisional/
+scripts/eval.sh [options]         # the same, cleaning up leftover runs before and after
+```
+
+Options for comparisons: `--candidates N` (reranked candidates), `--threads N`,
+`--reranker-backend fp32` (default `onnx-int8`), `--include-unreviewed-lexicon` (rewrite Darija with every
+lexicon entry), `--limit N`, `--label NAME` (suffix of the report files).
+
+A run that uses drafts or the unreviewed lexicon is provisional: its report starts with
+"PROVISIONAL — unreviewed golden set" and the reviewed/draft counts, and it is written to
+`docs/results/provisional/`, which the README never links. README numbers come only from
+reviewed entries.
+
+**Keeping runs cheap.** Retrieval candidates (lookup, BM25, dense, fusion) do not depend on
+the reranker. They are cached per query in `data/cache/eval_candidates.jsonl` (keyed by
+the query, its Darija rewrite, the index manifest and the retrieval settings; the file's
+meta line records the fused depth). `mlrag eval --candidates-only` fills the cache with the
+embedder alone; a run whose queries are all cached loads only the reranker. Each finished
+question is saved to `data/cache/eval_rows-<label>.jsonl`, so rerunning the same command
+resumes after a timeout or re-renders the report without reranking (`--fresh` starts
+over). A run stops (exit code 3) when free RAM drops below `--min-free-mib` (2048).
 
 ## Metrics
 
+Article-level: a question counts as found when a chunk of an expected article is in the
+top 5 distinct articles. No-answer questions are excluded from retrieval metrics.
+
 | Metric | Definition |
 |---|---|
-| Recall@5 | Share of questions where at least one expected article is in the top 5 retrieved chunks |
+| Recall@5 | Share of answerable questions with an expected article in the top 5, per stage (BM25 only, dense only, RRF, RRF + rerank), overall, per language and per type |
+| Full recall@5 | Multi-article questions with every expected article in the top 5 |
 | MRR | Mean reciprocal rank of the first expected article |
-| Citation accuracy | Share of answer citations that match an expected article |
-| Faithfulness | Share of answer claims supported by the cited chunk text |
-| Correct refusal rate | Share of out-of-corpus questions the system refuses |
+| Correct refusal rate | Share of no-answer questions refused |
+| False refusal rate | Share of answerable questions refused, broken down by cause: Darija, wrong article retrieved, correct article with a low rerank score, refused after generation |
+| Citation accuracy | Share of cited articles that are expected articles |
+| Key-fact coverage | Share of key facts found in the quoted text (a lexical proxy) |
+| Threshold sweep | Correct and false refusal at each refusal threshold, overall and per language, end to end: the recorded top rerank score decides the gate, and each row also records whether generation (MockLLM, citation check) refuses once past the gate, so no threshold needs a new run |
+| Candidate Recall@5 | Recall@5 had only the first N fused candidates been reranked (exact, same run) |
+
+Answers come from MockLLM (extractive), so faithfulness of a real model's wording is not
+measured yet.
 
 ## Results
 
-| Retriever | Recall@5 | MRR | Citation acc. | Faithfulness | Refusal rate |
-|---|---|---|---|---|---|
-| BM25 only | – | – | – | – | – |
-| Dense only | – | – | – | – | – |
-| Hybrid (RRF) | – | – | – | – | – |
-| Hybrid + rerank | – | – | – | – | – |
+No reviewed results yet: the golden set is still in draft (see `REVIEW_TODO.md`).
+Provisional runs on the drafts are in `docs/results/provisional/`.

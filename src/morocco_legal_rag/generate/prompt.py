@@ -29,7 +29,9 @@ contain.
 3. The Arabic text is authoritative. An excerpt marked "French text may be outdated" must \
 not be cited alone: also cite the Arabic excerpt of the same article.
 4. Answer in {language}.
-5. If the excerpts do not answer the question, return {{"refuse": true, "paragraphs": []}}.
+5. Quote the rates, durations and amounts with their article; never compute a final amount \
+(an indemnity, a number of days) for the person's case.
+6. If the excerpts do not answer the question, return {{"refuse": true, "paragraphs": []}}.
 Return only this JSON object, nothing else:
 {{"refuse": false, "paragraphs": [{{"text": "...", "citations": [{{"chunk_id": "...", \
 "quote": "..."}}]}}]}}"""

@@ -10,6 +10,7 @@ import importlib.util
 
 import pytest
 
+from morocco_legal_rag.article_ref import chunk_article_key
 from morocco_legal_rag.config import Settings
 
 pytestmark = [
@@ -54,11 +55,18 @@ def test_bge_m3_matches_darija_to_msa() -> None:
     assert float(darija @ hours_ar) > float(darija @ maternity)
 
 
-def test_reranker_prefers_the_answer_and_scores_in_unit_range() -> None:
-    from morocco_legal_rag.index.models import BgeReranker
+def _real_reranker(settings: Settings):  # type: ignore[no-untyped-def]
+    """The reranker of ``settings.reranker_backend``, as the CLI loads it."""
+    from morocco_legal_rag.cli import _reranker
 
-    settings = Settings()
-    reranker = BgeReranker(settings.reranker_model, settings.reranker_revision)
+    if settings.reranker_backend == "onnx-int8" and importlib.util.find_spec("onnx") is None:
+        pytest.skip("the onnx extra is not installed (uv sync --extra ml --extra onnx)")
+    return _reranker(settings, fake=False)
+
+
+@pytest.mark.parametrize("backend", ["onnx-int8", "fp32"])
+def test_reranker_prefers_the_answer_and_scores_in_unit_range(backend: str) -> None:
+    reranker = _real_reranker(Settings(reranker_backend=backend))
     relevant, other = reranker.score(
         "Quelle est la durée normale du travail par semaine ?", [HOURS_FR, MATERNITY_FR]
     )
@@ -101,18 +109,14 @@ def _darija_smoke_cases() -> list[object]:
 
 @pytest.fixture(scope="module")
 def real_retriever():  # type: ignore[no-untyped-def]
-    from morocco_legal_rag.index.models import BgeM3Embedder, BgeReranker
+    from morocco_legal_rag.index.models import BgeM3Embedder
     from morocco_legal_rag.index.store import IndexUnavailableError
     from morocco_legal_rag.retrieve.search import Retriever
 
-    settings = Settings()
+    settings = Settings()  # the default reranker backend (int8 ONNX)
+    reranker = _real_reranker(settings)
     embedder = BgeM3Embedder(
         settings.embedding_model, settings.embedding_revision, max_tokens=settings.token_cap
-    )
-    reranker = BgeReranker(
-        settings.reranker_model,
-        settings.reranker_revision,
-        max_tokens=settings.rerank_max_tokens,
     )
     try:
         retriever = Retriever.open(settings, embedder, reranker)
@@ -125,7 +129,7 @@ def real_retriever():  # type: ignore[no-untyped-def]
 @pytest.mark.parametrize("query", _darija_smoke_cases())
 def test_darija_smoke_query_finds_the_article(real_retriever, query) -> None:  # type: ignore[no-untyped-def]
     result = real_retriever.search(query.query)
-    found = [h.chunk.metadata.article_number for h in result.hits[:5]]
+    found = [chunk_article_key(h.chunk.chunk_id) for h in result.hits[:5]]
     assert set(query.expected) & set(found), found
     assert result.top_score is not None
     assert result.top_score >= Settings().refusal_threshold

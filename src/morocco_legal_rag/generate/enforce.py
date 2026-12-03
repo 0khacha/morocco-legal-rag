@@ -18,12 +18,10 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-from morocco_legal_rag.generate.llm import Excerpt
+from morocco_legal_rag.generate.llm import MIN_QUOTE_WORDS, Excerpt
 from morocco_legal_rag.generate.quotes import find_quote
 from morocco_legal_rag.lang.script import detect_script
 from morocco_legal_rag.schemas import Language
-
-MIN_QUOTE_WORDS = 3
 
 
 @dataclass(frozen=True)
@@ -104,7 +102,10 @@ def _check_citation(
     if excerpt is None:
         return f"paragraph {index} cites {chunk_id!r}, which is not one of the excerpts", None
     if len(quote.split()) < MIN_QUOTE_WORDS:
-        return f"paragraph {index}: the quote from {chunk_id} is under 3 words", None
+        return (
+            f"paragraph {index}: the quote from {chunk_id} is under {MIN_QUOTE_WORDS} words",
+            None,
+        )
     printed = find_quote(quote, excerpt.text, excerpt.language)
     if printed is None:
         return (

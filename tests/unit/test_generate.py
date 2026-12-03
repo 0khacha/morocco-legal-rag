@@ -71,6 +71,18 @@ def test_first_sentence_is_an_exact_slice() -> None:
     assert len(first_sentence(" ".join(["mot"] * 60)).split()) == 40
 
 
+def test_first_sentence_skips_list_markers() -> None:
+    # g001: article 14 opens with "1." on its own; quoting it failed the 3-word minimum.
+    text = "La période d'essai est fixée comme suit :\n1. trois mois pour les cadres ;"
+    marker = "1.\nTrois mois pour les cadres."
+    assert first_sentence("1. trois mois pour les cadres ;") == "trois mois pour les cadres ;"
+    assert first_sentence(text) == "La période d'essai est fixée comme suit :"
+    assert first_sentence(marker) == "Trois mois pour les cadres."
+    assert first_sentence("Oui.") == "Oui."  # nothing longer: the first fragment
+    for sample in (text, marker):
+        assert first_sentence(sample) in sample
+
+
 @pytest.mark.parametrize("language", [Language.FR, Language.AR])
 def test_mock_answer_passes_enforcement(language: Language) -> None:
     request = build_request("question", excerpts(), language)
@@ -158,6 +170,7 @@ def test_prompt_shows_every_excerpt_with_its_id_and_stale_flag() -> None:
     assert "French text may be outdated" in request.user
     assert HOURS_AR in request.user
     assert "Answer in French" in request.system
+    assert "never compute a final amount" in request.system
     assert request.user.endswith("Question: Quelle durée ?")
 
 
@@ -279,7 +292,7 @@ def test_printed_text_replaces_the_model_quote_in_the_answer() -> None:
 
 
 def test_low_score_refuses_without_calling_the_model() -> None:
-    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.05)
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.01)
     answer, llm = ask("Quelle est la peine pour un vol ?", retriever)
     assert answer.refused
     assert answer.refusal_kind == "not_found"

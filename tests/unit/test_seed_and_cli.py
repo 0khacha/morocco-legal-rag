@@ -58,7 +58,7 @@ def test_cli_version() -> None:
     assert result.stdout.strip() == __version__
 
 
-@pytest.mark.parametrize("command", ["eval", "serve"])
+@pytest.mark.parametrize("command", ["serve"])
 def test_unimplemented_commands_fail_loudly(command: str) -> None:
     result = CliRunner().invoke(app, [command])
     assert result.exit_code == NOT_IMPLEMENTED_EXIT_CODE

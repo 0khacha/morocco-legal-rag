@@ -23,8 +23,11 @@ reranker) every command uses `data/index-fake/` and `data/qdrant-fake/` (in gene
 
 Models are pinned in `config.py`: `BAAI/bge-m3` at `5617a9f6…` and
 `BAAI/bge-reranker-v2-m3` at `953dc6f6…` (Hugging Face commits), on CPU. They need
-`uv sync --extra ml`, which installs CPU-only PyTorch. Both load in fp32 (checked at load)
-and use `TORCH_THREADS` CPU threads (default: physical cores, 8 on the test machine). Each command loads them once and releases
+`uv sync --extra ml --extra onnx` (CPU-only PyTorch plus the ONNX exporter). BGE-M3 loads in
+fp32 (checked at load). The reranker runs by default as int8 ONNX (`RERANKER_BACKEND=onnx-int8`:
+exported and quantized once into `data/models/onnx/`, then run by onnxruntime);
+`RERANKER_BACKEND=fp32` (or `--reranker-backend fp32` on `mlrag eval`) runs it in PyTorch
+fp32 instead and needs only `--extra ml`. Both use `TORCH_THREADS` CPU threads (default: physical cores, 8 on the test machine). Each command loads them once and releases
 them at the end; `mlrag samples --smoke-out …` runs the smoke set and the sample answers in
 one process.
 
@@ -46,11 +49,21 @@ Never applied to stored or quoted text. Both can be switched off in settings.
 
 | Stage | What it does |
 |---|---|
-| lookup | Article references in the query ("المادة 39", "art. 16 bis", "الفصل ٣٩") are resolved by article number: every part, Arabic first, then French. Always listed first |
+| lookup | Article references in the query ("المادة 39", "art. 16 bis", "الفصل 2-1") are resolved by article number: every part, Arabic first, then French. Always listed first. A law named in the query ("code de la famille", "مدونة الأسرة", "09-08"; `data/laws/aliases.yaml`) restricts the lookup and the candidates to it. When several laws have the number and none is named, a query with other content lets the reranker pick the law (the answer names it), and a bare "article N" / "المادة N" is answered with "which law?" and the laws that have it |
 | bm25 | Only the index of the query's script: Arabic script (MSA or Darija) → AR, Latin → FR, mixed (minority script ≥ 20% of letters) or no letters → both. Top 50 each |
 | dense | Query embedding against all chunks, both languages. Top 50 |
 | fusion | Reciprocal rank fusion: score = Σ 1 / (60 + rank) over the BM25 and dense lists |
 | rerank | bge-reranker-v2-m3 on the top `RERANK_CANDIDATES` (default 15) fused chunks, each pair truncated to `RERANK_MAX_TOKENS` (256); logits → [0, 1] with a sigmoid. The best `TOP_K` (default 5) are kept. Skipped when the query names an article (the article's chunks are returned as they are) |
+
+**Query rewriting** (`retrieve/rewrite.py`, `QUERY_REWRITER`). A `QueryRewriter` turns
+the query into a rewrite that is searched alongside it: BM25 and dense run on both (the
+`*_rewritten` rankings) and everything is fused, and the reranker scores each candidate
+against both and keeps the higher score, so a rewrite only adds evidence. `mock` (default,
+key-free) replaces Darija terms from the reviewed lexicon entries and, with
+`REWRITE_CONDENSE` (off by default), condenses a question of 15 words or more to its last interrogative
+sentence (after a `:` that introduces it), when that keeps enough content words to stand
+alone. `gemini` is a stub for phase 9 (it raises: no LLM call yet), `off` searches the query
+as typed. A rewritten query costs a second reranking pass.
 
 A French hit flagged `fr_version_mismatch` brings its Arabic counterpart in just before it
 (marked "added for …"), because answers must rely on the Arabic text.
@@ -146,3 +159,19 @@ recall@5 is unchanged (final 8/10, BM25 5/10, dense 7/10 with the analyzers on; 
 
 Named-article queries skip reranking (about 120 ms in total). Peak memory of the process
 that loads both models and runs the smoke set and the 7 sample answers: 4,681 MiB.
+
+### Default reranker: int8 ONNX (3 December 2026)
+
+The reranker runs as int8 ONNX by default. On the provisional phase 6 evaluation (100 draft
+golden questions, 15 candidates, 8 threads; `docs/results/provisional/`) it keeps the fp32
+ranking quality at about half the time and memory:
+
+| Backend | Recall@5 | MRR | False refusal | Rerank median | Peak RAM (eval) |
+|---|---|---|---|---|---|
+| fp32 (PyTorch) | 88% | 0.754 | 38% | 7 064 ms | 3,210 MiB |
+| int8 ONNX (default) | 87% | 0.758 | 40% | 3 938 ms | 1,528 MiB |
+
+Smoke set with int8 (`samples/phase5_smoke.md`, 8 threads): the same ranks as fp32 for
+every query (final 8/10, BM25 5/10, dense 7/10 with the analyzers on); answered FR/AR
+queries score 0.880 or more, no-answer and Darija queries 0.004 or less; rerank median
+2 778 ms, p90 2 960 ms over 10 reranked queries. Peak memory of the smoke run: 3,168 MiB.

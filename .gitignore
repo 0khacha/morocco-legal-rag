@@ -16,6 +16,7 @@ data/qdrant/
 data/index/
 data/index-fake/
 data/qdrant-fake/
+data/models/
 data/cache/
 
 # Python

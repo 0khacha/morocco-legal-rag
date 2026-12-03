@@ -4,8 +4,12 @@ Flow:
 
 1. Retrieve (:class:`~morocco_legal_rag.retrieve.search.Retriever`).
 2. Refuse before generating when nothing was retrieved, or when no article was named and
-   the top rerank score is under ``refusal_threshold``: a Darija question gets "please
-   rephrase in MSA or French" (Arabic + French), any other "not found in the texts".
+   the top rerank score is under ``refusal_threshold``: a question about a nearby domain
+   that is not indexed (:mod:`~morocco_legal_rag.generate.scope`) gets "this seems to be
+   about <domain>, not in my sources yet; I cover <indexed laws>", a Darija question
+   "please rephrase in MSA or French" (Arabic + French), any other "not found in the
+   texts". A strong out-of-scope match also refuses when the top score is under
+   ``scope_confident_score`` (no confident in-scope hit).
 3. Generate with the LLM provider; check the output (:mod:`~morocco_legal_rag.generate.enforce`).
 4. On a violation, retry once with the list of violations; if the retry fails too, refuse.
 
@@ -25,10 +29,13 @@ from morocco_legal_rag.config import Settings
 from morocco_legal_rag.generate.enforce import Checked, CheckedParagraph, check_output
 from morocco_legal_rag.generate.llm import Excerpt, LLMProvider
 from morocco_legal_rag.generate.prompt import build_request, retry_request
+from morocco_legal_rag.generate.scope import Scope, ScopeMatch
 from morocco_legal_rag.retrieve.search import Retriever, SearchResult
 from morocco_legal_rag.schemas import Chunk, Language
 
-RefusalKind = Literal["not_found", "rephrase", "uncited", "model_refused"]
+RefusalKind = Literal[
+    "not_found", "rephrase", "out_of_scope", "which_law", "uncited", "model_refused"
+]
 
 MAX_ATTEMPTS = 2
 MAX_EXCERPTS = 6
@@ -42,6 +49,16 @@ MESSAGES: dict[str, dict[Language, str]] = {
         Language.FR: "Je n'ai pas trouvé, dans les textes disponibles, de disposition qui "
         "réponde à cette question.",
         Language.AR: "لم أجد في النصوص المتوفرة مقتضى يجيب عن هذا السؤال.",
+    },
+    "out_of_scope": {
+        Language.FR: "Cette question semble relever de {domain}, qui ne fait pas encore partie "
+        "de mes sources. Je couvre actuellement : {laws}.",
+        Language.AR: "يبدو أن هذا السؤال يتعلق بـ{domain}، وهو ليس ضمن مصادري بعد. "
+        "أغطي حاليا: {laws}.",
+    },
+    "which_law": {
+        Language.FR: "Plusieurs textes ont un article {number} : {laws}. Duquel parlez-vous ?",
+        Language.AR: "توجد المادة {number} في أكثر من نص: {laws}. أي نص تقصد؟",
     },
     "uncited": {
         Language.FR: "Je n'ai pas pu formuler une réponse dont chaque affirmation s'appuie sur "
@@ -113,6 +130,7 @@ class Answer:
     attempts: list[Attempt] = field(default_factory=list)
     retrieval: SearchResult | None = None
     disclaimer: str = ""
+    scope_domain: str | None = None  # the out-of-scope domain, for an out_of_scope refusal
 
 
 def answer_language(question: str, is_darija: bool) -> Language:
@@ -128,15 +146,36 @@ class Answerer:
     """Answers questions with retrieval, an LLM provider and citation enforcement."""
 
     def __init__(self, settings: Settings, retriever: Retriever, llm: LLMProvider) -> None:
-        """Use an open retriever and a provider."""
+        """Use an open retriever and a provider; load the scope file if there is one."""
         self.settings = settings
         self.retriever = retriever
         self.llm = llm
         self._language = Language.AR
+        self.laws = indexed_laws(retriever)
+        path = settings.scope_file
+        self.scope = Scope.load(path, set(self.laws)) if path and path.is_file() else None
+
+    def scope_match(self, question: str, result: SearchResult) -> ScopeMatch | None:
+        """The out-of-scope domain the question matches, unless an article is named."""
+        if self.scope is None or any(h.lookup for h in result.hits):
+            return None
+        return self.scope.match(question)
+
+    def scope_blocks(self, match: ScopeMatch | None, result: SearchResult) -> bool:
+        """A strong match with no confident in-scope hit refuses whatever the threshold."""
+        top = result.top_score
+        return (
+            match is not None
+            and match.strong
+            and (top is None or top < self.settings.scope_confident_score)
+        )
 
     def ask(self, question: str) -> Answer:
         """Answer ``question`` (see the module docstring for the flow)."""
-        result = self.retriever.search(question)
+        return self.answer(question, self.retriever.search(question))
+
+    def answer(self, question: str, result: SearchResult) -> Answer:
+        """Answer ``question`` from an existing search result."""
         language = answer_language(question, result.darija.is_darija)
         self._language = language
         answer = Answer(
@@ -147,9 +186,15 @@ class Answerer:
             retrieval=result,
             disclaimer=MESSAGES["disclaimer"][language],
         )
+        if result.ambiguous_articles:
+            return self._ask_which_law(answer, result.ambiguous_articles)
         looked_up = any(h.lookup for h in result.hits)
         weak = result.top_score is None or result.top_score < self.settings.refusal_threshold
-        if not result.hits or (not looked_up and weak):
+        gated = not result.hits or (not looked_up and weak)
+        match = self.scope_match(question, result)
+        if match is not None and (gated or self.scope_blocks(match, result)):
+            return self._refuse_out_of_scope(answer, match)
+        if gated:
             kind: RefusalKind = "rephrase" if result.darija.is_darija else "not_found"
             return self._refuse(answer, kind, [])
 
@@ -176,6 +221,34 @@ class Answerer:
             if excerpt.article_number not in seen:
                 seen.add(excerpt.article_number)
                 answer.sources.append(self._source(len(answer.sources) + 1, excerpt, None))
+        return answer
+
+    def _ask_which_law(self, answer: Answer, ambiguous: dict[str, list[str]]) -> Answer:
+        """A bare "article N" that several laws have: ask which law, listing them."""
+        language = answer.answer_language
+        key: Literal["fr", "ar"] = "fr" if language is Language.FR else "ar"
+        separator = "، " if key == "ar" else ", "
+        answer.refused = True
+        answer.refusal_kind = "which_law"
+        answer.message = "\n".join(
+            MESSAGES["which_law"][language].format(
+                number=number,
+                laws=separator.join(self.laws.get(law, {}).get(key, law) for law in laws),
+            )
+            for number, laws in ambiguous.items()
+        )
+        return answer
+
+    def _refuse_out_of_scope(self, answer: Answer, match: ScopeMatch) -> Answer:
+        language = answer.answer_language
+        key: Literal["fr", "ar"] = "fr" if language is Language.FR else "ar"
+        laws = [titles[key] for titles in self.laws.values()]
+        answer.refused = True
+        answer.refusal_kind = "out_of_scope"
+        answer.scope_domain = match.domain.id
+        answer.message = MESSAGES["out_of_scope"][language].format(
+            domain=match.domain.name[key], laws=("، " if key == "ar" else ", ").join(laws)
+        )
         return answer
 
     def _accept(self, answer: Answer, checked: Checked, excerpts: list[Excerpt]) -> Answer:
@@ -345,3 +418,16 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
             lines.append(f"- refusal: {answer.refusal_kind}")
         lines += ["", "</details>", ""]
     return "\n".join(lines)
+
+
+def indexed_laws(retriever: Retriever) -> dict[str, dict[str, str]]:
+    """The laws in the index (law id -> French and Arabic title), in first-seen order."""
+    laws: dict[str, dict[str, str]] = {}
+    for chunk in retriever.chunks.values():
+        meta = chunk.metadata
+        titles = laws.setdefault(meta.law_id, {"fr": meta.law_id, "ar": meta.law_id})
+        if meta.law_title_fr:
+            titles["fr"] = meta.law_title_fr
+        if meta.law_title_ar:
+            titles["ar"] = meta.law_title_ar
+    return laws

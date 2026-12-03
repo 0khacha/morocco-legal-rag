@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 import pymupdf
@@ -106,6 +107,26 @@ class TestRowText:
             Glyph("ه", 32.0, 36.4, 100, BODY),
         ]
         assert codepoints(row_text(stream, stream, Language.AR)) == codepoints("أعلاه")
+
+    @pytest.mark.parametrize(("hamza", "word"), [("أ", "الأولى"), ("إ", "الإلغاء")])
+    def test_hamza_lam_alef_ligature_after_the_article_is_repaired(
+        self, hamza: str, word: str
+    ) -> None:
+        # Phase 7 check: a lam + hamza-alef ligature right after the article's alef must not
+        # come out as "األ" / "اإل" (alef, hamza-alef, lam).
+        tail = word[3:]  # the letters after the ligature
+        stream = [
+            Glyph("ا", 54.0, 57.0, 100, BODY),  # the article's alef
+            Glyph(hamza, 53.9, 53.9, 100, BODY),  # zero-width alef of the ligature
+            Glyph("ل", 46.0, 53.9, 100, BODY),
+        ]
+        x = 46.0
+        for letter in tail:
+            stream.append(Glyph(letter, x - 5.0, x, 100, BODY))
+            x -= 5.0
+        text = row_text(stream, stream, Language.AR)
+        assert codepoints(text) == codepoints(word)
+        assert not re.search("ا[أإآ]ل", text)
 
     def test_misplaced_arabic_spaces_are_ignored(self) -> None:
         glyphs = rtl_line("يحدد قانون", baseline=100)

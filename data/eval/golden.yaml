@@ -1,0 +1,1128 @@
+# Golden question set for `mlrag eval` (phase 6). See docs/EVAL.md.
+#
+# Questions are phrased the way a worker, employer or HR person would ask them, never copied
+# from the article text (`mlrag golden` flags any 5-word run shared with an expected article).
+# Only entries with status "reviewed" count in the metrics.
+#
+# language: fr | ar (MSA) | darija
+# type: single | multi_article (2+ articles needed) | named_article (the question names the
+#       article) | no_answer (not in the Code du travail: another code, or off-topic)
+# expected_articles: article IDs, law_id:number (see article_ref.py), e.g. "code-du-travail:14".
+# key_facts: what a correct answer must say, in the answer language (French for fr, MSA for
+#            ar and darija).
+schema_version: 1
+entries:
+  # --- batch 1 ---------------------------------------------------------------------------
+  - id: g001
+    question: "Je viens d'être recruté comme cadre en CDI. Combien de temps peut durer ma période d'essai ?"
+    language: fr
+    expected_articles: ["code-du-travail:14"]
+    key_facts:
+      - "trois mois pour les cadres et assimilés"
+      - "la période d'essai peut être renouvelée une seule fois"
+    type: single
+    status: draft
+
+  - id: g002
+    question: "Mon patron a arrêté mon essai au bout de trois semaines, du jour au lendemain. Il n'aurait pas dû me prévenir avant ?"
+    language: fr
+    expected_articles: ["code-du-travail:13"]
+    key_facts:
+      - "après au moins une semaine de travail, la rupture de l'essai exige un préavis, sauf faute grave"
+      - "deux jours pour les salariés payés à la journée, à la semaine ou à la quinzaine"
+      - "huit jours pour les salariés payés au mois"
+    type: single
+    status: draft
+
+  - id: g003
+    question: "On me licencie après 7 ans dans la même boîte, en CDI. J'ai droit à une indemnité ? Elle se calcule comment ?"
+    language: fr
+    expected_articles: ["code-du-travail:52", "code-du-travail:53"]
+    key_facts:
+      - "droit à une indemnité de licenciement en CDI après six mois de travail dans la même entreprise"
+      - "96 heures de salaire par année pour les cinq premières années d'ancienneté"
+      - "144 heures de salaire par année pour la période de 6 à 10 ans"
+    type: multi_article
+    status: draft
+    notes: "For the reviewer only: 7 years = 5 x 96 h + 2 x 144 h = 768 hours of salary. The answer must quote the rates and the articles, never compute a final amount."
+
+  - id: g004
+    question: "Dans mon usine, j'ai fait des heures sup un mardi soir entre 21h et 23h. De combien mon salaire doit être augmenté pour ces heures ?"
+    language: fr
+    expected_articles: ["code-du-travail:201"]
+    key_facts:
+      - "majoration de 50 % pour les heures effectuées entre 21 heures et 6 heures (activités non agricoles)"
+      - "25 % entre 6 heures et 21 heures"
+    type: single
+    status: draft
+
+  - id: g005
+    question: "Je suis RH et je prépare les plannings : quel est le minimum de repos par semaine que je dois laisser à chaque employé ?"
+    language: fr
+    expected_articles: ["code-du-travail:205"]
+    key_facts:
+      - "repos hebdomadaire obligatoire d'au moins vingt-quatre heures"
+      - "de minuit à minuit"
+    type: single
+    status: draft
+
+  - id: g006
+    question: "Une employée vient de m'apporter un certificat médical de grossesse. En tant qu'employeur, est-ce que je peux encore la licencier ?"
+    language: fr
+    expected_articles: ["code-du-travail:159"]
+    key_facts:
+      - "pas de rupture pendant la grossesse attestée par certificat médical"
+      - "ni pendant les quatorze semaines suivant l'accouchement"
+      - "sauf faute grave ou autre motif légal de licenciement, la rupture ne pouvant être notifiée ni prendre effet pendant la suspension du contrat (articles 154 et 156)"
+    type: single
+    status: draft
+
+  - id: g007
+    question: "Je quitte mon entreprise à la fin du mois. Mon employeur a combien de jours pour me donner mon certificat de travail, et qu'est-ce qu'il doit y mettre ?"
+    language: fr
+    expected_articles: ["code-du-travail:72"]
+    key_facts:
+      - "dans un délai maximum de huit jours, sous peine de dommages-intérêts"
+      - "date d'entrée, date de sortie et postes occupés"
+    type: single
+    status: draft
+
+  - id: g008
+    question: "خدمت عشر سنوات في نفس الشركة. كم يوما من العطلة السنوية المؤدى عنها أستحق الآن؟"
+    language: ar
+    expected_articles: ["code-du-travail:231", "code-du-travail:232"]
+    key_facts:
+      - "يوم ونصف من أيام الشغل الفعلي عن كل شهر من الشغل"
+      - "يضاف يوم ونصف عن كل فترة شغل كاملة مدتها خمس سنوات"
+      - "لا يتجاوز مجموع العطلة ثلاثين يوما من أيام الشغل الفعلي"
+    type: multi_article
+    status: draft
+
+  - id: g009
+    question: "رجعت إلى العمل بعد الولادة وما زلت أرضع ابني. هل لي الحق في وقت للرضاعة خلال ساعات العمل؟"
+    language: ar
+    expected_articles: ["code-du-travail:161"]
+    key_facts:
+      - "نصف ساعة صباحا ونصف ساعة ظهرا يوميا"
+      - "مدفوعة الأجر باعتبارها وقتا من أوقات الشغل"
+      - "لمدة اثني عشر شهرا من تاريخ استئناف الشغل"
+    type: single
+    status: draft
+
+  - id: g010
+    question: "أنا مسؤولة عن الموارد البشرية. أحد الموظفين سيتزوج الشهر القادم، كم يوما من الغياب يحق له؟"
+    language: ar
+    expected_articles: ["code-du-travail:274"]
+    key_facts:
+      - "أربعة أيام في حالة زواج الأجير"
+    type: single
+    status: draft
+
+  - id: g011
+    question: "زوجتي حامل وتعمل في مصنع للنسيج. ما هي مدة إجازة الأمومة التي يمنحها لها القانون؟"
+    language: ar
+    expected_articles: ["code-du-travail:152"]
+    key_facts:
+      - "إجازة ولادة مدتها أربعة عشر أسبوعا"
+      - "ما لم تكن هناك مقتضيات أفيد في العقد أو الاتفاقية الجماعية أو النظام الداخلي"
+    type: single
+    status: draft
+
+  - id: g012
+    question: "طردني صاحب العمل بدون سبب واضح بعد سنتين. هل يمكنني أن أطالب بتعويض عن الضرر؟"
+    language: ar
+    expected_articles: ["code-du-travail:41"]
+    key_facts:
+      - "للطرف المتضرر من الإنهاء التعسفي الحق في المطالبة بالتعويض عن الضرر"
+      - "لا يمكن التنازل مقدما عن هذا الحق"
+      - "يمكن اللجوء إلى مسطرة الصلح التمهيدي"
+    type: single
+    status: draft
+
+  - id: g013
+    question: "أريد أن أترك عملي، وعقدي غير محدد المدة. هل يلزمني أن أنتظر مهلة معينة قبل المغادرة؟"
+    language: ar
+    expected_articles: ["code-du-travail:43"]
+    key_facts:
+      - "إنهاء العقد غير محدد المدة بإرادة منفردة يستوجب احترام أجل الإخطار"
+      - "إلا في حالة خطأ جسيم من الطرف الآخر"
+    type: single
+    status: draft
+
+  - id: g014
+    question: "أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟"
+    language: ar
+    expected_articles: ["code-du-travail:364"]
+    key_facts:
+      - "يمكن تحديد تواريخ الأداء بالتراضي"
+      - "مع أقساط مسبقة كل خمسة عشر يوما"
+      - "استيفاء الأجر كاملا خلال الخمسة عشر يوما الموالية لتسليم الشغل"
+    type: single
+    status: draft
+
+  - id: g015
+    question: "مراتي غادي تولد قريب، شحال من سيمانة ديال الكونجي كيعطيها القانون؟"
+    language: darija
+    expected_articles: ["code-du-travail:152"]
+    key_facts:
+      - "إجازة ولادة مدتها أربعة عشر أسبوعا"
+    type: single
+    status: draft
+    notes: "needs-review: Darija phrasing (native speaker)."
+
+  - id: g016
+    question: "خرجت من الخدمة والباطرون باقي ما عطانيش شهادة العمل، شحال عندو ديال الوقت باش يعطيهالي؟"
+    language: darija
+    expected_articles: ["code-du-travail:72"]
+    key_facts:
+      - "داخل أجل أقصاه ثمانية أيام عند انتهاء عقد الشغل"
+    type: single
+    status: draft
+    notes: "needs-review: Darija phrasing (native speaker)."
+
+  - id: g017
+    question: "Que prévoit l'article 53 du Code du travail sur la somme à verser à un salarié qu'on licencie ?"
+    language: fr
+    expected_articles: ["code-du-travail:53"]
+    key_facts:
+      - "96 heures de salaire par année pour les cinq premières années"
+      - "144 heures de 6 à 10 ans, 192 heures de 11 à 15 ans, 240 heures au-delà de 15 ans"
+    type: named_article
+    status: draft
+
+  - id: g018
+    question: "ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟"
+    language: ar
+    expected_articles: ["code-du-travail:205"]
+    key_facts:
+      - "راحة أسبوعية إلزامية مدتها أربع وعشرون ساعة على الأقل"
+      - "تحسب من منتصف الليل إلى منتصف الليل"
+    type: named_article
+    status: draft
+
+  - id: g019
+    question: "Quelle peine risque quelqu'un qui fait un chèque sans provision ?"
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: "Code de commerce / penal law, not the Code du travail."
+
+  - id: g020
+    question: "كم هي مدة العدة بالنسبة للمرأة المطلقة؟"
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: "Family code (Moudawana), not the Code du travail."
+
+  # --- batch 2 ---------------------------------------------------------------------------
+  - id: g021
+    question: Mon employeur veut me faire signer un CDD pour un poste qui existe toute l'année. Il a le droit ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:16"
+    key_facts:
+    - le CDD n'est possible que si la relation de travail ne peut pas avoir une durée indéterminée
+    - 'cas prévus : remplacement d''un salarié dont le contrat est suspendu (sauf grève), accroissement temporaire d''activité, travail saisonnier'
+    type: single
+    status: draft
+  - id: g022
+    question: Notre start-up vient d'ouvrir. Combien de temps peut-on garder un salarié en contrat à durée déterminée avant qu'il passe en CDI ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:17"
+    key_facts:
+    - à l'ouverture d'une entreprise, CDD d'une année maximum renouvelable une seule fois
+    - au-delà, le contrat devient à durée indéterminée
+    - 'secteur agricole : six mois renouvelables, sans dépasser deux ans'
+    type: single
+    status: draft
+  - id: g023
+    question: Je travaille dans un restaurant depuis un an mais je n'ai jamais signé de contrat écrit. Comment prouver que je suis employé ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:18"
+    key_facts:
+    - la preuve du contrat de travail peut être rapportée par tous les moyens
+    type: single
+    status: draft
+  - id: g024
+    question: Notre société vient d'être rachetée par un groupe étranger. Est-ce que nos contrats restent valables ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:19"
+    key_facts:
+    - en cas de vente, fusion, succession ou privatisation, les contrats en cours subsistent avec le nouvel employeur
+    type: single
+    status: draft
+  - id: g025
+    question: Je veux démissionner de mon CDI. Quelles formalités dois-je respecter, et dois-je faire un préavis ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:34"
+    - "code-du-travail:43"
+    key_facts:
+    - la démission doit porter la signature légalisée par l'autorité compétente
+    - le salarié doit respecter le délai de préavis, sauf faute grave de l'employeur
+    type: multi_article
+    status: draft
+  - id: g026
+    question: Un salarié arrive souvent en retard. En tant que responsable, quelles sanctions je peux lui appliquer sans le licencier ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:37"
+    key_facts:
+    - avertissement, blâme, deuxième blâme ou mise à pied de huit jours au plus, troisième blâme ou transfert
+    - la procédure d'audition de l'article 62 s'applique à la mise à pied et au transfert
+    type: single
+    status: draft
+  - id: g027
+    question: Mon chef veut me licencier pour une faute. Quelle procédure il doit suivre avant et après sa décision ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:62"
+    - "code-du-travail:63"
+    key_facts:
+    - le salarié doit être entendu, assisté d'un délégué ou d'un représentant syndical, dans les huit jours suivant la constatation des faits
+    - un procès-verbal signé par les deux parties est dressé
+    - la décision est remise en mains propres ou par lettre recommandée dans les 48 heures
+    type: multi_article
+    status: draft
+  - id: g028
+    question: Mon patron m'insulte devant tout le monde et m'a déjà poussé. Si je pars, est-ce que je perds mes droits ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:40"
+    key_facts:
+    - l'insulte grave et la violence de l'employeur sont des fautes graves
+    - quitter son travail pour une de ces fautes, si elle est établie, est assimilé à un licenciement abusif
+    type: single
+    status: draft
+  - id: g029
+    question: On m'a mis dehors du jour au lendemain, sans aucun préavis, alors que je n'ai rien fait de grave. Je peux réclamer quoi ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:51"
+    key_facts:
+    - une indemnité de préavis égale à la rémunération que le salarié aurait perçue pendant le préavis
+    type: single
+    status: draft
+  - id: g030
+    question: Notre usine de 120 salariés doit réduire ses effectifs pour raisons économiques. Quelles démarches avant de licencier ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:66"
+    - "code-du-travail:67"
+    key_facts:
+    - informer les délégués des salariés et représentants syndicaux au moins un mois avant
+    - leur fournir les motifs, le nombre et les catégories de salariés concernés, et négocier
+    - le licenciement est subordonné à une autorisation du gouverneur
+    type: multi_article
+    status: draft
+  - id: g031
+    question: À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:73"
+    key_facts:
+    - c'est le reçu délivré par le salarié à l'employeur à la fin du contrat pour les paiements effectués
+    type: single
+    status: draft
+  - id: g032
+    question: Nous confions le nettoyage de nos locaux à une société extérieure. Faut-il un contrat particulier ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:86"
+    key_facts:
+    - le contrat de sous-entreprise est établi par écrit
+    - l'entrepreneur principal charge le sous-entrepreneur d'un travail ou de services
+    type: single
+    status: draft
+  - id: g033
+    question: Qui a le droit de négocier et signer une convention collective pour notre branche ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:104"
+    key_facts:
+    - les représentants des organisations syndicales les plus représentatives d'une part
+    - un ou plusieurs employeurs ou leurs organisations professionnelles d'autre part
+    type: single
+    status: draft
+  - id: g034
+    question: J'ai ouvert un atelier avec 12 employés il y a un an. Suis-je obligé d'avoir un règlement intérieur ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:138"
+    key_facts:
+    - obligatoire à partir de dix salariés, dans les deux ans suivant l'ouverture
+    - communiqué aux délégués et soumis à l'approbation de l'autorité gouvernementale chargée du travail
+    type: single
+    status: draft
+  - id: g035
+    question: Je suis enceinte de six mois. À partir de quand je peux arrêter de travailler avant l'accouchement ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:154"
+    key_facts:
+    - suspension du contrat à partir de sept semaines avant la date présumée de l'accouchement, jusqu'à sept semaines après
+    - prolongation possible en cas d'état pathologique attesté par certificat médical
+    type: single
+    status: draft
+  - id: g036
+    question: Est-ce qu'une femme peut être affectée à des horaires de nuit dans une usine ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:172"
+    key_facts:
+    - oui, les femmes peuvent être employées à tout travail de nuit, sous réserve des exceptions fixées par voie réglementaire
+    - en tenant compte de leur état de santé et de leur situation sociale
+    type: single
+    status: draft
+  - id: g037
+    question: Notre activité baisse fortement certains mois. Peut-on répartir les heures de travail différemment sur l'année ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:185"
+    key_facts:
+    - l'employeur peut répartir la durée annuelle globale de travail sur l'année pour faire face aux crises passagères
+    - après consultation des représentants des salariés
+    type: single
+    status: draft
+  - id: g038
+    question: Mes heures supplémentaires de mars ne m'ont été payées qu'en juin. C'est normal ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:198"
+    key_facts:
+    - les heures supplémentaires sont payées en un seul versement avec le salaire dû
+    type: single
+    status: draft
+  - id: g039
+    question: Mon employeur m'impose le mardi comme jour de repos. Le jour de repos est-il libre ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:206"
+    key_facts:
+    - le repos hebdomadaire est accordé le vendredi, le samedi, le dimanche ou le jour du marché hebdomadaire
+    - il est accordé simultanément à tous les salariés d'un même établissement
+    type: single
+    status: draft
+  - id: g040
+    question: Mon patron veut nous faire travailler le jour de la Fête du Trône. Peut-il l'exiger ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:217"
+    key_facts:
+    - il est interdit d'occuper les salariés pendant les jours de fête payés fixés par voie réglementaire et les jours fériés
+    type: single
+    status: draft
+
+  # --- batch 3 ---------------------------------------------------------------------------
+  - id: g041
+    question: Je voudrais prendre mes congés en plusieurs petites périodes. Est-ce permis ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:240"
+    key_facts:
+    - fractionnement ou cumul sur deux ans possible avec l'accord de l'employeur
+    - le fractionnement ne peut réduire le congé à moins de douze jours ouvrables incluant deux jours de repos hebdomadaire
+    type: single
+    status: draft
+  - id: g042
+    question: Je viens d'avoir un bébé. Combien de jours de congé ai-je en tant que père ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:269"
+    key_facts:
+    - trois jours à chaque naissance
+    - continus ou non, à prendre dans le mois suivant la naissance
+    type: single
+    status: draft
+  - id: g043
+    question: Notre entreprise industrielle compte 60 salariés. Sommes-nous obligés d'avoir un médecin du travail ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:304"
+    key_facts:
+    - un service médical du travail indépendant est obligatoire à partir de cinquante salariés
+    - ou lorsque les travaux exposent à des maladies professionnelles
+    type: single
+    status: draft
+  - id: g044
+    question: Je suis ouvrier dans le bâtiment et on me paie une seule fois par mois. Est-ce légal ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:363"
+    key_facts:
+    - les ouvriers doivent être payés au moins deux fois par mois, à seize jours au plus d'intervalle
+    - les employés au moins une fois par mois
+    type: single
+    status: draft
+  - id: g045
+    question: J'ai signé ma fiche de paie en écrivant que je l'approuvais, mais il manque une prime. Ai-je perdu le droit de la réclamer ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:370"
+    key_facts:
+    - accepter le bulletin de paie sans réserve n'implique pas la renonciation au salaire et à ses accessoires
+    - même avec la mention « lu et approuvé » suivie de la signature
+    type: single
+    status: draft
+  - id: g046
+    question: J'ai quitté mon travail il y a trois ans et je n'ai jamais touché ma dernière paie. Puis-je encore la réclamer ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:395"
+    key_facts:
+    - les droits nés de l'exécution ou de la cessation du contrat de travail se prescrivent par deux ans
+    type: single
+    status: draft
+  - id: g047
+    question: Nous sommes 15 salariés permanents dans une agence. Doit-on élire des délégués du personnel ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:430"
+    key_facts:
+    - des délégués des salariés sont élus dans les établissements employant au moins dix salariés permanents
+    type: single
+    status: draft
+  - id: g048
+    question: Je suis délégué du personnel et mon employeur veut me licencier. A-t-il besoin d'une autorisation ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:457"
+    key_facts:
+    - le licenciement, la mise à pied ou le changement de service d'un délégué doit être approuvé par l'agent chargé de l'inspection du travail
+    type: single
+    status: draft
+  - id: g049
+    question: أشتغل في متجر منذ ثلاث سنوات بأجر شهري لكن دون أي عقد مكتوب. هل أعتبر أجيرا وكيف أثبت ذلك؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:6"
+    - "code-du-travail:18"
+    key_facts:
+    - يعد أجيرا كل شخص يعمل تحت تبعية مشغل لقاء أجر أيا كان نوعه
+    - يمكن إثبات عقد الشغل بجميع وسائل الإثبات
+    type: multi_article
+    status: draft
+  - id: g050
+    question: أخبرني المدير أنه سيفصلني لأنني انضممت إلى نقابة. هل هذا سبب مقبول قانونا؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:36"
+    key_facts:
+    - الانتماء النقابي ليس من المبررات المقبولة للعقوبة التأديبية أو للفصل
+    type: single
+    status: draft
+  - id: g051
+    question: فصلتني الشركة وقالت إن ذلك لأسباب تنظيمية دون أن تشرح شيئا. من عليه أن يثبت سبب الفصل؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:35"
+    - "code-du-travail:63"
+    key_facts:
+    - يمنع فصل الأجير دون مبرر مقبول
+    - يقع على عاتق المشغل عبء إثبات وجود مبرر مقبول للفصل
+    type: multi_article
+    status: draft
+  - id: g052
+    question: إذا ضبطنا أحد العمال يرتكب خطأ جسيما، هل يجب أن نمنحه أجل الإخطار والتعويض عند فصله؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:61"
+    key_facts:
+    - يمكن فصل الأجير دون أجل الإخطار ودون تعويض عن الفصل ولا تعويض عن الضرر عند ارتكابه خطأ جسيما
+    type: single
+    status: draft
+  - id: g053
+    question: ما هي مسؤولية صاحب المصنع تجاه صحة العمال وسلامتهم وكرامتهم؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:24"
+    key_facts:
+    - يجب على المشغل اتخاذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم وكرامتهم
+    - إطلاع الأجراء كتابة عند تشغيلهم على المقتضيات المتعلقة بظروف الشغل
+    type: single
+    status: draft
+  - id: g054
+    question: مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:32"
+    key_facts:
+    - يتوقف عقد الشغل مؤقتا أثناء تغيب الأجير لمرض أو إصابة يثبتهما طبيب
+    type: single
+    status: draft
+  - id: g055
+    question: ثبت أن فصلي من العمل كان تعسفيا. ما هي التعويضات التي أستحقها؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:59"
+    key_facts:
+    - التعويض عن الضرر
+    - التعويض عن أجل الإخطار
+    - التعويض عن فقدان الشغل
+    type: single
+    status: draft
+  - id: g056
+    question: ابنتي عمرها ستة عشر عاما وعرضت عليها شركة إنتاج دورا في عرض مسرحي. هل يحتاج ذلك إلى إذن؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:145"
+    key_facts:
+    - يمنع تشغيل الحدث دون الثامنة عشرة ممثلا في العروض العمومية دون إذن مكتوب مسبق من العون المكلف بتفتيش الشغل
+    - بعد استشارة ولي أمره
+    type: single
+    status: draft
+  - id: g057
+    question: هل يجوز أن نكلف عاملا عمره سبعة عشر عاما بأشغال خطيرة على صحته في الورش؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:147"
+    key_facts:
+    - يمنع تكليف الأحداث دون الثامنة عشرة بأشغال تشكل خطرا على حياتهم أو صحتهم أو أخلاقهم
+    type: single
+    status: draft
+  - id: g058
+    question: أنا حامل وأريد ترك عملي نهائيا. هل يجب أن أحترم مهلة الإخطار أو أدفع تعويضا؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:158"
+    key_facts:
+    - يمكن للأجيرة الحامل التي أثبتت حملها بشهادة طبية أن تترك شغلها دون إخطار
+    - ولا يلزمها تعويض عن عدم الإخطار ولا عن إنهاء العقد
+    type: single
+    status: draft
+  - id: g059
+    question: أصبت بإعاقة بعد حادث سير. هل يحق للشركة أن تتخلى عني؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:166"
+    key_facts:
+    - يحتفظ الأجير الذي أصبح معاقا بمنصب شغله ويسند إليه شغل يلائم إعاقته بعد إعادة تأهيله
+    - إلا إذا تعذر ذلك لحدة الإعاقة أو لطبيعة الشغل
+    type: single
+    status: draft
+  - id: g060
+    question: توقف المصنع ثلاثة أيام بسبب عطل كهربائي. هل يمكن للإدارة أن تطلب منا تعويض الساعات الضائعة؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:189"
+    key_facts:
+    - يمكن تمديد فترة الشغل اليومية لاستدراك الساعات الضائعة بعد استشارة مندوبي الأجراء
+    - لا يتجاوز التمديد ساعة في اليوم ولا أكثر من 30 يوما في السنة
+    type: single
+    status: draft
+
+  # --- batch 4 ---------------------------------------------------------------------------
+  - id: g061
+    question: عقدي محدد المدة وينتهي بعد شهرين ولم آخذ أي عطلة. ماذا يقول القانون؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:233"
+    key_facts:
+    - يجب أن يستفيد الأجير من عطلته السنوية المؤدى عنها بكاملها قبل انتهاء العقد محدد المدة
+    type: single
+    status: draft
+  - id: g062
+    question: من يقرر تواريخ العطلة السنوية في الشركة، أنا أم المشغل؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:245"
+    key_facts:
+    - يحدد المشغل تواريخ العطلة بعد استشارة مندوبي الأجراء والممثلين النقابيين
+    - مع مراعاة الحالة العائلية للأجراء وأقدميتهم
+    type: single
+    status: draft
+  - id: g063
+    question: نشتغل 48 ساعة كل أسبوع في شركة تجارية. هل الساعات الزائدة تعتبر ساعات إضافية وبكم يزاد عنها؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:184"
+    - "code-du-travail:201"
+    key_facts:
+    - مدة الشغل العادية 44 ساعة في الأسبوع في النشاطات غير الفلاحية
+    - زيادة 25% عن الساعات الإضافية بين السادسة صباحا والتاسعة ليلا
+    type: multi_article
+    status: draft
+  - id: g064
+    question: توفي والدي أمس. كم يوما يحق لي أن أتغيب عن العمل؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:274"
+    key_facts:
+    - ثلاثة أيام في حالة وفاة أحد أصول الأجير
+    type: single
+    status: draft
+  - id: g065
+    question: مكان العمل متسخ ولا توجد فيه تهوية ولا ماء صالح للشرب. هل المشغل ملزم بتوفير ذلك؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:281"
+    key_facts:
+    - يجب على المشغل السهر على نظافة أماكن الشغل وتوفير شروط الوقاية الصحية والسلامة
+    - خاصة التهوية والإنارة والماء الشروب والوقاية من الحرائق
+    type: single
+    status: draft
+  - id: g066
+    question: تشغل شركتنا الصناعية ثمانين عاملا. ما هي الهيئات المتعلقة بالصحة والسلامة التي يجب إحداثها؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:304"
+    - "code-du-travail:336"
+    key_facts:
+    - مصلحة طبية مستقلة للشغل في المقاولات التي تشغل خمسين أجيرا على الأقل
+    - لجنة السلامة وحفظ الصحة في المقاولات التي تشغل خمسين أجيرا على الأقل
+    type: multi_article
+    status: draft
+  - id: g067
+    question: اقترح علي المشغل أجرا أقل من الحد الأدنى ووافقت كتابة. هل هذا الاتفاق صحيح؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:356"
+    - "code-du-travail:360"
+    key_facts:
+    - الحد الأدنى القانوني للأجر يحدد بنص تنظيمي
+    - يكون باطلا بقوة القانون كل اتفاق يرمي إلى تخفيض الأجر إلى ما دون الحد الأدنى
+    type: multi_article
+    status: draft
+  - id: g068
+    question: يريد صاحب الشركة أن يدفع لي جزءا من الأجر بالأورو. هل يجوز له ذلك؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:362"
+    key_facts:
+    - يجب أن تؤدى الأجور بالعملة المغربية رغم كل شرط مخالف
+    - يمكن منح فوائد عينية في المهن التي جرى فيها العرف بذلك
+    type: single
+    status: draft
+  - id: g069
+    question: اقتطع المشغل من أجري ثمن سلع اشتريتها من متجر الشركة. هل يحق له ذلك؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:385"
+    key_facts:
+    - لا يمكن للمشغل إجراء مقاصة بين الأجور وديون الأجراء مقابل اللوازم
+    - باستثناء أدوات الشغل والمواد التي في عهدة الأجير والمبالغ المدفوعة مسبقا لشرائها
+    type: single
+    status: draft
+  - id: g070
+    question: نحن في خلاف جماعي مع الإدارة حول الأجور. أمام من تتم محاولة الصلح؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:551"
+    key_facts:
+    - كل خلاف قد يؤدي إلى نزاع جماعي يكون موضوع محاولة للتصالح
+    - أمام المندوب المكلف بالشغل أو العون المكلف بتفتيش الشغل أو اللجنة الإقليمية أو الوطنية للبحث والمصالحة
+    type: single
+    status: draft
+  - id: g071
+    question: أصبح عدد الأجراء في شركتنا ستين. هل يلزمنا إحداث لجنة داخل المقاولة؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:464"
+    key_facts:
+    - تحدث لجنة استشارية تسمى لجنة المقاولة في كل مقاولة تشغل خمسين أجيرا على الأقل
+    type: single
+    status: draft
+  - id: g072
+    question: ما هو الدور الذي يقوم به مندوب الأجراء داخل الشركة؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:432"
+    key_facts:
+    - تقديم الشكايات الفردية المتعلقة بظروف الشغل إلى المشغل
+    - إحالتها إلى العون المكلف بتفتيش الشغل إذا استمر الخلاف
+    type: single
+    status: draft
+  - id: g073
+    question: أريد فتح مكتب يساعد الشركات في إيجاد موظفين. هل أحتاج إلى ترخيص؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:477"
+    key_facts:
+    - يجب الحصول على ترخيص من السلطة الحكومية المكلفة بالشغل لممارسة الوساطة
+    type: single
+    status: draft
+  - id: g074
+    question: أعمل في شركة عن طريق مقاولة للتشغيل المؤقت. من يدفع أجري ومن يتحمل الالتزامات القانونية؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:495"
+    key_facts:
+    - مقاولة التشغيل المؤقت هي التي تشغل الأجراء وتؤدي أجورهم
+    - وتفي بكل الالتزامات القانونية الناشئة عن عقد الشغل
+    type: single
+    status: draft
+  - id: g075
+    question: أريد توظيف مهندس من إسبانيا في شركتي بالدار البيضاء. ما الإجراء المطلوب؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:516"
+    key_facts:
+    - الحصول على رخصة من السلطة الحكومية المكلفة بالشغل على شكل تأشيرة على عقد الشغل
+    - تاريخ التأشيرة هو تاريخ بداية العقد، وكل تغيير في العقد يخضع للتأشيرة
+    type: single
+    status: draft
+  - id: g076
+    question: سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:526"
+    key_facts:
+    - يحال إلى التقاعد كل أجير بلغ سن الستين
+    - يمكن الاستمرار بعد هذه السن بقرار من السلطة الحكومية المكلفة بالشغل بطلب من المشغل وبموافقة الأجير
+    type: single
+    status: draft
+  - id: g077
+    question: شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:184"
+    key_facts:
+    - مدة الشغل العادية 44 ساعة في الأسبوع أو 2288 ساعة في السنة في النشاطات غير الفلاحية
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+  - id: g078
+    question: أنا خدام فالشانطي والباطرون كيخلصني غير مرة فالشهر، واش هادشي قانوني؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:363"
+    key_facts:
+    - يجب أداء الأجر للعمال مرتين في الشهر على الأقل بفاصل أقصاه ستة عشر يوما
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+  - id: g079
+    question: واش يقدر الباطرون يجريني بلا ما يسمع ليا ويعطيني الفرصة ندافع على راسي؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:62"
+    key_facts:
+    - يجب الاستماع إلى الأجير قبل فصله بحضور مندوب الأجراء أو الممثل النقابي داخل أجل ثمانية أيام
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+  - id: g080
+    question: تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:269"
+    key_facts:
+    - إجازة مدتها ثلاثة أيام بمناسبة كل ولادة تقضى داخل شهر من تاريخ الولادة
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+
+  # --- batch 5 ---------------------------------------------------------------------------
+  - id: g081
+    question: كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:231"
+    key_facts:
+    - يوم ونصف من أيام الشغل الفعلي عن كل شهر بعد ستة أشهر متصلة من الشغل
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+  - id: g082
+    question: جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:52"
+    - "code-du-travail:53"
+    key_facts:
+    - يستحق الأجير تعويضا عن الفصل بعد ستة أشهر من الشغل
+    - 96 ساعة من الأجرة عن كل سنة في الخمس سنوات الأولى و144 ساعة من السنة السادسة إلى العاشرة
+    type: multi_article
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker). Reviewer only: 6 years = 5 x 96 h + 1 x 144 h; the answer must not compute it.'
+  - id: g083
+    question: ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:143"
+    key_facts:
+    - لا يمكن تشغيل الأحداث قبل بلوغهم سن خمس عشرة سنة كاملة
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+  - id: g084
+    question: الشاف ديالي كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟
+    language: darija
+    expected_articles:
+    - "code-du-travail:40"
+    key_facts:
+    - السب الفادح والعنف من طرف المشغل من الأخطاء الجسيمة
+    - مغادرة الأجير بسببها عند ثبوتها تعتبر بمثابة فصل تعسفي
+    type: single
+    status: draft
+    notes: 'needs-review: Darija phrasing (native speaker).'
+  - id: g085
+    question: Que dit l'article 39 sur les fautes qui permettent de renvoyer un salarié ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:39"
+    key_facts:
+    - liste des fautes graves pouvant provoquer le licenciement
+    - par exemple la divulgation d'un secret professionnel
+    type: named_article
+    status: draft
+  - id: g086
+    question: ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:16"
+    key_facts:
+    - إحلال أجير محل آخر توقف عقده ما لم يكن التوقف بسبب الإضراب
+    - ازدياد نشاط المقاولة بكيفية مؤقتة
+    - الشغل ذو الطابع الموسمي
+    type: named_article
+    status: draft
+  - id: g087
+    question: Que prévoit l'article 231 pour les congés payés ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:231"
+    key_facts:
+    - droit au congé annuel payé après six mois de service continu
+    - un jour et demi de travail effectif par mois de service
+    type: named_article
+    status: draft
+  - id: g088
+    question: ما الذي تنص عليه المادة 152 بشأن إجازة الأم بعد الحمل؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:152"
+    key_facts:
+    - إجازة ولادة مدتها أربعة عشر أسبوعا
+    type: named_article
+    status: draft
+  - id: g089
+    question: 'Article 526 : à quel âge un salarié doit-il partir à la retraite ?'
+    language: fr
+    expected_articles:
+    - "code-du-travail:526"
+    key_facts:
+    - mise à la retraite à soixante ans
+    - cinquante-cinq ans pour les mineurs de fond ayant cinq ans au fond
+    type: named_article
+    status: draft
+  - id: g090
+    question: اشرح لي المادة 363 من مدونة الشغل.
+    language: ar
+    expected_articles:
+    - "code-du-travail:363"
+    key_facts:
+    - أداء الأجر للعمال مرتين في الشهر على الأقل وللمستخدمين مرة في الشهر على الأقل
+    type: named_article
+    status: draft
+  - id: g091
+    question: Que dit l'art. 184 sur le temps de travail hebdomadaire ?
+    language: fr
+    expected_articles:
+    - "code-du-travail:184"
+    key_facts:
+    - 44 heures par semaine ou 2288 heures par an dans les activités non agricoles
+    type: named_article
+    status: draft
+  - id: g092
+    question: ما مضمون المادة 430؟
+    language: ar
+    expected_articles:
+    - "code-du-travail:430"
+    key_facts:
+    - انتخاب مندوبي الأجراء في المؤسسات التي تشغل عشرة أجراء دائمين على الأقل
+    type: named_article
+    status: draft
+  - id: g093
+    question: Quel est le taux de cotisation CNSS payé par l'employeur sur mon salaire ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: social security law (dahir 1-72-184), not the Code du travail.'
+  - id: g094
+    question: كم هي نسبة الضريبة على الدخل التي تقتطع من أجري الشهري؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: tax code (CGI), not the Code du travail.'
+  - id: g095
+    question: Combien touche-t-on par jour d'arrêt après un accident du travail ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: compensation is set by law 18-12 on work accidents, not by the Code du travail.'
+  - id: g096
+    question: أنا موظف في وزارة الصحة، كم يوما من العطلة السنوية يحق لي؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: civil servants fall under the statut général de la fonction publique; the Code du travail''s leave rules do not apply.'
+  - id: g097
+    question: 'Mon propriétaire veut m''expulser de mon appartement : quel préavis doit-il me donner ?'
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: Housing law (law 67-12), not the Code du travail.
+  - id: g098
+    question: كيف تقسم التركة بين الأبناء والبنات؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: Family code (inheritance), not the Code du travail.
+  - id: g099
+    question: Quel capital minimum faut-il pour créer une SARL au Maroc ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: Company law (law 5-96), not the Code du travail.
+  - id: g100
+    question: ما هي أفضل طريقة لتعلم البرمجة بسرعة؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: Off-topic.
+
+  # --- batch 6: more no-answer close traps (scope check, threshold sweep) -----------------
+  - id: g101
+    question: 'Je suis enseignante dans un lycée public. À combien de semaines de congé de maternité ai-je droit ?'
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: public-sector teachers fall under the statut général de la fonction publique, not the Code du travail (art. 152 covers private employees).'
+  - id: g102
+    question: أعمل ممرضا في مستشفى عمومي تابع للدولة، هل يمكن نقلي إلى مدينة أخرى دون موافقتي؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: transfer of a civil servant (statut général de la fonction publique).'
+  - id: g103
+    question: خدام فالجماعة كموظف، واش عندي الحق نخدم حتى فشركة خاصة فالعشية؟
+    language: darija
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'needs-review (Darija phrasing). Close trap: a municipal civil servant taking a second job is governed by the statut général de la fonction publique.'
+  - id: g104
+    question: 'Mon employeur ne m''a pas déclaré à la CNSS pendant deux ans. Comment récupérer mes jours de cotisation ?'
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: declaration and contribution periods are set by the social security dahir (1-72-184), not the Code du travail.'
+  - id: g105
+    question: كيف أسترجع مصاريف الأدوية من التأمين الإجباري الأساسي عن المرض؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: reimbursement by the AMO (law 65-00), not the Code du travail.'
+  - id: g106
+    question: Comment est calculé le montant de ma pension de retraite au régime général de la CNSS ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: the pension amount is set by the social security dahir; the Code du travail only sets the retirement age (art. 526).'
+  - id: g107
+    question: كم عدد أيام الاشتراك التي أحتاجها للحصول على معاش الشيخوخة؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: the 3,240 days of contributions for the old-age pension come from the social security dahir.'
+  - id: g108
+    question: بغيت نعرف شحال غادي نشد فالروتريت إلا خدمت عشرين عام فالقطاع الخاص؟
+    language: darija
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'needs-review (Darija phrasing). Close trap: pension amount (social security dahir), not the Code du travail.'
+  - id: g109
+    question: 'Mon salaire brut est de 8 000 dirhams par mois : combien d''impôt sur le revenu vais-je payer ?'
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: income tax on salaries is in the Code général des impôts.'
+  - id: g110
+    question: هل تعويضات التنقل التي يدفعها لي المشغل معفاة من الضريبة على الدخل؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: tax exemptions of allowances are in the Code général des impôts.'
+  - id: g111
+    question: Les heures supplémentaires sont-elles imposables comme le reste du salaire ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: overtime is in the Code du travail, but its taxation is in the Code général des impôts.'
+  - id: g112
+    question: J'ai prêté 20 000 dirhams à un ami sans aucun reçu. Comment prouver qu'il me doit cet argent ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Civil contract trap: proof of a loan is governed by the Dahir des obligations et contrats.'
+  - id: g113
+    question: اشتريت سيارة مستعملة واكتشفت عيبا خفيا بعد أسبوع. هل يمكنني فسخ البيع؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Civil contract trap: hidden defects in a sale (Dahir des obligations et contrats).'
+  - id: g114
+    question: Mon bailleur refuse de me rendre ma caution à la fin du bail. Que puis-je faire ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Civil contract trap: residential leases (law 67-12), not the Code du travail.'
+  - id: g115
+    question: هل يحق للموظفين في الإدارات العمومية ممارسة الإضراب؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: the right to strike of civil servants is not regulated by the Code du travail.'

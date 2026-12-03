@@ -19,17 +19,17 @@ def numbers(query: str) -> list[str]:
     [
         ("Que dit l'article 39 ?", ["39"]),
         ("ARTICLE 39", ["39"]),
-        ("art. 16 bis du code", ["16 bis"]),
-        ("art 16bis", ["16 bis"]),
-        ("arts. 12 ter", ["12 ter"]),
+        ("art. 16 bis du code", ["16-bis"]),
+        ("art 16bis", ["16-bis"]),
+        ("arts. 12 ter", ["12-ter"]),
         ("articles 39, 40 et 41", ["39", "40", "41"]),
         ("l'article premier", ["1"]),
         ("Article 1er", ["1"]),
         ("ما تنص عليه المادة 39", ["39"]),
         ("مادة 39", ["39"]),
         ("الفصل 39 من قانون الالتزامات والعقود", ["39"]),
-        ("للمادة 16 مكرر", ["16 bis"]),
-        ("المادة 16 مكررة", ["16 bis"]),
+        ("للمادة 16 مكرر", ["16-bis"]),
+        ("المادة 16 مكررة", ["16-bis"]),
         ("وبالمادة 12", ["12"]),
         ("المادتين 32 و256", ["32", "256"]),
         ("المواد 1، 2 و3", ["1", "2", "3"]),
@@ -43,7 +43,7 @@ def test_finds_references(query: str, expected: list[str]) -> None:
 
 def test_arabic_indic_and_persian_digits() -> None:
     assert numbers(f"المادة {AR_INDIC[3]}{AR_INDIC[9]}") == ["39"]
-    assert numbers(f"الفصل {PERSIAN[1]}{PERSIAN[6]} مكرر") == ["16 bis"]
+    assert numbers(f"الفصل {PERSIAN[1]}{PERSIAN[6]} مكرر") == ["16-bis"]
 
 
 @pytest.mark.parametrize(
@@ -72,9 +72,9 @@ def test_reference_offsets_cover_the_reference() -> None:
     [
         ("39", "39"),
         ("039", "39"),
-        (" 16   bis ", "16 bis"),
-        ("16 BIS", "16 bis"),
-        (f"{AR_INDIC[1]}{AR_INDIC[6]} مكرر", "16 bis"),
+        (" 16   bis ", "16-bis"),
+        ("16 BIS", "16-bis"),
+        (f"{AR_INDIC[1]}{AR_INDIC[6]} مكرر", "16-bis"),
         ("premier", "1"),
         ("Première", "1"),
         ("الأولى", "1"),
@@ -88,3 +88,26 @@ def test_canonical_article_number(raw: str, expected: str) -> None:
 def test_canonical_article_number_rejects_garbage(raw: str) -> None:
     with pytest.raises(ValueError, match="article"):
         canonical_article_number(raw)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [("2-12", "2-12"), ("2.1", "2-1"), ("2 - 12 bis", "2-12-bis"), ("16-bis", "16-bis")],
+)
+def test_canonical_sub_numbers(raw: str, expected: str) -> None:
+    assert canonical_article_number(raw) == expected
+
+
+def test_references_with_sub_numbers() -> None:
+    assert numbers("art. 2-12 du DOC") == ["2-12"]
+    assert numbers("الفصل 2-1 من قانون الالتزامات") == ["2-1"]
+
+
+def test_law_qualified_article_ids() -> None:
+    from morocco_legal_rag.article_ref import article_key, chunk_article_key, split_article_key
+
+    assert article_key("doc", "2.1") == "doc:2-1"
+    assert split_article_key("code-du-travail:16 bis") == ("code-du-travail", "16-bis")
+    assert chunk_article_key("code-du-travail:fr:art-16-bis:p01") == "code-du-travail:16-bis"
+    with pytest.raises(ValueError, match="law-qualified"):
+        split_article_key("39")

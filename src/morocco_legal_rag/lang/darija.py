@@ -1,8 +1,9 @@
 """Darija queries: detection and lexicon-based rewriting to MSA (query side only).
 
 Detection is a heuristic: a query in Arabic script that contains a common Darija marker
-(ديال, شنو, واش, فين, علاش, بزاف…) or any lexicon term is Darija. Rewriting replaces
-lexicon terms with their MSA equivalent, using only entries whose ``status`` is
+(ديال, شنو, واش, فين, علاش, بزاف…), or at least two lexicon terms, is Darija (one term is
+not enough: some, like "طردني", are MSA too). Only a Darija query is rewritten: lexicon
+terms are replaced by their MSA equivalent, using only entries whose ``status`` is
 ``reviewed``; the original query is always searched too.
 
 Matching works on folded text (the search folding of ``search_text``) and ignores a
@@ -46,7 +47,6 @@ DARIJA_MARKERS: frozenset[str] = frozenset(
         "بغا",
         "خاصني",
         "خاصك",
-        "خاص",
         "ماشي",
         "واخا",
         "عافاك",
@@ -58,9 +58,6 @@ DARIJA_MARKERS: frozenset[str] = frozenset(
         "راه",
         "راني",
         "مزيان",
-        "بلا",
-        "حتى",
-        "غير",
         "هادي",
         "هادا",
         "هادو",
@@ -131,6 +128,7 @@ def _core(word: str) -> str:
 
 
 _FOLDED_MARKERS = frozenset(_fold(m) for m in DARIJA_MARKERS)
+MIN_TERMS_WITHOUT_MARKER = 2
 
 
 @dataclass(frozen=True)
@@ -180,14 +178,14 @@ def analyze(query: str, lexicon: Lexicon | None) -> DarijaAnalysis:
         else:
             i += 1
 
+    terms = list(dict.fromkeys(terms))
+    # A single lexicon term can be MSA too ("طردني"): it takes a marker or two terms.
+    is_darija = bool(markers) or len(terms) >= MIN_TERMS_WITHOUT_MARKER
     rewritten = None
-    if replacements:
+    if replacements and is_darija:
         parts, cursor = [], 0
         for start, end, msa in replacements:
             parts += [query[cursor:start], msa]
             cursor = end
         rewritten = "".join([*parts, query[cursor:]])
-    terms = list(dict.fromkeys(terms))
-    return DarijaAnalysis(
-        is_darija=bool(markers or terms), markers=markers, terms=terms, rewritten=rewritten
-    )
+    return DarijaAnalysis(is_darija=is_darija, markers=markers, terms=terms, rewritten=rewritten)

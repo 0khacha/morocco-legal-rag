@@ -20,8 +20,8 @@ from __future__ import annotations
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from dataclasses import asdict, dataclass, field
+from typing import TYPE_CHECKING, Any
 
 from morocco_legal_rag.article_ref import find_article_refs
 from morocco_legal_rag.chunking.build import read_chunks
@@ -35,8 +35,15 @@ from morocco_legal_rag.index.store import (
     chunk_files,
     read_manifest,
 )
-from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon, analyze
+from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon
 from morocco_legal_rag.lang.script import Script, detect_script
+from morocco_legal_rag.retrieve.laws import LawAliases, is_bare_article_query
+from morocco_legal_rag.retrieve.rewrite import (
+    QueryRewriter,
+    Rewrite,
+    make_rewriter,
+    rewrite_query,
+)
 from morocco_legal_rag.schemas import Chunk, Language
 
 if TYPE_CHECKING:
@@ -83,11 +90,55 @@ class SearchResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
     rankings: dict[str, list[str]] = field(default_factory=dict)
     darija: DarijaAnalysis = field(default_factory=lambda: DarijaAnalysis(is_darija=False))
+    candidate_scores: dict[str, float] = field(default_factory=dict)
+    """Rerank score of every reranked candidate (in fused order), for evaluation."""
+    rewritten: str | None = None
+    """The rewrite searched alongside the query (see :mod:`~.rewrite`), if any."""
+    rewrite_kinds: list[str] = field(default_factory=list)
+    named_laws: list[str] = field(default_factory=list)
+    """Laws the query names (see :mod:`~.laws`): lookup and candidates are restricted to them."""
+    ambiguous_articles: dict[str, list[str]] = field(default_factory=dict)
+    """Article numbers the query asks for alone that several laws have (number -> law ids)."""
 
     @property
     def total_ms(self) -> float:
         """Time spent in all stages."""
         return sum(self.timings_ms.values())
+
+
+@dataclass
+class Candidates:
+    """Everything before reranking, for one query (JSON-serialisable, see :mod:`~.cache`)."""
+
+    query: str
+    script: Script
+    article_refs: list[str]
+    bm25_languages: list[str]
+    rankings: dict[str, list[str]]
+    fused: dict[str, float]
+    darija: DarijaAnalysis
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    rewritten: str | None = None
+    rewrite_kinds: list[str] = field(default_factory=list)
+
+    def to_json(self) -> dict[str, object]:
+        """A plain dict for the cache file."""
+        return asdict(self)
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> Candidates:
+        """Read back :meth:`to_json`.
+
+        Entries written before query rewriting searched the Darija rewrite only.
+        """
+        darija = DarijaAnalysis(**data["darija"])
+        if "rewritten" not in data:
+            data = {
+                **data,
+                "rewritten": darija.rewritten,
+                "rewrite_kinds": ["darija"] if darija.rewritten else [],
+            }
+        return cls(**{**data, "darija": darija})
 
 
 def rrf_scores(rankings: list[list[str]], k: int) -> dict[str, float]:
@@ -120,6 +171,8 @@ class Retriever:
         embedder: Embedder,
         reranker: Reranker,
         lexicon: Lexicon | None = None,
+        rewriter: QueryRewriter | None = None,
+        law_aliases: LawAliases | None = None,
     ) -> None:
         """Use already loaded chunks and indexes (see :meth:`open`)."""
         self.settings = settings
@@ -132,6 +185,8 @@ class Retriever:
         self._embedder = embedder
         self._reranker = reranker
         self.lexicon = lexicon
+        self.rewriter = rewriter
+        self.law_aliases = law_aliases
 
     @classmethod
     def open(
@@ -167,19 +222,69 @@ class Retriever:
         lexicon = (
             Lexicon.load(settings.darija_lexicon) if settings.darija_lexicon.is_file() else None
         )
-        return cls(settings, chunks, bm25, client, embedder, reranker, lexicon)
+        aliases = (
+            LawAliases.load(settings.law_aliases, {c.metadata.law_id for c in chunks})
+            if settings.law_aliases.is_file()
+            else None
+        )
+        return cls(
+            settings,
+            chunks,
+            bm25,
+            client,
+            embedder,
+            reranker,
+            lexicon,
+            make_rewriter(settings),
+            aliases,
+        )
+
+    @property
+    def embedder_name(self) -> str:
+        """The embedder's model id."""
+        return self._embedder.name
+
+    @property
+    def reranker_name(self) -> str:
+        """The reranker's model id."""
+        return self._reranker.name
+
+    def rewrite(self, query: str) -> tuple[DarijaAnalysis, Rewrite | None]:
+        """The Darija analysis of ``query`` and the rewrite searched alongside it."""
+        return rewrite_query(query, self.lexicon, self.rewriter)
 
     def close(self) -> None:
         """Release the Qdrant client."""
         self.client.close()
 
-    def lookup(self, article_numbers: list[str]) -> list[Chunk]:
-        """Every chunk of the named articles: per article, Arabic parts then French parts."""
+    def lookup(self, article_numbers: list[str], law_ids: set[str] | None = None) -> list[Chunk]:
+        """Every chunk of the named articles, in ``law_ids`` if given.
+
+        Per article and law: Arabic parts, then French parts.
+        """
         found: list[Chunk] = []
         for number in dict.fromkeys(article_numbers):
-            parts = self._by_article.get(number, [])
-            found += sorted(parts, key=lambda c: (c.metadata.language is not Language.AR, c.part))
+            parts = [
+                c
+                for c in self._by_article.get(number, [])
+                if law_ids is None or c.metadata.law_id in law_ids
+            ]
+            found += sorted(
+                parts,
+                key=lambda c: (c.metadata.law_id, c.metadata.language is not Language.AR, c.part),
+            )
         return found
+
+    def _score(self, found: Candidates, chunk_ids: list[str]) -> dict[str, float]:
+        """Rerank scores, each the best against the query and its rewrite."""
+        if not chunk_ids:
+            return {}
+        texts = [self.chunks[cid].embed_text for cid in chunk_ids]
+        scores = self._reranker.score(found.query, texts)
+        if found.rewritten:
+            rewritten = self._reranker.score(found.rewritten, texts)
+            scores = [max(a, b) for a, b in zip(scores, rewritten, strict=True)]
+        return dict(zip(chunk_ids, scores, strict=True))
 
     def search(
         self, query: str, *, top_k: int | None = None, rerank_candidates: int | None = None
@@ -194,17 +299,22 @@ class Retriever:
         Returns:
             Looked-up chunks first, then the best reranked chunks.
         """
-        top_k = top_k or self.settings.top_k
-        rerank_candidates = rerank_candidates or self.settings.rerank_candidates
+        return self.rerank(self.candidates(query), top_k=top_k, rerank_candidates=rerank_candidates)
+
+    def candidates(self, query: str) -> Candidates:
+        """The stages before reranking: lookup, BM25, dense and fusion.
+
+        They do not depend on the reranker, so an evaluation can compute them once and
+        rerank them with several reranker settings (see :mod:`~.cache`).
+        """
         top_n = self.settings.retrieve_top_n
         timings: dict[str, float] = {}
         script = detect_script(query)
-        darija = analyze(query, self.lexicon)
-        queries = [query] + ([darija.rewritten] if darija.rewritten else [])
+        darija, rewrite = self.rewrite(query)
+        queries = [query] + ([rewrite.text] if rewrite else [])
 
         with _timer(timings, "lookup"):
             refs = [r.number for r in find_article_refs(query)]
-            looked_up = self.lookup(refs)
 
         languages = bm25_languages(script)
         rankings: dict[str, list[str]] = {}
@@ -232,20 +342,83 @@ class Retriever:
 
         with _timer(timings, "fusion"):
             fused = rrf_scores(list(rankings.values()), self.settings.rrf_k)
-            ordered = sorted(fused, key=lambda cid: (-fused[cid], cid))
-            lookup_ids = [c.chunk_id for c in looked_up]
-            candidates = [cid for cid in ordered if cid not in set(lookup_ids)]
-            candidates = candidates[:rerank_candidates]
+        return Candidates(
+            query=query,
+            script=script,
+            article_refs=refs,
+            bm25_languages=[lang.value for lang in languages],
+            rankings=rankings,
+            fused=fused,
+            darija=darija,
+            timings_ms=timings,
+            rewritten=rewrite.text if rewrite else None,
+            rewrite_kinds=list(rewrite.kinds) if rewrite else [],
+        )
+
+    def rerank(
+        self,
+        found: Candidates,
+        *,
+        top_k: int | None = None,
+        rerank_candidates: int | None = None,
+    ) -> SearchResult:
+        """Rerank the fused candidates and build the result."""
+        top_k = top_k or self.settings.top_k
+        rerank_candidates = rerank_candidates or self.settings.rerank_candidates
+        top_n = self.settings.retrieve_top_n
+        timings = dict(found.timings_ms)
+        rankings, fused, darija = found.rankings, found.fused, found.darija
+        # A law named in the query ("code de la famille", "09-08") restricts the lookup and
+        # the candidates to it.
+        named = self.law_aliases.named(found.query) if self.law_aliases else []
+        looked_up = self.lookup(found.article_refs, set(named) if named else None)
+        ambiguous = {
+            number: laws
+            for number in found.article_refs
+            if len(
+                laws := sorted(
+                    {c.metadata.law_id for c in looked_up if c.metadata.article_number == number}
+                )
+            )
+            > 1
+        }
+        if ambiguous and is_bare_article_query(found.query, find_article_refs(found.query)):
+            # "Article 14 ?" and several laws have an article 14: ask which law.
+            return SearchResult(
+                query=found.query,
+                script=found.script,
+                article_refs=found.article_refs,
+                bm25_languages=found.bm25_languages,
+                hits=[],
+                timings_ms=timings,
+                darija=darija,
+                named_laws=named,
+                ambiguous_articles=ambiguous,
+            )
+        ordered = sorted(fused, key=lambda cid: (-fused[cid], cid))
+        if named:
+            ordered = [cid for cid in ordered if self.chunks[cid].metadata.law_id in named]
+        lookup_ids = [c.chunk_id for c in looked_up]
+        candidates = [cid for cid in ordered if cid not in set(lookup_ids)]
+        candidates = candidates[:rerank_candidates]
 
         score_of: dict[str, float] = {}
         with _timer(timings, "rerank"):
-            # A named article answers the query: its chunks are returned without reranking.
-            if not looked_up:
-                rerank_query = darija.rewritten or query
-                scores = self._reranker.score(
-                    rerank_query, [self.chunks[cid].embed_text for cid in candidates]
-                )
-                score_of = dict(zip(candidates, scores, strict=True))
+            # A named article answers the query: its chunks are returned without reranking,
+            # unless several laws have it: then the reranker picks the law.
+            if ambiguous:
+                lookup_scores = self._score(found, lookup_ids)
+                law_best: dict[str, float] = {}
+                for cid, score in lookup_scores.items():
+                    law = self.chunks[cid].metadata.law_id
+                    law_best[law] = max(score, law_best.get(law, score))
+                chosen = max(law_best, key=lambda law: (law_best[law], law))
+                lookup_ids = [
+                    cid for cid in lookup_ids if self.chunks[cid].metadata.law_id == chosen
+                ]
+                score_of = {cid: lookup_scores[cid] for cid in lookup_ids}
+            elif not looked_up:
+                score_of = self._score(found, candidates)
 
         bm25_ranks: dict[str, int] = {}
         for name, ranking in rankings.items():
@@ -273,15 +446,19 @@ class Retriever:
             best = sorted(candidates, key=lambda cid: (-score_of[cid], -fused[cid], cid))
             hits = [hit(cid) for cid in best[:top_k]]
         return SearchResult(
-            query=query,
-            script=script,
-            article_refs=refs,
-            bm25_languages=[lang.value for lang in languages],
+            query=found.query,
+            script=found.script,
+            article_refs=found.article_refs,
+            bm25_languages=found.bm25_languages,
             hits=self._with_arabic_for_stale_french(hits, score_of),
             top_score=max(score_of.values(), default=None),
             timings_ms=timings,
             rankings={**rankings, "fused": ordered[:top_n]},
             darija=darija,
+            candidate_scores=score_of,
+            rewritten=found.rewritten,
+            rewrite_kinds=list(found.rewrite_kinds),
+            named_laws=named,
         )
 
     def _with_arabic_for_stale_french(
@@ -324,11 +501,15 @@ def format_result(result: SearchResult, *, verbose: bool = False) -> str:
             + (f"; markers: {', '.join(result.darija.markers)}" if result.darija.markers else "")
             + (f"; lexicon terms: {', '.join(result.darija.terms)}" if result.darija.terms else "")
             + (
-                f"; rewritten: {result.darija.rewritten}"
-                if result.darija.rewritten
-                else "; not rewritten (no reviewed lexicon term)"
-                if result.darija.is_darija
+                "; not rewritten as Darija (no reviewed lexicon term)"
+                if result.darija.is_darija and not result.darija.rewritten
                 else ""
+            ),
+            "rewritten query: "
+            + (
+                f"{result.rewritten} ({', '.join(result.rewrite_kinds)})"
+                if result.rewritten
+                else "none"
             ),
             "",
         ]

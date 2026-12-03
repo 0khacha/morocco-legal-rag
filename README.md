@@ -26,8 +26,8 @@ Every answer cites the exact article it relies on, or says it could not find one
 | 2 | Ingestion + manifest (Code du travail) | done |
 | 3 | Structure-aware chunking + metadata | done |
 | 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | done |
-| 5 | Generation with MockLLM + citation enforcement | in progress |
-| 6 | Evaluation harness + golden set | planned |
+| 5 | Generation with MockLLM + citation enforcement | done |
+| 6 | Evaluation harness + golden set | done (golden set awaiting review; see REVIEW_TODO.md) |
 | 7 | Remaining laws, Darija handling | planned |
 | 8 | API, UI, Docker | planned |
 | 9 | Gemini integration, final evaluation | planned |
@@ -50,7 +50,7 @@ Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.12 it
     `C:\Program Files\Tesseract-OCR`), set `TESSERACT_CMD` to its full path.
 
 ```bash
-uv sync --frozen            # add --extra ml for the models (CPU PyTorch, ~1 GB)
+uv sync --frozen            # add --extra ml --extra onnx for the models (CPU PyTorch, ~1 GB)
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 cp .env.example .env    # optional; defaults work without it
 ```
@@ -84,7 +84,9 @@ them from the `source_url` of each entry) and writes `data/processed/`; `chunk` 
 (see `docs/DATA.md`); `index` builds `data/index/` and `data/qdrant/` from the chunks (see
 `docs/RETRIEVAL.md`); `ask` answers with checked citations (see `docs/GENERATION.md`).
 `chunk`, `index`, `search`, `smoke` and `ask` use BGE-M3 and
-bge-reranker-v2-m3, downloaded once at pinned revisions, and need `uv sync --extra ml`.
+bge-reranker-v2-m3, downloaded once at pinned revisions, and need
+`uv sync --extra ml --extra onnx` (the reranker runs as int8 ONNX by default;
+`RERANKER_BACKEND=fp32` uses PyTorch and needs only `--extra ml`).
 Tests that need the PDFs are skipped when they are missing; tests that need the models are
 marked `slow` and run with `uv run pytest -m slow`. `--fake` commands use separate
 `data/index-fake/` and `data/qdrant-fake/` directories and never touch the real index;

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import sys
+from pathlib import Path
 
 
 def peak_rss_mb() -> float | None:
@@ -54,3 +55,40 @@ def _windows_peak() -> float | None:  # pragma: no cover - Windows only
         kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb
     )
     return counters.PeakWorkingSetSize / 1024 / 1024 if ok else None
+
+
+def available_mb() -> float | None:
+    """Physical memory still available on the machine, in MiB (None where unknown)."""
+    if sys.platform == "win32":
+        return _windows_available()
+    try:
+        with Path("/proc/meminfo").open(encoding="ascii") as handle:
+            for line in handle:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) / 1024
+    except OSError:
+        return None
+    return None
+
+
+def _windows_available() -> float | None:  # pragma: no cover - Windows only
+    from ctypes import wintypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [
+            ("dwLength", wintypes.DWORD),
+            ("dwMemoryLoad", wintypes.DWORD),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+    status = Status()
+    status.dwLength = ctypes.sizeof(Status)
+    if not ctypes.WinDLL("kernel32").GlobalMemoryStatusEx(ctypes.byref(status)):
+        return None
+    return float(status.ullAvailPhys) / 1024 / 1024

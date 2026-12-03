@@ -77,14 +77,16 @@ def by_id(articles: list[Article], budget: int = 250):
 
 def test_chunk_id_format() -> None:
     assert chunk_id(LAW, Language.AR, "39", 1) == "code-du-travail:ar:art-39:p01"
-    assert chunk_id(LAW, Language.FR, "16 bis", 12) == "code-du-travail:fr:art-16-bis:p12"
+    assert chunk_id(LAW, Language.FR, "16-bis", 12) == "code-du-travail:fr:art-16-bis:p12"
 
 
 def test_article_labels_in_each_language() -> None:
     assert article_label("39", Language.AR) == "المادة 39"
     assert article_label("39", Language.FR) == "Article 39"
-    assert article_label("16 bis", Language.AR) == "المادة 16 مكررة"
-    assert article_label("16 bis", Language.FR) == "Article 16 bis"
+    assert article_label("16-bis", Language.AR) == "المادة 16 مكررة"
+    assert article_label("16-bis", Language.FR) == "Article 16 bis"
+    assert article_label("2-12", Language.FR) == "Article 2-12"
+    assert article_label("2-12-bis", Language.AR) == "المادة 2-12 مكررة"
 
 
 @pytest.mark.parametrize(

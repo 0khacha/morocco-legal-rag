@@ -97,9 +97,13 @@ chunks of the listed articles to a UTF-8 Markdown file for review.
 `{law_id}:{lang}:art-{article}:p{part:02d}`, e.g. `code-du-travail:ar:art-39:p01`. A
 suffixed article becomes `art-16-bis`. IDs depend only on structure; `text_sha256` changes
 when the text does. Article numbers use the canonical form of
-`morocco_legal_rag.article_ref` (ASCII digits, optional ` bis` / ` ter` / ` quater`), which
-also parses article references in queries ("article 39", "art. 16 bis", "المادة ٣٩",
-"الفصل 39", "16 مكرر") for direct lookup.
+`morocco_legal_rag.article_ref`: ASCII digits, an optional sub-number and an optional
+`bis` / `ter` / `quater`, joined by hyphens ("39", "16-bis", "2-12", "2-12-bis"; "2.1" and
+"16 مكرر" are read as "2-1" and "16-bis"). The same module parses article references in
+queries ("article 39", "art. 16 bis", "المادة ٣٩", "الفصل 2-1") for direct lookup.
+Wherever an article is named outside a chunk (golden and smoke sets, evaluation) it is
+law-qualified: `{law_id}:{number}`, e.g. `code-du-travail:39`, because several laws have
+an article 39.
 
 ### Text fields
 
