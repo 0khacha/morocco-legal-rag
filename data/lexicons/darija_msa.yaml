@@ -1,0 +1,70 @@
+# Darija -> MSA (and French) terms for rewriting Darija queries before retrieval.
+#
+# Query side only: the corpus and the answers are never rewritten. Only entries with
+# status "reviewed" rewrite queries; every entry (any status) counts as a Darija marker for
+# detection. Entries were drafted for review and are all "unreviewed": set status to
+# "reviewed" once the Darija term, the MSA term and the French gloss are checked.
+#
+# darija: the term as typed (a phrase of several words is allowed). Prefixes such as و ف ب
+#         ل ك + ال are handled by the matcher, so "السيمانة" also matches "فالسيمانة".
+# msa:    the Modern Standard Arabic term used in the Code du travail where possible.
+# fr:     the French term, for reviewers.
+schema_version: 1
+entries:
+  # Question words
+  - {darija: "شحال", msa: "كم", fr: "combien", status: unreviewed}
+  - {darija: "واش", msa: "هل", fr: "est-ce que", status: unreviewed}
+  - {darija: "شنو", msa: "ما", fr: "quoi, quel", status: unreviewed}
+  - {darija: "علاش", msa: "لماذا", fr: "pourquoi", status: unreviewed}
+  - {darija: "كيفاش", msa: "كيف", fr: "comment", status: unreviewed}
+  - {darija: "فين", msa: "أين", fr: "où", status: unreviewed}
+  - {darija: "إمتى", msa: "متى", fr: "quand", status: unreviewed}
+
+  # Working time and leave
+  - {darija: "السوايع", msa: "الساعات", fr: "heures", status: unreviewed}
+  - {darija: "سوايع", msa: "ساعات", fr: "heures", status: unreviewed}
+  - {darija: "السوايع الزايدين", msa: "الساعات الإضافية", fr: "heures supplémentaires", status: unreviewed}
+  - {darija: "السيمانة", msa: "الأسبوع", fr: "semaine", status: unreviewed}
+  - {darija: "السيمانات", msa: "الأسابيع", fr: "semaines", status: unreviewed}
+  - {darija: "ليام", msa: "الأيام", fr: "jours", status: unreviewed}
+  - {darija: "النهار", msa: "اليوم", fr: "jour", status: unreviewed}
+  - {darija: "الكونجي", msa: "العطلة", fr: "congé", status: unreviewed}
+  - {darija: "كونجي", msa: "عطلة", fr: "congé", status: unreviewed}
+  - {darija: "كونجي ديال الولادة", msa: "إجازة الولادة", fr: "congé de maternité", status: unreviewed}
+  - {darija: "الماطيرنيتي", msa: "إجازة الولادة", fr: "congé de maternité", status: unreviewed}
+  - {darija: "الريتريت", msa: "التقاعد", fr: "retraite", status: unreviewed}
+
+  # Work, employer, employee
+  - {darija: "الخدمة", msa: "الشغل", fr: "travail, emploi", status: unreviewed}
+  - {darija: "خدمة", msa: "شغل", fr: "travail, emploi", status: unreviewed}
+  - {darija: "خدام", msa: "أجير", fr: "salarié", status: unreviewed}
+  - {darija: "الخدامة", msa: "الأجراء", fr: "salariés", status: unreviewed}
+  - {darija: "الباطرون", msa: "المشغل", fr: "employeur", status: unreviewed}
+  - {darija: "باطرون", msa: "مشغل", fr: "employeur", status: unreviewed}
+  - {darija: "الشاف", msa: "الرئيس المباشر", fr: "chef, supérieur", status: unreviewed}
+  - {darija: "البوسط", msa: "المنصب", fr: "poste", status: unreviewed}
+  - {darija: "الشانطي", msa: "الورش", fr: "chantier", status: unreviewed}
+
+  # Pay
+  - {darija: "الخلصة", msa: "الأجر", fr: "salaire", status: unreviewed}
+  - {darija: "خلصة", msa: "أجر", fr: "salaire", status: unreviewed}
+  - {darija: "الصالير", msa: "الأجر", fr: "salaire", status: unreviewed}
+  - {darija: "الشهرية", msa: "الأجر الشهري", fr: "salaire mensuel", status: unreviewed}
+  - {darija: "البريم", msa: "المنحة", fr: "prime", status: unreviewed}
+  - {darija: "لانديمنيتي", msa: "التعويض", fr: "indemnité", status: unreviewed}
+
+  # Contract and its end
+  - {darija: "الكونطرا", msa: "العقد", fr: "contrat", status: unreviewed}
+  - {darija: "كونطرا", msa: "عقد", fr: "contrat", status: unreviewed}
+  - {darija: "طردني", msa: "فصلني", fr: "il m'a licencié", status: unreviewed}
+  - {darija: "جراني", msa: "فصلني", fr: "il m'a licencié", status: unreviewed}
+  - {darija: "يطردني", msa: "يفصلني", fr: "me licencier", status: unreviewed}
+  - {darija: "يجريني", msa: "يفصلني", fr: "me licencier", status: unreviewed}
+  - {darija: "الديميسيون", msa: "الاستقالة", fr: "démission", status: unreviewed}
+  - {darija: "بلا سبب", msa: "دون مبرر مقبول", fr: "sans motif valable", status: unreviewed}
+
+  # Social protection, accidents, unions
+  - {darija: "السكور", msa: "الضمان الاجتماعي", fr: "sécurité sociale (CNSS)", status: unreviewed}
+  - {darija: "لاكسيدة", msa: "حادثة الشغل", fr: "accident du travail", status: unreviewed}
+  - {darija: "السانديكا", msa: "النقابة", fr: "syndicat", status: unreviewed}
+  - {darija: "لاكريف", msa: "الإضراب", fr: "grève", status: unreviewed}

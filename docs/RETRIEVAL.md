@@ -12,12 +12,21 @@ rebuilt by the command.
 | Chunks | `data/index/chunks.jsonl` | Copy of the indexed chunks, for lookup and display |
 | Manifest | `data/index/index_manifest.json` | Chunk file checksums, embedder and revision, BM25 analyzer switches, counts, build time |
 
-`search` and `smoke` refuse an index whose manifest no longer matches the chunk files, the
-embedder or the analyzer settings ("run `mlrag index`").
+`search`, `smoke`, `ask` and `samples` refuse an index whose manifest no longer matches the
+chunk files, the embedder or the analyzer settings ("run `mlrag index`").
+
+**Fake and real indexes are kept apart.** With `--fake` (hash embedder, word-overlap
+reranker) every command uses `data/index-fake/` and `data/qdrant-fake/` (in general
+`<INDEX_DIR>-fake`, `<QDRANT_PATH>-fake`), never the real paths. The manifest records
+`fake: true/false`; real models refuse a fake index and fake models a real one, and
+`build_index` refuses to replace an index of the other kind.
 
 Models are pinned in `config.py`: `BAAI/bge-m3` at `5617a9f6…` and
 `BAAI/bge-reranker-v2-m3` at `953dc6f6…` (Hugging Face commits), on CPU. They need
-`uv sync --extra ml`, which installs CPU-only PyTorch.
+`uv sync --extra ml`, which installs CPU-only PyTorch. Both load in fp32 (checked at load)
+and use `TORCH_THREADS` CPU threads (default: physical cores, 8 on the test machine). Each command loads them once and releases
+them at the end; `mlrag samples --smoke-out …` runs the smoke set and the sample answers in
+one process.
 
 ## BM25 analyzers (BM25 only)
 
@@ -41,7 +50,7 @@ Never applied to stored or quoted text. Both can be switched off in settings.
 | bm25 | Only the index of the query's script: Arabic script (MSA or Darija) → AR, Latin → FR, mixed (minority script ≥ 20% of letters) or no letters → both. Top 50 each |
 | dense | Query embedding against all chunks, both languages. Top 50 |
 | fusion | Reciprocal rank fusion: score = Σ 1 / (60 + rank) over the BM25 and dense lists |
-| rerank | bge-reranker-v2-m3 on the top `RERANK_CANDIDATES` (default 30) fused chunks plus the looked-up ones; logits → [0, 1] with a sigmoid. The best `TOP_K` (default 5) are kept |
+| rerank | bge-reranker-v2-m3 on the top `RERANK_CANDIDATES` (default 15) fused chunks, each pair truncated to `RERANK_MAX_TOKENS` (256); logits → [0, 1] with a sigmoid. The best `TOP_K` (default 5) are kept. Skipped when the query names an article (the article's chunks are returned as they are) |
 
 A French hit flagged `fr_version_mismatch` brings its Arabic counterpart in just before it
 (marked "added for …"), because answers must rely on the Arabic text.
@@ -121,3 +130,19 @@ already loaded):
 Reranking 30 candidates of up to 512 tokens is about 99% of the time (about 0.35 s per
 pair on this CPU). Loading the models takes about 17.5 s (BGE-M3) and 4.5 s (reranker),
 once per process. Building the index took 409 s for 1,200 chunks.
+
+### Phase 5 settings (15 candidates, 256 tokens)
+
+Measured on 3 December 2026 (`samples/phase5_smoke.md`, same CPU, 4 PyTorch threads):
+recall@5 is unchanged (final 8/10, BM25 5/10, dense 7/10 with the analyzers on; 8/10,
+4/10, 7/10 off).
+
+| | Rerank median | Rerank p90 | Per pair |
+|---|---|---|---|
+| Phase 4: 30 candidates, 512 tokens, 8 threads | 10 483 ms | - | ~0.35 s |
+| Phase 5: 15 candidates, 256 tokens, 4 threads (10 reranked queries) | 7 131 ms | 8 097 ms | ~0.48 s |
+| Same 15 pairs, 8 threads (micro-benchmark, median of 3) | 4 342 ms | - | ~0.29 s |
+| Same 15 pairs, 4 threads (micro-benchmark, median of 3) | 7 266 ms | - | ~0.48 s |
+
+Named-article queries skip reranking (about 120 ms in total). Peak memory of the process
+that loads both models and runs the smoke set and the 7 sample answers: 4,681 MiB.

@@ -35,6 +35,7 @@ from morocco_legal_rag.index.store import (
     chunk_files,
     read_manifest,
 )
+from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon, analyze
 from morocco_legal_rag.lang.script import Script, detect_script
 from morocco_legal_rag.schemas import Chunk, Language
 
@@ -81,6 +82,7 @@ class SearchResult:
     top_score: float | None = None
     timings_ms: dict[str, float] = field(default_factory=dict)
     rankings: dict[str, list[str]] = field(default_factory=dict)
+    darija: DarijaAnalysis = field(default_factory=lambda: DarijaAnalysis(is_darija=False))
 
     @property
     def total_ms(self) -> float:
@@ -117,6 +119,7 @@ class Retriever:
         client: QdrantClient,
         embedder: Embedder,
         reranker: Reranker,
+        lexicon: Lexicon | None = None,
     ) -> None:
         """Use already loaded chunks and indexes (see :meth:`open`)."""
         self.settings = settings
@@ -128,6 +131,7 @@ class Retriever:
         self.client = client
         self._embedder = embedder
         self._reranker = reranker
+        self.lexicon = lexicon
 
     @classmethod
     def open(
@@ -140,10 +144,14 @@ class Retriever:
         """Open the index, after checking it matches the current chunks and settings.
 
         Raises:
-            IndexUnavailableError: If the index is missing or stale.
+            IndexUnavailableError: If the index is missing, stale, or built with the
+                other kind of models (fake or real).
         """
         from qdrant_client import QdrantClient
 
+        if embedder.fake != reranker.fake:
+            msg = "the embedder and the reranker must both be real or both be fake"
+            raise ValueError(msg)
         manifest = read_manifest(settings.index_dir)
         check_manifest(
             manifest,
@@ -151,11 +159,15 @@ class Retriever:
             embedder=embedder.name,
             ar_prefixes=settings.bm25_ar_prefixes,
             fr_analyzer=settings.bm25_fr_analyzer,
+            fake=embedder.fake,
         )
         chunks = read_chunks(settings.index_dir / "chunks.jsonl")
         bm25 = {lang: Bm25Index.load(settings.index_dir, lang) for lang in Language}
         client = client or QdrantClient(path=str(settings.qdrant_path))
-        return cls(settings, chunks, bm25, client, embedder, reranker)
+        lexicon = (
+            Lexicon.load(settings.darija_lexicon) if settings.darija_lexicon.is_file() else None
+        )
+        return cls(settings, chunks, bm25, client, embedder, reranker, lexicon)
 
     def close(self) -> None:
         """Release the Qdrant client."""
@@ -187,45 +199,63 @@ class Retriever:
         top_n = self.settings.retrieve_top_n
         timings: dict[str, float] = {}
         script = detect_script(query)
+        darija = analyze(query, self.lexicon)
+        queries = [query] + ([darija.rewritten] if darija.rewritten else [])
 
         with _timer(timings, "lookup"):
             refs = [r.number for r in find_article_refs(query)]
             looked_up = self.lookup(refs)
 
         languages = bm25_languages(script)
+        rankings: dict[str, list[str]] = {}
         with _timer(timings, "bm25"):
-            bm25_ranks: dict[str, int] = {}
-            rankings: list[list[str]] = []
-            named: dict[str, list[str]] = {}
-            for language in languages:
-                tokens = tokens_for(
-                    language,
-                    query,
-                    ar_prefixes=self.settings.bm25_ar_prefixes,
-                    fr_analyzer=self.settings.bm25_fr_analyzer,
-                )
-                ranking = [cid for cid, _ in self._bm25[language].search(tokens, top_n)]
-                bm25_ranks.update({cid: i for i, cid in enumerate(ranking, start=1)})
-                rankings.append(ranking)
-                named[f"bm25_{language.value}"] = ranking
+            for index, text in enumerate(queries):
+                suffix = "_rewritten" if index else ""
+                for language in languages:
+                    tokens = tokens_for(
+                        language,
+                        text,
+                        ar_prefixes=self.settings.bm25_ar_prefixes,
+                        fr_analyzer=self.settings.bm25_fr_analyzer,
+                    )
+                    found = self._bm25[language].search(tokens, top_n)
+                    rankings[f"bm25_{language.value}{suffix}"] = [cid for cid, _ in found]
 
         with _timer(timings, "dense"):
-            vector = self._embedder.encode([query])[0].tolist()
-            points = self.client.query_points(COLLECTION, query=vector, limit=top_n).points
-            dense = [str((p.payload or {})["chunk_id"]) for p in points]
-            dense_ranks = {cid: i for i, cid in enumerate(dense, start=1)}
+            vectors = self._embedder.encode(queries)
+            for index, vector in enumerate(vectors):
+                points = self.client.query_points(
+                    COLLECTION, query=vector.tolist(), limit=top_n
+                ).points
+                name = "dense_rewritten" if index else "dense"
+                rankings[name] = [str((p.payload or {})["chunk_id"]) for p in points]
 
         with _timer(timings, "fusion"):
-            fused = rrf_scores([*rankings, dense], self.settings.rrf_k)
+            fused = rrf_scores(list(rankings.values()), self.settings.rrf_k)
             ordered = sorted(fused, key=lambda cid: (-fused[cid], cid))
             lookup_ids = [c.chunk_id for c in looked_up]
             candidates = [cid for cid in ordered if cid not in set(lookup_ids)]
             candidates = candidates[:rerank_candidates]
 
+        score_of: dict[str, float] = {}
         with _timer(timings, "rerank"):
-            to_score = lookup_ids + candidates
-            scores = self._reranker.score(query, [self.chunks[cid].embed_text for cid in to_score])
-            score_of = dict(zip(to_score, scores, strict=True))
+            # A named article answers the query: its chunks are returned without reranking.
+            if not looked_up:
+                rerank_query = darija.rewritten or query
+                scores = self._reranker.score(
+                    rerank_query, [self.chunks[cid].embed_text for cid in candidates]
+                )
+                score_of = dict(zip(candidates, scores, strict=True))
+
+        bm25_ranks: dict[str, int] = {}
+        for name, ranking in rankings.items():
+            if name.startswith("bm25"):
+                for rank, cid in enumerate(ranking, start=1):
+                    bm25_ranks[cid] = min(rank, bm25_ranks.get(cid, rank))
+        dense_ranks: dict[str, int] = {}
+        for name in ("dense", "dense_rewritten"):
+            for rank, cid in enumerate(rankings.get(name, []), start=1):
+                dense_ranks[cid] = min(rank, dense_ranks.get(cid, rank))
 
         def hit(cid: str, *, lookup: bool = False) -> Hit:
             return Hit(
@@ -237,17 +267,21 @@ class Retriever:
                 rrf=fused.get(cid, 0.0),
             )
 
-        best = sorted(candidates, key=lambda cid: (-score_of[cid], -fused[cid], cid))[:top_k]
-        hits = [hit(cid, lookup=True) for cid in lookup_ids] + [hit(cid) for cid in best]
+        if looked_up:
+            hits = [hit(cid, lookup=True) for cid in lookup_ids]
+        else:
+            best = sorted(candidates, key=lambda cid: (-score_of[cid], -fused[cid], cid))
+            hits = [hit(cid) for cid in best[:top_k]]
         return SearchResult(
             query=query,
             script=script,
             article_refs=refs,
             bm25_languages=[lang.value for lang in languages],
             hits=self._with_arabic_for_stale_french(hits, score_of),
-            top_score=max(scores, default=None),
+            top_score=max(score_of.values(), default=None),
             timings_ms=timings,
-            rankings={**named, "dense": dense, "fused": ordered[:top_n]},
+            rankings={**rankings, "fused": ordered[:top_n]},
+            darija=darija,
         )
 
     def _with_arabic_for_stale_french(
@@ -280,7 +314,22 @@ def format_result(result: SearchResult, *, verbose: bool = False) -> str:
             "latency (ms): "
             + ", ".join(f"{s} {result.timings_ms.get(s, 0.0):.1f}" for s in STAGES)
             + f", total {result.total_ms:.1f}",
-            f"top rerank score: {_fmt(result.top_score)}",
+            f"top rerank score: {_fmt(result.top_score)}"
+            + (
+                " (reranking skipped: named article)"
+                if result.article_refs and result.hits and result.hits[0].lookup
+                else ""
+            ),
+            f"is_darija: {result.darija.is_darija}"
+            + (f"; markers: {', '.join(result.darija.markers)}" if result.darija.markers else "")
+            + (f"; lexicon terms: {', '.join(result.darija.terms)}" if result.darija.terms else "")
+            + (
+                f"; rewritten: {result.darija.rewritten}"
+                if result.darija.rewritten
+                else "; not rewritten (no reviewed lexicon term)"
+                if result.darija.is_darija
+                else ""
+            ),
             "",
         ]
     for rank, hit in enumerate(result.hits, start=1):

@@ -1,7 +1,7 @@
 # One command per task. Every target is a thin wrapper around `uv run`, so the same
 # commands work without make (see "Tasks" in README.md).
 
-.PHONY: install lint format typecheck test check precommit ingest chunk index smoke eval serve clean
+.PHONY: install lint format typecheck test check precommit ingest chunk index smoke samples eval serve clean
 
 CLI = uv run python -m morocco_legal_rag.cli
 
@@ -39,6 +39,9 @@ index:
 
 smoke:
 	$(CLI) smoke
+
+samples:
+	$(CLI) samples --smoke-out samples/phase5_smoke.md
 
 eval:
 	$(CLI) eval

@@ -24,6 +24,7 @@ from morocco_legal_rag.index.store import (
     build_index,
     chunk_files,
     load_corpus,
+    read_manifest,
 )
 from morocco_legal_rag.ingest.pipeline import ingest_law, sha256_of, write_outputs
 from morocco_legal_rag.manifest import load_manifest
@@ -94,9 +95,10 @@ def data_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def _settings(data: Path, **overrides: object) -> Settings:
+    """Settings for the fixture index, built with fake models in the '-fake' paths."""
     return Settings(
         data_dir=data, qdrant_path=data / "qdrant", index_dir=data / "index", **overrides
-    )
+    ).for_models(fake=True)
 
 
 @pytest.fixture
@@ -293,3 +295,246 @@ def test_rebuilding_with_another_embedder_replaces_the_collection(
     build_index(chunks, HashEmbedder(dim=16), **common)  # type: ignore[arg-type]
     manifest = build_index(chunks, HashEmbedder(dim=32), **common)  # type: ignore[arg-type]
     assert manifest.dim == 32
+
+
+def test_named_article_is_not_reranked(data_dir: Path) -> None:
+    reranker = CountingReranker()
+    retriever = Retriever.open(_settings(data_dir), HashEmbedder(), reranker)
+    try:
+        result = retriever.search("ماذا تنص عليه المادة 39؟")
+    finally:
+        retriever.close()
+    assert reranker.calls == []
+    assert result.top_score is None
+    assert all(h.lookup for h in result.hits)
+    assert "reranking skipped: named article" in format_result(result, verbose=True)
+
+
+def _lexicon(path: Path, status: str) -> Path:
+    entries = [
+        {"darija": "السوايع", "msa": "الساعات", "fr": "heures", "status": status},
+        {"darija": "الخدمة", "msa": "الشغل", "fr": "travail", "status": status},
+        {"darija": "السيمانة", "msa": "الأسبوع", "fr": "semaine", "status": status},
+    ]
+    path.write_text(
+        yaml.safe_dump({"schema_version": 1, "entries": entries}, allow_unicode=True),
+        encoding="utf-8",
+    )
+    return path
+
+
+DARIJA_HOURS = "شحال ديال السوايع ديال الخدمة فالسيمانة؟"
+
+
+def test_darija_query_is_searched_as_typed_and_rewritten(data_dir: Path, tmp_path: Path) -> None:
+    lexicon = _lexicon(tmp_path / "lexicon.yaml", "reviewed")
+
+    class Recording(CountingReranker):
+        def __init__(self) -> None:
+            super().__init__()
+            self.queries: list[str] = []
+
+        def score(self, query: str, texts: list[str]) -> list[float]:
+            self.queries.append(query)
+            return super().score(query, texts)
+
+    reranker = Recording()
+    retriever = Retriever.open(
+        _settings(data_dir, darija_lexicon=lexicon), HashEmbedder(), reranker
+    )
+    try:
+        result = retriever.search(DARIJA_HOURS)
+    finally:
+        retriever.close()
+    assert result.darija.is_darija
+    assert result.darija.rewritten == "شحال ديال الساعات ديال الشغل الأسبوع؟"
+    assert {"bm25_ar", "bm25_ar_rewritten", "dense", "dense_rewritten"} <= set(result.rankings)
+    assert reranker.queries == [result.darija.rewritten]
+    text = format_result(result, verbose=True)
+    assert "is_darija: True" in text
+    assert "rewritten: شحال ديال الساعات" in text
+
+
+def test_unreviewed_lexicon_detects_but_does_not_rewrite(data_dir: Path, tmp_path: Path) -> None:
+    lexicon = _lexicon(tmp_path / "lexicon.yaml", "unreviewed")
+    retriever = Retriever.open(
+        _settings(data_dir, darija_lexicon=lexicon), HashEmbedder(), OverlapReranker()
+    )
+    try:
+        result = retriever.search(DARIJA_HOURS)
+    finally:
+        retriever.close()
+    assert result.darija.is_darija
+    assert result.darija.rewritten is None
+    assert not any(k.endswith("_rewritten") for k in result.rankings)
+    assert "not rewritten (no reviewed lexicon term)" in format_result(result, verbose=True)
+
+
+def test_cli_ask_answers_refuses_and_retries(data_dir: Path, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    runner = CliRunner()
+
+    result = runner.invoke(app, ["ask", "--fake", "Que dit l'article 4 ?"])
+    assert result.exit_code == 0, result.output
+    assert "[1]" in result.output and "[2]" in result.output
+    assert "version du 2011-10-26" in result.output  # French source
+    assert "version du 2026-07-16" in result.output  # its Arabic counterpart
+    assert "le texte arabe fait foi" in result.output  # stale French warning
+    assert "pas un avis juridique" in result.output
+
+    result = runner.invoke(app, ["ask", "--fake", "-v", "--fault", "invented_chunk", "المادة 39"])
+    assert result.exit_code == 0, result.output
+    assert "attempt 1: rejected" in result.output
+    assert "attempt 2: rejected" in result.output
+    assert "refusal: uncited" in result.output
+    assert "تعذر علي صياغة جواب" in result.output
+
+    result = runner.invoke(app, ["ask", "--fake", "--fault", "nonsense", "x"])
+    assert result.exit_code == 1
+    assert "--fault must be one of" in result.output
+
+    out = tmp_path / "answers.md"
+    for question in ["المادة 39", "Quel est le prix d'un passeport ?"]:
+        result = runner.invoke(app, ["ask", "--fake", "--out", str(out), question])
+        assert result.exit_code == 0, result.output
+    text = out.read_text(encoding="utf-8")
+    assert text.count("\n---\n") == 2
+    assert "code-du-travail:ar:art-39:p01" in text
+
+
+class RealLookingEmbedder(HashEmbedder):
+    """A hash embedder that claims to be a real model (to test the fake/real guard)."""
+
+    fake = False
+
+
+class RealLookingReranker(OverlapReranker):
+    fake = False
+
+
+def test_cli_fake_index_never_touches_the_real_paths(
+    data_dir: Path, tmp_path: Path, monkeypatch
+) -> None:
+    real_index, real_qdrant = tmp_path / "index", tmp_path / "qdrant"
+    real_index.mkdir()
+    sentinel = real_index / "real.txt"
+    sentinel.write_text("real index", encoding="utf-8")
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("INDEX_DIR", str(real_index))
+    monkeypatch.setenv("QDRANT_PATH", str(real_qdrant))
+
+    result = CliRunner().invoke(app, ["index", "--fake"])
+    assert result.exit_code == 0, result.output
+    assert "index-fake" in result.output
+    assert sentinel.read_text(encoding="utf-8") == "real index"
+    assert sorted(p.name for p in real_index.iterdir()) == ["real.txt"]
+    assert not real_qdrant.exists()
+    manifest = json.loads((tmp_path / "index-fake" / "index_manifest.json").read_text("utf-8"))
+    assert manifest["fake"] is True
+    assert (tmp_path / "qdrant-fake").is_dir()
+
+
+def test_real_models_refuse_a_fake_index(data_dir: Path) -> None:
+    with pytest.raises(IndexUnavailableError, match="built with fake models"):
+        Retriever.open(_settings(data_dir), RealLookingEmbedder(), RealLookingReranker())
+
+
+def test_fake_models_refuse_a_real_index(data_dir: Path, tmp_path: Path) -> None:
+    import shutil
+
+    settings = _settings(data_dir).model_copy(update={"index_dir": tmp_path / "index"})
+    shutil.copytree(_settings(data_dir).index_dir, settings.index_dir)
+    path = settings.index_dir / "index_manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**manifest, "fake": False}), encoding="utf-8")
+    with pytest.raises(IndexUnavailableError, match="built with real models"):
+        Retriever.open(settings, HashEmbedder(), OverlapReranker())
+
+
+def test_mixed_fake_and_real_models_are_refused(data_dir: Path) -> None:
+    with pytest.raises(ValueError, match="both be real or both be fake"):
+        Retriever.open(_settings(data_dir), HashEmbedder(), RealLookingReranker())
+
+
+def test_build_refuses_to_replace_an_index_of_the_other_kind(
+    data_dir: Path, tmp_path: Path
+) -> None:
+    settings = _settings(data_dir)
+    chunks = load_corpus(settings.processed_dir)[:3]
+    common = {
+        "qdrant_path": tmp_path / "qdrant",
+        "files": {},
+        "ar_prefixes": True,
+        "fr_analyzer": True,
+    }
+    build_index(chunks, RealLookingEmbedder(), index_dir=tmp_path / "index", **common)  # type: ignore[arg-type]
+    with pytest.raises(IndexUnavailableError, match="refusing to replace the real index"):
+        build_index(chunks, HashEmbedder(), index_dir=tmp_path / "index", **common)  # type: ignore[arg-type]
+    assert read_manifest(tmp_path / "index").fake is False
+
+
+def test_manifest_without_fake_flag_is_inferred_from_the_embedder(tmp_path: Path) -> None:
+    for embedder, fake in [("hash-256", True), ("BAAI/bge-m3@abc", False)]:
+        (tmp_path / "index_manifest.json").write_text(
+            json.dumps(
+                {
+                    "built_at": "2026-01-01T00:00:00+00:00",
+                    "chunk_files": {},
+                    "embedder": embedder,
+                    "dim": 1,
+                    "bm25_ar_prefixes": True,
+                    "bm25_fr_analyzer": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        assert read_manifest(tmp_path).fake is fake
+
+
+def test_cli_samples_runs_smoke_and_answers_in_one_process(
+    data_dir: Path, tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    questions = tmp_path / "samples.yaml"
+    questions.write_text(
+        yaml.safe_dump(
+            {
+                "samples": [
+                    {"title": "Lookup", "question": "المادة 39"},
+                    {"title": "Fault", "question": "المادة 39", "fault": "invented_chunk"},
+                ]
+            },
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    out, smoke_out = tmp_path / "answers.md", tmp_path / "smoke.md"
+    result = CliRunner().invoke(
+        app,
+        [
+            "samples",
+            "--fake",
+            "--questions",
+            str(questions),
+            "--out",
+            str(out),
+            "--smoke-out",
+            str(smoke_out),
+            "--smoke-queries",
+            str(REPO / "data" / "eval" / "smoke.yaml"),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert "2 answers (1 refusals)" in result.output
+    assert "peak RAM" in result.output
+    assert "rerank median" in result.output
+    text = out.read_text(encoding="utf-8")
+    assert "## 1. Lookup" in text
+    assert "## 2. Fault (`--fault invented_chunk`)" in text
+    assert "attempt 2: rejected" in text
+    assert "Darija lexicon:" in text
+    assert smoke_out.is_file()

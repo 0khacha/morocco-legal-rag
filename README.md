@@ -3,7 +3,8 @@
 Retrieval-augmented question answering over Moroccan law, in French, Arabic and Darija.
 Every answer cites the exact article it relies on, or says it could not find one.
 
-> **Status: phase 4 of 9 (retrieval).** Nothing answers questions yet. Claims in this README
+> **Status: phase 5 of 9 (generation).** Answers come from a deterministic mock LLM, not a
+> real model yet (phase 9). Claims in this README
 > are limited to what tests or evaluation numbers back up.
 
 ## Principles
@@ -24,8 +25,8 @@ Every answer cites the exact article it relies on, or says it could not find one
 | 1 | Scaffold, tooling, CI | done |
 | 2 | Ingestion + manifest (Code du travail) | done |
 | 3 | Structure-aware chunking + metadata | done |
-| 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | in progress |
-| 5 | Generation with MockLLM + citation enforcement | planned |
+| 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | done |
+| 5 | Generation with MockLLM + citation enforcement | in progress |
 | 6 | Evaluation harness + golden set | planned |
 | 7 | Remaining laws, Darija handling | planned |
 | 8 | API, UI, Docker | planned |
@@ -72,17 +73,22 @@ Every task has a `make` target and an equivalent `uv` command, so nothing depend
 | Chunk | `make chunk` | `uv run python -m morocco_legal_rag.cli chunk` (`--law`, `--budget 250`, `--preview 39`) |
 | Index | `make index` | `uv run python -m morocco_legal_rag.cli index` (`--fake`: no model) |
 | Search | | `uv run python -m morocco_legal_rag.cli search "…"` (`--verbose`, `--top-k`, `--candidates`) |
-| Smoke set | `make smoke` | `uv run python -m morocco_legal_rag.cli smoke` (writes `samples/phase4_smoke.md`) |
+| Smoke set | `make smoke` | `uv run python -m morocco_legal_rag.cli smoke` (writes `samples/phase5_smoke.md`) |
+| Ask | | `uv run python -m morocco_legal_rag.cli ask "…"` (`--verbose`, `--fault MODE`, `--out FILE`, `--fake`) |
+| Samples | `make samples` | `uv run python -m morocco_legal_rag.cli samples --smoke-out samples/phase5_smoke.md` (sample answers + smoke set, one process) |
 | Evaluate | `make eval` | `uv run python -m morocco_legal_rag.cli eval` |
 | Serve API | `make serve` | `uv run python -m morocco_legal_rag.cli serve` |
 
 `ingest` reads the PDFs listed in `data/manifest.yaml` from `data/raw/` (not committed: download
 them from the `source_url` of each entry) and writes `data/processed/`; `chunk` then reads `articles.jsonl` and writes `chunks.jsonl`
 (see `docs/DATA.md`); `index` builds `data/index/` and `data/qdrant/` from the chunks (see
-`docs/RETRIEVAL.md`). `chunk`, `index`, `search` and `smoke` use BGE-M3 and
+`docs/RETRIEVAL.md`); `ask` answers with checked citations (see `docs/GENERATION.md`).
+`chunk`, `index`, `search`, `smoke` and `ask` use BGE-M3 and
 bge-reranker-v2-m3, downloaded once at pinned revisions, and need `uv sync --extra ml`.
 Tests that need the PDFs are skipped when they are missing; tests that need the models are
-marked `slow` and run with `uv run pytest -m slow`.
+marked `slow` and run with `uv run pytest -m slow`. `--fake` commands use separate
+`data/index-fake/` and `data/qdrant-fake/` directories and never touch the real index;
+`TORCH_THREADS` (default: the number of physical cores) sets the CPU threads of the models.
 
 Commands for later phases exit with code 2 and a "not implemented yet" message.
 

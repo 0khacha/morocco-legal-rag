@@ -74,8 +74,19 @@ class SmokeRun:
         return len(found) / len(answerable)
 
     def median_ms(self, stage: str) -> float:
-        """Median latency of one stage."""
+        """Median latency of one stage over every query."""
         return statistics.median(r.timings_ms.get(stage, 0.0) for r in self.rows)
+
+    def rerank_ms(self) -> list[float]:
+        """Rerank latency of the queries that were reranked (named articles are not)."""
+        return [r.timings_ms.get("rerank", 0.0) for r in self.rows if r.top_score is not None]
+
+    def rerank_stats(self) -> tuple[float, float] | None:
+        """Median and 90th percentile of :meth:`rerank_ms`, or None if nothing was reranked."""
+        times = self.rerank_ms()
+        if not times:
+            return None
+        return statistics.median(times), percentile(times, 90)
 
 
 @dataclass
@@ -95,9 +106,28 @@ class SmokeReport:
             lines.append(
                 f"{run.label}: recall@{RECALL_AT} final {run.recall('rank'):.0%}, "
                 f"BM25 {run.recall('bm25_rank'):.0%}, dense {run.recall('dense_rank'):.0%}; "
-                "median ms " + ", ".join(f"{s} {run.median_ms(s):.0f}" for s in STAGES)
+                "median ms "
+                + ", ".join(f"{s} {run.median_ms(s):.0f}" for s in STAGES)
+                + f"; {_rerank_line(run)}"
             )
         return "\n".join(lines)
+
+
+def percentile(values: list[float], q: float) -> float:
+    """The ``q``-th percentile with linear interpolation between closest ranks."""
+    ordered = sorted(values)
+    position = (len(ordered) - 1) * q / 100
+    low = int(position)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+
+
+def _rerank_line(run: SmokeRun) -> str:
+    stats = run.rerank_stats()
+    if stats is None:
+        return "nothing reranked"
+    count = len(run.rerank_ms())
+    return f"rerank median {stats[0]:.0f} ms, p90 {stats[1]:.0f} ms over {count} reranked queries"
 
 
 def load_smoke_set(path: Path) -> list[SmokeQuery]:
@@ -110,13 +140,18 @@ def load_smoke_set(path: Path) -> list[SmokeQuery]:
 
 
 def run_smoke(
-    queries: list[SmokeQuery], settings: Settings, embedder: Embedder, reranker: Reranker
+    queries: list[SmokeQuery],
+    settings: Settings,
+    embedder: Embedder,
+    reranker: Reranker,
+    *,
+    retriever: Retriever | None = None,
 ) -> SmokeReport:
     """Run the smoke set with the analyzers on and off.
 
     The on-disk index (built with ``settings``) is used for the configured analyzers; the
     other configuration gets temporary BM25 indexes over the same chunks. Dense search and
-    reranking are shared.
+    reranking are shared. Pass an open ``retriever`` to reuse it (it is left open).
     """
     configured = (settings.bm25_ar_prefixes, settings.bm25_fr_analyzer)
     configs = [(True, True), (False, False)]
@@ -127,19 +162,19 @@ def run_smoke(
         top_k=settings.top_k,
         runs=[],
     )
-    base = Retriever.open(settings, embedder, reranker)
+    base = retriever or Retriever.open(settings, embedder, reranker)
     try:
         base.search(queries[0].query)  # warm-up: first calls load and compile model kernels
         with tempfile.TemporaryDirectory() as tmp:
             for ar_prefixes, fr_analyzer in configs:
                 label = "analyzers on" if ar_prefixes else "analyzers off"
                 run = SmokeRun(label, ar_prefixes, fr_analyzer)
-                retriever = base
+                current = base
                 if (ar_prefixes, fr_analyzer) != configured:
                     folder = Path(tmp) / label.replace(" ", "_")
                     chunks = list(base.chunks.values())
                     build_bm25(chunks, folder, ar_prefixes=ar_prefixes, fr_analyzer=fr_analyzer)
-                    retriever = Retriever(
+                    current = Retriever(
                         settings.model_copy(
                             update={
                                 "bm25_ar_prefixes": ar_prefixes,
@@ -151,11 +186,13 @@ def run_smoke(
                         base.client,
                         embedder,
                         reranker,
+                        base.lexicon,
                     )
-                run.rows = [_row(q, retriever.search(q.query)) for q in queries]
+                run.rows = [_row(q, current.search(q.query)) for q in queries]
                 report.runs.append(run)
     finally:
-        base.close()
+        if retriever is None:
+            base.close()
     return report
 
 
@@ -179,7 +216,14 @@ def _row(query: SmokeQuery, result: SearchResult) -> SmokeRow:
         expected=query.expected,
         rank=first([h.chunk.chunk_id for h in result.hits]),
         bm25_rank=min(found_bm25) if found_bm25 else None,
-        dense_rank=first(result.rankings.get("dense", [])),
+        dense_rank=min(
+            (
+                r
+                for n in ("dense", "dense_rewritten")
+                if (r := first(result.rankings.get(n, []))) is not None
+            ),
+            default=None,
+        ),
         top_score=result.top_score,
         top_hit=result.hits[0].chunk.chunk_id if result.hits else None,
         timings_ms=dict(result.timings_ms),
@@ -211,7 +255,7 @@ def write_smoke_report(report: SmokeReport, path: Path) -> None:
             f"BM25 {run.recall('bm25_rank'):.0%}, "
             f"dense {run.recall('dense_rank'):.0%}. Median ms: "
             + ", ".join(f"{s} {run.median_ms(s):.0f}" for s in STAGES)
-            + ".",
+            + f"; {_rerank_line(run)}.",
             "",
             "| Query | Kind | Expected | Rank | BM25 | Dense | Top score | Top hit | Latency ms |",
             "|---|---|---|---|---|---|---|---|---|",

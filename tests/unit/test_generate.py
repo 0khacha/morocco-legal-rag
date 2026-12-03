@@ -1,0 +1,379 @@
+from __future__ import annotations
+
+import json
+from datetime import date
+from typing import Any
+
+import pytest
+
+from morocco_legal_rag.config import Settings
+from morocco_legal_rag.generate.answer import REPHRASE, Answerer, answer_language, format_answer
+from morocco_legal_rag.generate.enforce import check_output
+from morocco_legal_rag.generate.llm import FAULTS, Excerpt, MockLLM, first_sentence
+from morocco_legal_rag.generate.prompt import build_request, retry_request
+from morocco_legal_rag.generate.quotes import find_quote, normalize
+from morocco_legal_rag.lang.darija import DarijaAnalysis
+from morocco_legal_rag.retrieve.search import Hit, SearchResult
+from morocco_legal_rag.schemas import Chunk, ChunkMetadata, Language, LawStatus
+
+pytestmark = pytest.mark.unit
+
+LAW = "code-du-travail"
+HOURS_FR = (
+    "Dans les activités non agricoles, la durée normale de travail des salariés est fixée à "
+    "2288 heures par année ou 44 heures par semaine."
+)
+HOURS_AR = (
+    "تحدد في النشاطات غير الفلاحية مدة الشغل العادية المقررة للأجراء في 2288 ساعة في السنة "
+    "أو 44 ساعة في الأسبوع."
+)
+
+
+# --- quotes -------------------------------------------------------------------------------
+
+
+def test_quote_found_on_normalised_text_is_returned_as_printed() -> None:
+    printed = "يُعَدُّ أجيرا كل شخص   التزم ببذل نشاطه المهني."
+    assert find_quote("يعد اجيرا كل شخص التزم", printed, Language.AR) == (
+        "يُعَدُّ أجيرا كل شخص   التزم"
+    )
+
+
+def test_french_quote_ignores_case_and_spacing_only() -> None:
+    text = "la durée normale de travail"
+    assert find_quote("La  DURÉE normale", text, Language.FR) == "la durée normale"
+    assert find_quote("la duree normale", text, Language.FR) is None  # accents count
+
+
+def test_quote_folding_matches_arabic_letter_variants() -> None:
+    assert find_quote("الاجيره", "الأجيرة", Language.AR) == "الأجيرة"
+    assert normalize("  أ  ب ", Language.AR) == "ا ب"
+
+
+def test_missing_or_empty_quote() -> None:
+    assert find_quote("absent", HOURS_FR, Language.FR) is None
+    assert find_quote("   ", HOURS_FR, Language.FR) is None
+
+
+# --- MockLLM and enforcement ---------------------------------------------------------------
+
+
+def excerpts(*, stale: bool = False) -> list[Excerpt]:
+    return [
+        Excerpt(1, f"{LAW}:fr:art-184:p01", Language.FR, "184", "Code du travail", HOURS_FR, stale),
+        Excerpt(2, f"{LAW}:ar:art-184:p01", Language.AR, "184", "مدونة الشغل", HOURS_AR),
+    ]
+
+
+def test_first_sentence_is_an_exact_slice() -> None:
+    sentence = first_sentence(HOURS_FR + "\nDeuxième alinéa.")
+    assert sentence == HOURS_FR
+    assert len(first_sentence(" ".join(["mot"] * 60)).split()) == 40
+
+
+@pytest.mark.parametrize("language", [Language.FR, Language.AR])
+def test_mock_answer_passes_enforcement(language: Language) -> None:
+    request = build_request("question", excerpts(), language)
+    raw = MockLLM().generate(request)
+    checked = check_output(raw, request.excerpts, language)
+    assert checked.ok, checked.violations
+    (paragraph,) = checked.paragraphs
+    assert paragraph.citations[0].excerpt.language is language
+
+
+def test_stale_french_is_cited_with_its_arabic_counterpart() -> None:
+    request = build_request("question", excerpts(stale=True), Language.FR)
+    checked = check_output(MockLLM().generate(request), request.excerpts, Language.FR)
+    assert checked.ok, checked.violations
+    cited = [c.excerpt.language for p in checked.paragraphs for c in p.citations]
+    assert cited == [Language.FR, Language.AR]
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("invented_chunk", "not one of the excerpts"),
+        ("paraphrase", "is not in the text of"),
+        ("missing_citation", "has no citation"),
+        ("stale_french_only", "may be outdated"),
+        ("bad_json", "not a JSON object"),
+        ("wrong_language", "is not written in French"),
+    ],
+)
+def test_each_fault_is_caught(fault: Any, message: str) -> None:
+    request = build_request("question", excerpts(stale=True), Language.FR)
+    checked = check_output(MockLLM(fault=fault).generate(request), request.excerpts, Language.FR)
+    assert not checked.ok
+    assert any(message in v for v in checked.violations), checked.violations
+
+
+def test_every_fault_mode_is_tested() -> None:
+    assert len(FAULTS) == 6
+
+
+@pytest.mark.parametrize(
+    ("raw", "message"),
+    [
+        ('{"answer": "x"}', "must be"),
+        ('{"refuse": false, "paragraphs": []}', "no paragraphs"),
+        ('{"refuse": false, "paragraphs": [{"text": "", "citations": []}]}', "is empty"),
+        (
+            json.dumps(
+                {
+                    "refuse": False,
+                    "paragraphs": [
+                        {
+                            "text": "Selon l'article 184.",
+                            "citations": [{"chunk_id": f"{LAW}:fr:art-184:p01", "quote": "44"}],
+                        }
+                    ],
+                }
+            ),
+            "under 3 words",
+        ),
+    ],
+)
+def test_malformed_outputs_are_rejected(raw: str, message: str) -> None:
+    checked = check_output(raw, excerpts(), Language.FR)
+    assert any(message in v for v in checked.violations), checked.violations
+
+
+def test_model_refusal_is_accepted_as_a_refusal() -> None:
+    checked = check_output('{"refuse": true, "paragraphs": []}', excerpts(), Language.FR)
+    assert checked.refuse
+    assert checked.ok
+
+
+def test_retry_request_lists_the_violations() -> None:
+    first = build_request("Quelle durée ?", excerpts(), Language.FR)
+    retry = retry_request(first, ["paragraph 1 has no citation"])
+    assert retry.attempt == 2
+    assert "- paragraph 1 has no citation" in retry.user
+    assert retry.user.startswith(first.user)
+
+
+def test_prompt_shows_every_excerpt_with_its_id_and_stale_flag() -> None:
+    request = build_request("Quelle durée ?", excerpts(stale=True), Language.FR)
+    assert f"chunk_id: {LAW}:fr:art-184:p01" in request.user
+    assert "French text may be outdated" in request.user
+    assert HOURS_AR in request.user
+    assert "Answer in French" in request.system
+    assert request.user.endswith("Question: Quelle durée ?")
+
+
+# --- answer language ------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("question", "darija", "language"),
+    [
+        ("Quelle est la durée du travail ?", False, Language.FR),
+        ("ما هي مدة الشغل؟", False, Language.AR),
+        ("شحال ديال السوايع؟", True, Language.AR),
+        ("Que dit المادة 39 du code ?", False, Language.FR),
+    ],
+)
+def test_answer_language(question: str, darija: bool, language: Language) -> None:
+    assert answer_language(question, darija) is language
+
+
+# --- the Answerer, with a stub retriever ----------------------------------------------------
+
+
+def chunk(language: Language, text: str, *, stale: bool = False, number: str = "184") -> Chunk:
+    other = "ar" if language is Language.FR else "fr"
+    return Chunk(
+        chunk_id=f"{LAW}:{language}:art-{number}:p01",
+        part=1,
+        part_count=1,
+        paragraph_start=0,
+        paragraph_end=1,
+        text=text,
+        search_text=text.casefold(),
+        embed_text=text,
+        counterpart_ids=[f"{LAW}:{other}:art-{number}:p01"],
+        text_sha256="0" * 64,
+        metadata=ChunkMetadata(
+            law_id=LAW,
+            law_title_fr="Code du travail",
+            law_title_ar="مدونة الشغل",
+            law_number="65.99",
+            article_number=number,
+            hierarchy_path_ar=[],
+            hierarchy_path_fr=[],
+            language=language,
+            version_date=date(2026, 7, 16) if language is Language.AR else date(2011, 10, 26),
+            bo_number="TODO:verify",
+            status=LawStatus.IN_FORCE if language is Language.AR else LawStatus.AMENDED,
+            source_url="TODO:verify",
+            page_start=73,
+            page_end=73,
+            fr_version_mismatch=stale,
+        ),
+    )
+
+
+class StubRetriever:
+    def __init__(
+        self,
+        chunks: list[Chunk],
+        *,
+        score: float | None,
+        lookup: bool = False,
+        darija=False,
+        corpus: list[Chunk] | None = None,
+    ) -> None:
+        self.chunks = {c.chunk_id: c for c in [*chunks, *(corpus or [])]}
+        self._result = SearchResult(
+            query="",
+            script="fr",
+            article_refs=["184"] if lookup else [],
+            bm25_languages=["fr"],
+            hits=[Hit(c, None if lookup else score, lookup=lookup) for c in chunks],
+            top_score=None if lookup else score,
+            darija=DarijaAnalysis(is_darija=darija),
+        )
+
+    def search(self, query: str) -> SearchResult:
+        self._result.query = query
+        return self._result
+
+
+def ask(question: str, retriever: StubRetriever, llm: MockLLM | None = None):  # type: ignore[no-untyped-def]
+    llm = llm or MockLLM()
+    return Answerer(Settings(), retriever, llm).ask(question), llm  # type: ignore[arg-type]
+
+
+def test_answer_cites_and_shows_version_dates() -> None:
+    retriever = StubRetriever(
+        [chunk(Language.FR, HOURS_FR), chunk(Language.AR, HOURS_AR)], score=0.9
+    )
+    answer, _ = ask("Quelle est la durée du travail ?", retriever)
+    assert not answer.refused
+    assert answer.sources[0].version_date == date(2011, 10, 26)
+    assert answer.sources[0].printed_quote == HOURS_FR
+    assert answer.warnings == []
+    text = format_answer(answer)
+    assert "version du 2011-10-26" in text
+    assert "[1]" in text
+    assert "pas un avis juridique" in text
+
+
+def test_stale_french_answer_carries_a_warning_and_the_arabic_source() -> None:
+    retriever = StubRetriever(
+        [chunk(Language.FR, HOURS_FR, stale=True), chunk(Language.AR, HOURS_AR)], score=0.9
+    )
+    answer, _ = ask("Quelle est la durée du travail ?", retriever)
+    assert [s.language for s in answer.sources] == [Language.FR, Language.AR]
+    assert answer.sources[0].stale_french
+    assert answer.warnings and "2011-10-26" in answer.warnings[0]
+    assert "texte arabe fait foi" in answer.warnings[0]
+
+
+def test_printed_text_replaces_the_model_quote_in_the_answer() -> None:
+    printed = "يُعَدُّ أجيرا كل شخص التزم ببذل نشاطه المهني."
+    retriever = StubRetriever([chunk(Language.AR, printed, number="6")], score=0.9)
+    llm = MockLLM()
+    answer, _ = ask("من هو الأجير؟", retriever, llm)
+    assert printed in answer.paragraphs[0].text  # diacritics as printed
+
+
+def test_low_score_refuses_without_calling_the_model() -> None:
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.05)
+    answer, llm = ask("Quelle est la peine pour un vol ?", retriever)
+    assert answer.refused
+    assert answer.refusal_kind == "not_found"
+    assert llm.requests == []
+    assert answer.sources == []
+
+
+def test_low_score_darija_asks_to_rephrase_in_both_languages() -> None:
+    retriever = StubRetriever([chunk(Language.AR, HOURS_AR)], score=0.01, darija=True)
+    answer, _ = ask("شحال ديال السوايع؟", retriever)
+    assert answer.refusal_kind == "rephrase"
+    assert answer.message == REPHRASE
+    assert "arabe standard ou en français" in format_answer(answer)
+
+
+def test_named_article_bypasses_the_threshold() -> None:
+    retriever = StubRetriever([chunk(Language.AR, HOURS_AR)], score=None, lookup=True)
+    answer, llm = ask("المادة 184", retriever)
+    assert not answer.refused
+    assert len(llm.requests) == 1
+
+
+def test_nothing_retrieved_refuses() -> None:
+    answer, _ = ask("?", StubRetriever([], score=None))
+    assert answer.refusal_kind == "not_found"
+
+
+def test_fault_is_retried_once_then_refused() -> None:
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9)
+    answer, llm = ask("Quelle durée ?", retriever, MockLLM(fault="paraphrase"))
+    assert answer.refusal_kind == "uncited"
+    assert [a.number for a in answer.attempts] == [1, 2]
+    assert all(a.violations for a in answer.attempts)
+    assert llm.requests[1].violations == answer.attempts[0].violations
+    assert answer.paragraphs == []
+    assert [s.article_number for s in answer.sources] == ["184"]
+    assert all(s.printed_quote is None for s in answer.sources)
+    verbose = format_answer(answer, verbose=True)
+    assert "attempt 1: rejected" in verbose
+    assert "refusal: uncited" in verbose
+
+
+def test_fault_fixed_on_retry_is_accepted() -> None:
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9)
+    answer, _ = ask(
+        "Quelle durée ?", retriever, MockLLM(fault="missing_citation", fault_attempts=1)
+    )
+    assert not answer.refused
+    assert [bool(a.violations) for a in answer.attempts] == [True, False]
+
+
+def test_model_refusal_is_reported() -> None:
+    class Refusing(MockLLM):
+        def generate(self, request):  # type: ignore[no-untyped-def]
+            return '{"refuse": true, "paragraphs": []}'
+
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9)
+    answer, _ = ask("Quelle durée ?", retriever, Refusing())
+    assert answer.refusal_kind == "model_refused"
+
+
+def test_french_answer_lists_the_arabic_text_even_when_not_flagged() -> None:
+    arabic = chunk(Language.AR, HOURS_AR)
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9, corpus=[arabic])
+    answer, _ = ask("Quelle est la durée du travail ?", retriever)
+    assert not answer.refused
+    assert [s.language for s in answer.sources] == [Language.FR, Language.AR]
+    french, authoritative = answer.sources
+    assert authoritative.chunk_id == arabic.chunk_id
+    assert authoritative.authoritative_for == french.chunk_id
+    assert authoritative.printed_quote is None  # listed, not quoted
+    assert answer.warnings == []  # not flagged: no stale warning
+    assert answer.paragraphs[0].sources == [1]
+    text = format_answer(answer)
+    assert (
+        "2. Code du travail, article 184 (texte arabe, qui fait foi, version du 2026-07-16" in text
+    )
+
+
+def test_arabic_counterpart_already_cited_is_not_listed_twice() -> None:
+    retriever = StubRetriever(
+        [chunk(Language.FR, HOURS_FR, stale=True), chunk(Language.AR, HOURS_AR)], score=0.9
+    )
+    answer, _ = ask("Quelle est la durée du travail ?", retriever)
+    assert [s.chunk_id for s in answer.sources] == [
+        f"{LAW}:fr:art-184:p01",
+        f"{LAW}:ar:art-184:p01",
+    ]
+    assert answer.sources[1].authoritative_for is None  # cited, with its quote
+
+
+def test_arabic_answer_gets_no_extra_sources() -> None:
+    retriever = StubRetriever(
+        [chunk(Language.AR, HOURS_AR)], score=0.9, corpus=[chunk(Language.FR, HOURS_FR)]
+    )
+    answer, _ = ask("ما هي مدة الشغل؟", retriever)
+    assert [s.language for s in answer.sources] == [Language.AR]

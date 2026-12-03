@@ -13,7 +13,7 @@ import hashlib
 import logging
 import math
 from collections.abc import Callable
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 import numpy.typing as npt
@@ -21,6 +21,9 @@ import numpy.typing as npt
 from morocco_legal_rag.index.analyzers import ar_tokens, fr_tokens
 
 logger = logging.getLogger(__name__)
+
+if TYPE_CHECKING:
+    import torch
 
 Vectors = npt.NDArray[np.float32]
 
@@ -31,6 +34,11 @@ class Embedder(Protocol):
     @property
     def name(self) -> str:
         """Model id and revision, recorded in the index manifest."""
+        ...
+
+    @property
+    def fake(self) -> bool:
+        """True for the test stand-ins (their index is kept apart from the real one)."""
         ...
 
     @property
@@ -51,6 +59,11 @@ class Reranker(Protocol):
         """Model id and revision."""
         ...
 
+    @property
+    def fake(self) -> bool:
+        """True for the test stand-ins (their index is kept apart from the real one)."""
+        ...
+
     def score(self, query: str, texts: list[str]) -> list[float]:
         """One score per text."""
         ...
@@ -62,6 +75,8 @@ def _tokens(text: str) -> list[str]:
 
 class HashEmbedder:
     """Deterministic bag-of-tokens embedder for tests (no model download)."""
+
+    fake = True
 
     def __init__(self, dim: int = 256) -> None:
         """Hash tokens into ``dim`` buckets."""
@@ -94,6 +109,8 @@ class HashEmbedder:
 class OverlapReranker:
     """Share of the query's tokens present in the text (for tests)."""
 
+    fake = True
+
     @property
     def name(self) -> str:
         """Model id and revision."""
@@ -107,8 +124,28 @@ class OverlapReranker:
         return [len(wanted & set(_tokens(t))) / len(wanted) for t in texts]
 
 
+def set_torch_threads(threads: int) -> None:  # pragma: no cover - needs the ml extra
+    """Limit PyTorch's CPU threads (intra-op) for this process."""
+    import torch
+
+    torch.set_num_threads(threads)
+
+
+def _check_fp32(  # pragma: no cover - needs the ml extra
+    module: torch.nn.Module, model_id: str
+) -> None:
+    import torch
+
+    dtypes = {p.dtype for p in module.parameters()}
+    if dtypes != {torch.float32}:
+        msg = f"{model_id} loaded as {dtypes}, expected float32 on CPU"
+        raise RuntimeError(msg)
+
+
 class BgeM3Embedder:  # pragma: no cover - needs the ml extra and a model download
-    """BGE-M3 dense embeddings (1024 dimensions) with sentence-transformers, on CPU."""
+    """BGE-M3 dense embeddings (1024 dimensions) with sentence-transformers, on CPU (fp32)."""
+
+    fake = False
 
     def __init__(self, model: str, revision: str, *, max_tokens: int, batch_size: int = 16) -> None:
         """Load ``model`` at ``revision``; texts are truncated to ``max_tokens``."""
@@ -116,6 +153,7 @@ class BgeM3Embedder:  # pragma: no cover - needs the ml extra and a model downlo
 
         self._model_id = f"{model}@{revision}"
         self._model: Any = SentenceTransformer(model, revision=revision, device="cpu")
+        _check_fp32(self._model, self._model_id)
         self._model.max_seq_length = max_tokens
         self._batch_size = batch_size
 
@@ -128,6 +166,10 @@ class BgeM3Embedder:  # pragma: no cover - needs the ml extra and a model downlo
     def dim(self) -> int:
         """Vector size."""
         return int(self._model.get_sentence_embedding_dimension())
+
+    def release(self) -> None:
+        """Drop the model so its memory can be freed."""
+        self._model = None
 
     def encode(self, texts: list[str]) -> Vectors:
         """One L2-normalised row per text."""
@@ -142,7 +184,9 @@ class BgeM3Embedder:  # pragma: no cover - needs the ml extra and a model downlo
 
 
 class BgeReranker:  # pragma: no cover - needs the ml extra and a model download
-    """bge-reranker-v2-m3 cross-encoder; logits mapped to [0, 1] with a sigmoid."""
+    """bge-reranker-v2-m3 cross-encoder (CPU, fp32); logits mapped to [0, 1] with a sigmoid."""
+
+    fake = False
 
     def __init__(
         self, model: str, revision: str, *, max_tokens: int = 512, batch_size: int = 8
@@ -154,7 +198,12 @@ class BgeReranker:  # pragma: no cover - needs the ml extra and a model download
         self._model: Any = CrossEncoder(
             model, revision=revision, device="cpu", max_length=max_tokens
         )
+        _check_fp32(self._model.model, self._model_id)
         self._batch_size = batch_size
+
+    def release(self) -> None:
+        """Drop the model so its memory can be freed."""
+        self._model = None
 
     @property
     def name(self) -> str:

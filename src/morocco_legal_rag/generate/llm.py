@@ -1,0 +1,182 @@
+"""LLM providers behind one interface, and the deterministic MockLLM.
+
+A provider receives a :class:`GenerationRequest` (system and user prompts, plus the same
+excerpts in structured form) and returns raw text, expected to be the JSON object described
+in :mod:`morocco_legal_rag.generate.prompt`. Real providers (Gemini, phase 9) only read the
+prompts; :class:`MockLLM` reads the structured excerpts and answers extractively, which keeps
+tests deterministic and offline.
+
+MockLLM fault modes reproduce what citation enforcement must catch:
+
+* ``invented_chunk``: cites a chunk ID that was not retrieved.
+* ``paraphrase``: the "quote" is a paraphrase, not the printed text.
+* ``missing_citation``: a paragraph without any citation.
+* ``stale_french_only``: cites a stale French chunk without its Arabic counterpart.
+* ``bad_json``: output that is not JSON.
+* ``wrong_language``: answers in the other language.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from typing import Literal, Protocol, TypedDict
+
+from morocco_legal_rag.schemas import Language
+
+Fault = Literal[
+    "invented_chunk",
+    "paraphrase",
+    "missing_citation",
+    "stale_french_only",
+    "bad_json",
+    "wrong_language",
+]
+FAULTS: tuple[Fault, ...] = (
+    "invented_chunk",
+    "paraphrase",
+    "missing_citation",
+    "stale_french_only",
+    "bad_json",
+    "wrong_language",
+)
+
+_SENTENCE_END = re.compile(r"[.;؛:!?](?=\s|$)")
+_MAX_QUOTE_WORDS = 40
+
+
+class CitationJSON(TypedDict):
+    """A citation in the answer JSON."""
+
+    chunk_id: str
+    quote: str
+
+
+class ParagraphJSON(TypedDict):
+    """A paragraph in the answer JSON."""
+
+    text: str
+    citations: list[CitationJSON]
+
+
+@dataclass(frozen=True)
+class Excerpt:
+    """One retrieved chunk as shown to the model."""
+
+    number: int
+    chunk_id: str
+    language: Language
+    article_number: str
+    law_title: str
+    text: str
+    stale_french: bool = False
+
+
+@dataclass(frozen=True)
+class GenerationRequest:
+    """Everything a provider needs for one attempt."""
+
+    system: str
+    user: str
+    excerpts: list[Excerpt]
+    answer_language: Language
+    attempt: int = 1
+    violations: list[str] = field(default_factory=list)
+
+
+class LLMProvider(Protocol):
+    """Generates the raw answer text for a request."""
+
+    @property
+    def name(self) -> str:
+        """Provider and model name."""
+        ...
+
+    def generate(self, request: GenerationRequest) -> str:
+        """Raw model output (expected: the answer JSON)."""
+        ...
+
+
+def first_sentence(text: str) -> str:
+    """The first sentence of the first paragraph, at most 40 words (an exact slice)."""
+    paragraph = text.split("\n", 1)[0]
+    match = _SENTENCE_END.search(paragraph)
+    sentence = paragraph[: match.end()] if match else paragraph
+    words = list(re.finditer(r"\S+", sentence))
+    if len(words) > _MAX_QUOTE_WORDS:
+        sentence = sentence[: words[_MAX_QUOTE_WORDS - 1].end()]
+    return sentence.strip()
+
+
+class MockLLM:
+    """Deterministic extractive answers from the structured excerpts.
+
+    Args:
+        fault: A fault to inject (see the module docstring), or None.
+        fault_attempts: How many attempts are faulty (None: every attempt).
+    """
+
+    def __init__(self, fault: Fault | None = None, fault_attempts: int | None = None) -> None:
+        """Configure the fault injection."""
+        self.fault = fault
+        self.fault_attempts = fault_attempts
+        self.requests: list[GenerationRequest] = []
+
+    @property
+    def name(self) -> str:
+        """Provider name, with the fault mode if any."""
+        return f"mock(fault={self.fault})" if self.fault else "mock"
+
+    def generate(self, request: GenerationRequest) -> str:
+        """Quote the best excerpt in the answer language (and Arabic for stale French)."""
+        self.requests.append(request)
+        faulty = self.fault is not None and (
+            self.fault_attempts is None or request.attempt <= self.fault_attempts
+        )
+        fault = self.fault if faulty else None
+        if fault == "bad_json":
+            return "Voici la réponse : l'article s'applique."
+        if not request.excerpts:
+            return json.dumps({"refuse": True, "paragraphs": []})
+
+        language = request.answer_language
+        if fault == "wrong_language":
+            language = Language.FR if language is Language.AR else Language.AR
+        primary = next((e for e in request.excerpts if e.language is language), None)
+        primary = primary or request.excerpts[0]
+        paragraphs = [self._paragraph(primary, language)]
+        if primary.stale_french and fault != "stale_french_only":
+            arabic = next(
+                (
+                    e
+                    for e in request.excerpts
+                    if e.language is Language.AR and e.article_number == primary.article_number
+                ),
+                None,
+            )
+            if arabic is not None:
+                paragraphs.append(self._paragraph(arabic, language, authoritative=True))
+
+        if fault == "invented_chunk":
+            paragraphs[0]["citations"][0]["chunk_id"] = "code-du-travail:ar:art-9999:p01"
+        elif fault == "paraphrase":
+            quote = paragraphs[0]["citations"][0]["quote"]
+            paragraphs[0]["citations"][0]["quote"] = " ".join(reversed(quote.split()))
+        elif fault == "missing_citation":
+            paragraphs[0]["citations"] = []
+        return json.dumps({"refuse": False, "paragraphs": paragraphs}, ensure_ascii=False)
+
+    @staticmethod
+    def _paragraph(
+        excerpt: Excerpt, language: Language, *, authoritative: bool = False
+    ) -> ParagraphJSON:
+        quote = first_sentence(excerpt.text)
+        number, title = excerpt.article_number, excerpt.law_title
+        if language is Language.AR:
+            text = f"تنص المادة {number} من {title} على ما يلي: «{quote}»"
+        elif authoritative:
+            text = f"Le texte arabe de l'article {number}, qui fait foi, prévoit : « {quote} »"
+        else:
+            text = f"Selon l'article {number} du {title} : « {quote} »"
+        return {"text": text, "citations": [{"chunk_id": excerpt.chunk_id, "quote": quote}]}

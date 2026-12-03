@@ -12,6 +12,8 @@ from typing import Literal, Self
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from morocco_legal_rag.utils.cpu import physical_cores
+
 # Hugging Face commits, pinned for reproducible indexes.
 EMBEDDING_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # pragma: allowlist secret
 RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"  # pragma: allowlist secret
@@ -32,6 +34,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
         frozen=True,
+        env_ignore_empty=True,  # an empty value in .env means "use the default"
     )
 
     llm_provider: LLMProvider = "mock"
@@ -58,8 +61,27 @@ class Settings(BaseSettings):
     )
     retrieve_top_n: int = Field(default=50, ge=1, description="Candidates from BM25 and dense.")
     rrf_k: int = Field(default=60, ge=1)
-    rerank_candidates: int = Field(default=30, ge=1, description="Fused candidates reranked.")
+    rerank_candidates: int = Field(default=15, ge=1, description="Fused candidates reranked.")
+    rerank_max_tokens: int = Field(
+        default=256, ge=32, description="Query + chunk tokens seen by the reranker."
+    )
     top_k: int = Field(default=5, ge=1, description="Results returned after reranking.")
+    refusal_threshold: float = Field(
+        default=0.2,
+        ge=0.0,
+        le=1.0,
+        description="Refuse when the top rerank score is below this (named articles bypass it).",
+    )
+    darija_lexicon: Path = Field(
+        default=Path("data") / "lexicons" / "darija_msa.yaml",
+        description="Darija to MSA terms; only reviewed entries rewrite queries.",
+    )
+
+    torch_threads: int = Field(
+        default_factory=physical_cores,
+        ge=1,
+        description="CPU threads used by the embedder and reranker (default: physical cores).",
+    )
 
     seed: int = Field(default=42, ge=0)
     log_level: LogLevel = "INFO"
@@ -85,3 +107,18 @@ class Settings(BaseSettings):
     def manifest_path(self) -> Path:
         """Path to the source manifest."""
         return self.data_dir / "manifest.yaml"
+
+    def for_models(self, *, fake: bool) -> Settings:
+        """These settings, with the index paths for real or fake models.
+
+        A fake index (hash embedder) lives next to the real one, in ``<index_dir>-fake`` and
+        ``<qdrant_path>-fake``, so building it never touches the real index.
+        """
+        if not fake:
+            return self
+        return self.model_copy(
+            update={
+                "index_dir": self.index_dir.with_name(f"{self.index_dir.name}-fake"),
+                "qdrant_path": self.qdrant_path.with_name(f"{self.qdrant_path.name}-fake"),
+            }
+        )

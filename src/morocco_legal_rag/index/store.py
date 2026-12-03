@@ -63,6 +63,7 @@ class IndexManifest:
     bm25_ar_prefixes: bool
     bm25_fr_analyzer: bool
     chunks: dict[str, int] = field(default_factory=dict)
+    fake: bool = False
 
 
 def chunk_files(processed_dir: Path) -> dict[str, str]:
@@ -106,6 +107,15 @@ def build_index(
     """
     from qdrant_client import QdrantClient, models
 
+    if (index_dir / MANIFEST).is_file():
+        existing = read_manifest(index_dir)
+        if existing.fake != embedder.fake:
+            kinds = {True: "fake", False: "real"}
+            msg = (
+                f"refusing to replace the {kinds[existing.fake]} index in {index_dir} with a "
+                f"{kinds[embedder.fake]} one (fake indexes go to a separate '-fake' directory)"
+            )
+            raise IndexUnavailableError(msg)
     if index_dir.exists():
         shutil.rmtree(index_dir)
     index_dir.mkdir(parents=True)
@@ -116,6 +126,7 @@ def build_index(
         dim=embedder.dim,
         bm25_ar_prefixes=ar_prefixes,
         bm25_fr_analyzer=fr_analyzer,
+        fake=embedder.fake,
     )
 
     manifest.chunks = build_bm25(
@@ -198,7 +209,9 @@ def read_manifest(index_dir: Path) -> IndexManifest:
     if not path.is_file():
         msg = f"no index in {index_dir}: run `mlrag index` first"
         raise IndexUnavailableError(msg)
-    return IndexManifest(**json.loads(path.read_text(encoding="utf-8")))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data.setdefault("fake", str(data.get("embedder", "")).startswith("hash-"))  # pre-phase-5
+    return IndexManifest(**data)
 
 
 def check_manifest(
@@ -208,12 +221,19 @@ def check_manifest(
     embedder: str,
     ar_prefixes: bool,
     fr_analyzer: bool,
+    fake: bool = False,
 ) -> None:
-    """Refuse an index built from other chunks, another embedder or other BM25 analyzers.
+    """Refuse a fake index for real models (and the reverse), or a stale index.
 
     Raises:
         IndexUnavailableError: Naming what differs.
     """
+    if manifest.fake != fake:
+        if manifest.fake:
+            msg = "this index was built with fake models: refusing real queries (`mlrag index`)"
+        else:
+            msg = "this index was built with real models: refusing fake queries (use --fake)"
+        raise IndexUnavailableError(msg)
     problems = []
     if manifest.chunk_files != files:
         problems.append("the chunks changed since the index was built")

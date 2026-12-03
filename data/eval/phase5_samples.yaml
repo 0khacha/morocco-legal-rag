@@ -1,0 +1,18 @@
+# Sample questions for `mlrag samples` (written to samples/phase5_answers.md).
+# fault: a MockLLM fault mode (see docs/GENERATION.md), to show citation enforcement.
+samples:
+  - title: French
+    question: "Quelle est la durée normale du travail par semaine ?"
+  - title: French (named article; the French text is flagged as outdated)
+    question: "Que dit l'article 4 du Code du travail ?"
+  - title: Arabic
+    question: "ما هو السن الأدنى لتشغيل الأحداث؟"
+  - title: Arabic
+    question: "ما هي مدة العطلة السنوية المؤدى عنها؟"
+  - title: Darija
+    question: "شحال ديال السوايع ديال الخدمة فالسيمانة؟"
+  - title: No answer in the law
+    question: "Quelle est la peine prévue pour le vol simple ?"
+  - title: "Fault mode: a paraphrase posing as a quote, retried, then refused"
+    question: "Quelle est la durée normale du travail par semaine ?"
+    fault: paraphrase

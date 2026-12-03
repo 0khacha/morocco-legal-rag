@@ -171,16 +171,19 @@ def _token_counter(settings: Settings) -> Callable[[str], int] | None:
 
 
 def _models(settings: Settings, fake: bool) -> tuple[Embedder, Reranker]:
+    """Load the embedder and reranker once for the whole command."""
     from morocco_legal_rag.index.models import (
         BgeM3Embedder,
         BgeReranker,
         HashEmbedder,
         OverlapReranker,
+        set_torch_threads,
     )
 
     if fake:
         return HashEmbedder(), OverlapReranker()
     try:  # pragma: no cover - needs the ml extra and model downloads
+        set_torch_threads(settings.torch_threads)
         return (
             BgeM3Embedder(
                 settings.embedding_model,
@@ -190,12 +193,30 @@ def _models(settings: Settings, fake: bool) -> tuple[Embedder, Reranker]:
             BgeReranker(
                 settings.reranker_model,
                 settings.reranker_revision,
-                max_tokens=settings.token_cap,
+                max_tokens=settings.rerank_max_tokens,
             ),
         )
     except ImportError as error:  # pragma: no cover
         typer.echo(f"{error}: install the ml extra (uv sync --extra ml) or pass --fake", err=True)
         raise typer.Exit(code=1) from error
+
+
+def _release(*models: object) -> None:
+    """Free the models' memory at the end of a command."""
+    import gc
+
+    for model in models:
+        release = getattr(model, "release", None)
+        if callable(release):
+            release()
+    gc.collect()
+
+
+def _peak_ram() -> str:
+    from morocco_legal_rag.utils.memory import peak_rss_mb
+
+    peak = peak_rss_mb()
+    return "peak RAM unknown" if peak is None else f"peak RAM {peak:,.0f} MiB"
 
 
 FakeOption = Annotated[
@@ -206,27 +227,44 @@ FakeOption = Annotated[
 
 @app.command()
 def index(fake: FakeOption = False) -> None:
-    """Build the hybrid index (BM25 per language + dense in Qdrant) from every chunks.jsonl."""
-    from morocco_legal_rag.index.store import build_index, chunk_files, load_corpus
+    """Build the hybrid index (BM25 per language + dense in Qdrant) from every chunks.jsonl.
 
-    settings = Settings()
+    With --fake the index goes to <INDEX_DIR>-fake and <QDRANT_PATH>-fake, never the real paths.
+    """
+    from morocco_legal_rag.index.store import (
+        IndexUnavailableError,
+        build_index,
+        chunk_files,
+        load_corpus,
+    )
+
+    settings = Settings().for_models(fake=fake)
     chunks = load_corpus(settings.processed_dir)
     if not chunks:
         typer.echo(f"no chunks under {settings.processed_dir}: run `mlrag chunk` first", err=True)
         raise typer.Exit(code=1)
     embedder, _ = _models(settings, fake)
     start = time.perf_counter()
-    manifest = build_index(
-        chunks,
-        embedder,
-        index_dir=settings.index_dir,
-        qdrant_path=settings.qdrant_path,
-        files=chunk_files(settings.processed_dir),
-        ar_prefixes=settings.bm25_ar_prefixes,
-        fr_analyzer=settings.bm25_fr_analyzer,
-    )
+    try:
+        manifest = build_index(
+            chunks,
+            embedder,
+            index_dir=settings.index_dir,
+            qdrant_path=settings.qdrant_path,
+            files=chunk_files(settings.processed_dir),
+            ar_prefixes=settings.bm25_ar_prefixes,
+            fr_analyzer=settings.bm25_fr_analyzer,
+        )
+    except IndexUnavailableError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    finally:
+        _release(embedder)
     elapsed = time.perf_counter() - start
-    typer.echo(f"indexed {manifest.chunks} chunks with {manifest.embedder} in {elapsed:.1f} s")
+    typer.echo(
+        f"indexed {manifest.chunks} chunks with {manifest.embedder} in {elapsed:.1f} s "
+        f"into {settings.index_dir}"
+    )
 
 
 @app.command()
@@ -245,7 +283,7 @@ def search(
     from morocco_legal_rag.index.store import IndexUnavailableError
     from morocco_legal_rag.retrieve.search import Retriever, format_result
 
-    settings = Settings()
+    settings = Settings().for_models(fake=fake)
     embedder, reranker = _models(settings, fake)
     try:
         retriever = Retriever.open(settings, embedder, reranker)
@@ -256,29 +294,150 @@ def search(
         result = retriever.search(query, top_k=top_k, rerank_candidates=candidates)
     finally:
         retriever.close()
+        _release(embedder, reranker)
     typer.echo(format_result(result, verbose=verbose))
 
 
 @app.command()
 def smoke(
     queries: Annotated[Path, typer.Option(help="Smoke-set YAML.")] = Path("data/eval/smoke.yaml"),
-    out: Annotated[Path, typer.Option(help="Markdown report.")] = Path("samples/phase4_smoke.md"),
+    out: Annotated[Path, typer.Option(help="Markdown report.")] = Path("samples/phase5_smoke.md"),
     fake: FakeOption = False,
 ) -> None:
     """Run the retrieval smoke set, with and without the BM25 analyzers."""
     from morocco_legal_rag.index.store import IndexUnavailableError
     from morocco_legal_rag.retrieve.smoke import load_smoke_set, run_smoke, write_smoke_report
 
-    settings = Settings()
+    settings = Settings().for_models(fake=fake)
     embedder, reranker = _models(settings, fake)
     try:
         report = run_smoke(load_smoke_set(queries), settings, embedder, reranker)
     except IndexUnavailableError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(code=1) from error
+    finally:
+        _release(embedder, reranker)
     write_smoke_report(report, out)
     typer.echo(report.summary())
-    typer.echo(f"report written to {out} and {out.with_suffix('.json')}")
+    typer.echo(f"report written to {out} and {out.with_suffix('.json')}; {_peak_ram()}")
+
+
+@app.command()
+def ask(
+    question: Annotated[str, typer.Argument(help="The question, in French, Arabic or Darija.")],
+    verbose: Annotated[
+        bool, typer.Option("--verbose", "-v", help="Show retrieval details and attempts.")
+    ] = False,
+    fault: Annotated[
+        str | None,
+        typer.Option(help="MockLLM fault mode, to see citation enforcement at work."),
+    ] = None,
+    out: Annotated[
+        Path | None, typer.Option(help="Append the Markdown answer to this file.")
+    ] = None,
+    fake: FakeOption = False,
+) -> None:
+    """Answer a question from the indexed texts, with checked citations."""
+    from morocco_legal_rag.generate.answer import Answerer, format_answer
+    from morocco_legal_rag.generate.llm import FAULTS, MockLLM
+    from morocco_legal_rag.index.store import IndexUnavailableError
+    from morocco_legal_rag.retrieve.search import Retriever
+
+    settings = Settings().for_models(fake=fake)
+    if settings.llm_provider != "mock":  # pragma: no cover - phase 9
+        _not_implemented(phase=9)
+    if fault is not None and fault not in FAULTS:
+        typer.echo(f"--fault must be one of {', '.join(FAULTS)}", err=True)
+        raise typer.Exit(code=1)
+    embedder, reranker = _models(settings, fake)
+    try:
+        retriever = Retriever.open(settings, embedder, reranker)
+    except IndexUnavailableError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    try:
+        llm = MockLLM(fault=fault)
+        answer = Answerer(settings, retriever, llm).ask(question)
+    finally:
+        retriever.close()
+        _release(embedder, reranker)
+    text = format_answer(answer, verbose=verbose)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(text + "\n---\n\n")
+        typer.echo(f"answer appended to {out}")
+    else:
+        typer.echo(text)
+
+
+@app.command()
+def samples(
+    questions: Annotated[Path, typer.Option(help="Samples YAML.")] = Path(
+        "data/eval/phase5_samples.yaml"
+    ),
+    out: Annotated[Path, typer.Option(help="Markdown answers file (replaced).")] = Path(
+        "samples/phase5_answers.md"
+    ),
+    smoke_queries: Annotated[Path, typer.Option(help="Smoke-set YAML.")] = Path(
+        "data/eval/smoke.yaml"
+    ),
+    smoke_out: Annotated[
+        Path | None,
+        typer.Option(help="Also run the smoke set (same models, same process) to this report."),
+    ] = None,
+    fake: FakeOption = False,
+) -> None:
+    """Answer the sample questions (and optionally run the smoke set) loading the models once."""
+    from morocco_legal_rag.generate.samples import load_samples, run_samples, write_samples
+    from morocco_legal_rag.index.store import IndexUnavailableError
+    from morocco_legal_rag.retrieve.search import Retriever
+    from morocco_legal_rag.retrieve.smoke import load_smoke_set, run_smoke, write_smoke_report
+
+    settings = Settings().for_models(fake=fake)
+    sample_list = load_samples(questions)
+    embedder, reranker = _models(settings, fake)
+    try:
+        retriever = Retriever.open(settings, embedder, reranker)
+    except IndexUnavailableError as error:
+        _release(embedder, reranker)
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+    try:
+        report = None
+        if smoke_out is not None:
+            report = run_smoke(
+                load_smoke_set(smoke_queries), settings, embedder, reranker, retriever=retriever
+            )
+        results = run_samples(sample_list, settings, retriever)
+    finally:
+        retriever.close()
+        _release(embedder, reranker)
+    peak = _peak_ram()
+    intro = [
+        f"Generated by `mlrag samples` from `{questions.as_posix()}`: embedder "
+        f"`{embedder.name}`, reranker `{reranker.name}` ({settings.rerank_candidates} "
+        f"candidates, {settings.rerank_max_tokens} tokens, {settings.torch_threads} torch "
+        f"threads), MockLLM (extractive), refusal threshold {settings.refusal_threshold}.",
+        "",
+        f"Darija lexicon: {_lexicon_status(settings)}. Process {peak}.",
+    ]
+    write_samples(results, out, intro=intro)
+    if report is not None and smoke_out is not None:
+        write_smoke_report(report, smoke_out)
+        typer.echo(report.summary())
+        typer.echo(f"smoke report written to {smoke_out}")
+    refused = sum(a.refused for _, a in results)
+    typer.echo(f"{len(results)} answers ({refused} refusals) written to {out}; {peak}")
+
+
+def _lexicon_status(settings: Settings) -> str:
+    from morocco_legal_rag.lang.darija import Lexicon
+
+    if not settings.darija_lexicon.is_file():
+        return "missing"
+    lexicon = Lexicon.load(settings.darija_lexicon)
+    return f"{len(lexicon.reviewed)} of {len(lexicon.entries)} entries reviewed"
 
 
 @app.command("eval")

@@ -1,0 +1,113 @@
+# Generation
+
+`mlrag ask "…"` answers a question from the index. Every paragraph of an answer cites a
+retrieved article with a quote copied from it; anything else is refused. Until phase 9 the
+model is `MockLLM`, a deterministic extractive stand-in that quotes the best excerpt.
+
+```
+question ─▶ Darija analysis ─▶ retrieval ─▶ refuse early? ─▶ LLM ─▶ citation check ─▶ answer
+                                               │                       │ fail: retry once
+                                               ▼                       ▼ fail again
+                                  "not found" / "rephrase"     refusal + nearest articles
+```
+
+## Answer language
+
+| Question | Answer |
+|---|---|
+| French (mostly Latin letters) | French |
+| Modern Standard Arabic | MSA |
+| Darija | simple MSA |
+
+## Refusals
+
+| When | Message | Model called |
+|---|---|---|
+| Nothing retrieved | not found in the texts | no |
+| No named article and top rerank score < `REFUSAL_THRESHOLD` (0.2) | not found in the texts | no |
+| Same, and the question is Darija | "Could you rephrase this in Modern Standard Arabic or French?" in Arabic and French | no |
+| The model answers `{"refuse": true}` | the articles found do not answer; nearest articles listed | yes |
+| Citation check fails twice | no answer with exact citations; nearest articles listed | yes (2 attempts) |
+
+A query that names an article ("المادة 39", "art. 39") bypasses the threshold: the article's
+chunks are returned without reranking, so there is no score to compare. The threshold sits
+between the phase 4 smoke-set scores: answered queries ≥ 0.88, no-answer queries ≤ 0.005.
+
+## Model contract
+
+The prompt (`generate/prompt.py`) gives numbered excerpts (chunk ID, law, article, language,
+and a flag on French texts that may be outdated) and asks for one JSON object:
+
+```json
+{"refuse": false,
+ "paragraphs": [{"text": "…",
+                 "citations": [{"chunk_id": "code-du-travail:ar:art-39:p01",
+                                "quote": "words copied from that excerpt"}]}]}
+```
+
+## Citation enforcement (`generate/enforce.py`)
+
+An output is rejected, with the reasons listed, if:
+
+1. it is not that JSON object, or has no paragraphs;
+2. a paragraph has no citation;
+3. a citation names a chunk that was not among the excerpts;
+4. a quote has fewer than 3 words, or is not in the cited chunk's text;
+5. a French chunk flagged `fr_version_mismatch` is cited without the Arabic text of the same
+   article;
+6. a paragraph is not in the answer language (script check on the text outside quotes).
+
+Quotes are matched on normalised text: the search folding of phase 2 (Arabic diacritics and
+tatweel removed, أ إ آ ٱ → ا, ى → ي, ة → ه; French casefolded) plus collapsed whitespace.
+Folding works character by character, so the match maps back to the original span, and the
+answer and sources always show the text as printed (diacritics, case and spacing included).
+
+On a rejection the request is sent again with the violations appended; a second rejection
+refuses.
+
+## Sources and warnings
+
+Each cited source shows the law, article, language, **version date** of that text (Arabic:
+2026-07-16, French: 2011-10-26), pages and chunk ID, with the printed quote. Citing a French
+text flagged as outdated adds a warning that the Arabic text is authoritative. A French
+answer always lists the Arabic text of every cited French article as the authoritative
+text, flagged or not: the flag comes from footnotes and can miss an amendment. Every answer
+ends with a disclaimer (general legal information, not legal advice).
+
+## Sample answers (`mlrag samples`)
+
+`mlrag samples` answers the questions in `data/eval/phase5_samples.yaml` (2 French, 2
+Arabic, 1 Darija, 1 with no answer in the law, 1 fault-mode example) and writes
+`samples/phase5_answers.md` with the verbose details of each answer. With
+`--smoke-out samples/phase5_smoke.md` it also runs the retrieval smoke set, loading the
+models once for both. The file records the models, settings, lexicon status and the
+process's peak RAM.
+
+## MockLLM fault modes (`mlrag ask --fault MODE`)
+
+| Mode | What the mock does | Caught by rule |
+|---|---|---|
+| `invented_chunk` | cites a chunk that was not retrieved | 3 |
+| `paraphrase` | the quote is reworded | 4 |
+| `missing_citation` | a paragraph without a citation | 2 |
+| `stale_french_only` | cites outdated French without the Arabic | 5 |
+| `bad_json` | prose instead of JSON | 1 |
+| `wrong_language` | answers in the other language | 6 |
+
+Faults apply to every attempt (so the retry fails too and the answer is refused); in tests,
+`fault_attempts=1` shows a retry that succeeds.
+
+## Darija
+
+Darija handling is on the query side only (`lang/darija.py`, `data/lexicons/darija_msa.yaml`):
+
+- **Detection:** a query is Darija if it contains a common marker (ديال, شنو, واش, فين, علاش,
+  بزاف, كيفاش, شحال…) or any lexicon term, reviewed or not. `--verbose` logs `is_darija`.
+- **Rewriting:** only entries with `status: reviewed` replace Darija terms with MSA (clitic
+  prefixes such as ف, و, ب + ال are ignored when matching). The query is searched as typed
+  and as rewritten; all BM25 and dense rankings are fused, and the reranker sees the
+  rewritten query.
+- **Status:** all 46 entries are `unreviewed`, so no query is rewritten yet and Darija
+  questions get the "rephrase" refusal. The two Darija smoke queries are strict xfails in
+  `tests/integration/test_real_models.py` until the terms they use are reviewed; they then
+  run as normal tests without any code change.

@@ -66,8 +66,16 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 - **Named articles bypass semantic search:** a query that names an article ("المادة 39",
   "art. 16 bis") is resolved by article number through `article_ref` and the chunk IDs.
 - **Retrieval stages:** direct article lookup, BM25 on the query's script only, dense on
-  both languages, reciprocal rank fusion (k = 60), then the cross-encoder on the top 30
-  fused candidates. Each stage is timed (`mlrag search --verbose`). See `docs/RETRIEVAL.md`.
+  both languages, reciprocal rank fusion (k = 60), then the cross-encoder on the top 15
+  fused candidates (256 tokens each; skipped when the query names an article). Each stage is timed (`mlrag search --verbose`). See `docs/RETRIEVAL.md`.
 - **No model in CI:** retrieval code depends on `Embedder` / `Reranker` interfaces. CI and
   the default test run use a hashing embedder and a word-overlap reranker; tests with the
   real models are marked `slow`. The models need the `ml` extra (CPU-only PyTorch).
+- **Generation behind a JSON contract:** the provider returns
+  `{"refuse", "paragraphs": [{"text", "citations": [{"chunk_id", "quote"}]}]}`, and citation
+  enforcement checks it before anything is shown: every paragraph cited, every chunk
+  retrieved, every quote found in the cited text (normalised match, printed text displayed),
+  stale French cited with its Arabic article. One retry, then refusal. See
+  `docs/GENERATION.md`.
+- **Darija on the query side only:** a reviewed lexicon rewrites Darija terms to MSA; the
+  query is searched as typed and as rewritten. Answers to Darija questions are in simple MSA.
