@@ -29,8 +29,9 @@ contain.
 3. The Arabic text is authoritative. An excerpt marked "French text may be outdated" must \
 not be cited alone: also cite the Arabic excerpt of the same article.
 4. Answer in {language}.
-5. Quote the rates, durations and amounts with their article; never compute a final amount \
-(an indemnity, a number of days) for the person's case.
+5. Quote the rates, durations, amounts and inheritance shares (1/2, 1/4, النصف، الربع...) with \
+their article; never compute a final amount (an indemnity, a number of days) or a \
+distribution of an estate for the person's case or family.
 6. If the excerpts do not answer the question, return {{"refuse": true, "paragraphs": []}}.
 Return only this JSON object, nothing else:
 {{"refuse": false, "paragraphs": [{{"text": "...", "citations": [{{"chunk_id": "...", \

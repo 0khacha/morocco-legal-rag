@@ -94,6 +94,11 @@ def data_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return data
 
 
+# The free-RAM guard stops `mlrag eval` when the machine is short of memory: tests that are
+# not about the guard turn it off, so they do not depend on how much RAM is free.
+EVAL = ["eval", "--min-free-mib", "0"]
+
+
 def _settings(data: Path, **overrides: object) -> Settings:
     """Settings for the fixture index, built with fake models in the '-fake' paths."""
     return Settings(
@@ -170,7 +175,9 @@ def test_french_bm25_matches_through_accents_and_elisions(retriever: Retriever) 
 def test_every_stage_is_timed_and_candidates_are_capped(data_dir: Path) -> None:
     reranker = CountingReranker()
     retriever = Retriever.open(
-        _settings(data_dir, rerank_candidates=7, top_k=3), HashEmbedder(), reranker
+        _settings(data_dir, rerank_candidates=7, top_k=3, rerank_pool_extra=0),
+        HashEmbedder(),
+        reranker,
     )
     try:
         result = retriever.search("faute grave du salarié")
@@ -625,12 +632,12 @@ def test_cli_eval_needs_reviewed_entries_or_drafts(
     ]
     golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
     runner = CliRunner()
-    result = runner.invoke(app, ["eval", "--fake", "--golden", str(golden)])
+    result = runner.invoke(app, [*EVAL, "--fake", "--golden", str(golden)])
     assert result.exit_code == 1
     assert "no reviewed golden entries" in result.output
 
     out = tmp_path / "results"
-    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts", "--out-dir", str(out)]
+    args = [*EVAL, "--fake", "--golden", str(golden), "--include-drafts", "--out-dir", str(out)]
     result = runner.invoke(app, args)
     assert result.exit_code == 0, result.output
     assert "PROVISIONAL" in result.output
@@ -647,7 +654,7 @@ def test_cli_eval_needs_reviewed_entries_or_drafts(
     entries[0]["status"] = "reviewed"
     golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
     result = runner.invoke(
-        app, ["eval", "--fake", "--golden", str(golden), "--out-dir", str(out), "--label", "rev"]
+        app, [*EVAL, "--fake", "--golden", str(golden), "--out-dir", str(out), "--label", "rev"]
     )
     assert result.exit_code == 0, result.output
     assert "PROVISIONAL" not in result.output
@@ -689,7 +696,7 @@ def test_cli_eval_second_run_reuses_the_cache(data_dir: Path, tmp_path: Path, mo
         }
     ]
     golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
-    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts"]
+    args = [*EVAL, "--fake", "--golden", str(golden), "--include-drafts"]
     args += ["--out-dir", str(tmp_path)]
     runner = CliRunner()
     first = runner.invoke(app, args)
@@ -732,7 +739,7 @@ def test_cli_eval_candidates_only_fills_the_cache(
         }
     ]
     golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
-    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts", "--candidates-only"]
+    args = [*EVAL, "--fake", "--golden", str(golden), "--include-drafts", "--candidates-only"]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 0, result.output
     assert "candidates: 1 computed, 0 already cached" in result.output
@@ -761,7 +768,7 @@ def test_cli_eval_resumes_after_an_interruption(
     ]
     golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
     args = [
-        "eval",
+        *EVAL,
         "--fake",
         "--golden",
         str(golden),
@@ -823,3 +830,51 @@ def test_long_question_is_searched_as_typed_and_condensed(data_dir: Path) -> Non
     shared = set(condensed.candidate_scores) & set(plain.candidate_scores)
     assert shared
     assert all(condensed.candidate_scores[c] >= plain.candidate_scores[c] for c in shared)
+
+
+def test_cli_eval_stops_when_free_ram_is_low(data_dir: Path, tmp_path: Path, monkeypatch) -> None:
+    import morocco_legal_rag.utils.memory as memory
+
+    monkeypatch.setenv("DATA_DIR", str(data_dir))
+    monkeypatch.setenv("QDRANT_PATH", str(data_dir / "qdrant"))
+    monkeypatch.setenv("INDEX_DIR", str(data_dir / "index"))
+    monkeypatch.setattr(memory, "available_mb", lambda: 1500.0)
+    golden = tmp_path / "golden.yaml"
+    entry = {
+        "id": "g001",
+        "question": "heures de travail ram guard",
+        "language": "fr",
+        "expected_articles": ["code-du-travail:184"],
+        "key_facts": ["44 heures"],
+        "type": "single",
+    }
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": [entry]}), encoding="utf-8")
+    args = ["eval", "--fake", "--golden", str(golden), "--include-drafts", "--label", "ram"]
+    stopped = CliRunner().invoke(app, [*args, "--out-dir", str(tmp_path)])
+    assert stopped.exit_code == 3
+    assert "free RAM 1,500 MiB < 2048 MiB" in stopped.output
+    rows = data_dir / "cache" / "eval_rows-ram-fake.jsonl"
+    assert len(rows.read_text(encoding="utf-8").splitlines()) == 2  # meta + the finished row
+    guarded_off = CliRunner().invoke(
+        app, [*args, "--out-dir", str(tmp_path), "--min-free-mib", "0"]
+    )
+    assert guarded_off.exit_code == 0, guarded_off.output
+
+
+def test_each_ranking_top_reaches_the_reranker_with_pool_extra(data_dir: Path) -> None:
+    query = "durée normale du travail par semaine"
+    base = Retriever.open(
+        _settings(data_dir, rerank_candidates=2, rerank_pool_extra=0),
+        HashEmbedder(),
+        CountingReranker(),
+    )
+    try:
+        narrow = base.search(query)
+        base.settings = base.settings.model_copy(update={"rerank_pool_extra": 2})
+        wide = base.search(query)
+    finally:
+        base.close()
+    assert len(narrow.candidate_scores) == 2
+    tops = {c for name, r in wide.rankings.items() if name != "fused" for c in r[:2]}
+    assert tops <= set(wide.candidate_scores)
+    assert set(narrow.candidate_scores) <= set(wide.candidate_scores)

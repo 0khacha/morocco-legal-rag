@@ -63,3 +63,20 @@ def test_unimplemented_commands_fail_loudly(command: str) -> None:
     result = CliRunner().invoke(app, [command])
     assert result.exit_code == NOT_IMPLEMENTED_EXIT_CODE
     assert "Not implemented" in result.output
+
+
+def test_the_cli_module_defines_everything_before_running() -> None:
+    # `python -m morocco_legal_rag.cli` runs app() where the __main__ block sits: every
+    # helper must be defined above it.
+    import ast
+    from pathlib import Path
+
+    import morocco_legal_rag.cli as cli
+
+    tree = ast.parse(Path(cli.__file__).read_text(encoding="utf-8"))
+    main_blocks = [
+        i
+        for i, node in enumerate(tree.body)
+        if isinstance(node, ast.If) and "__main__" in ast.dump(node)
+    ]
+    assert main_blocks == [len(tree.body) - 1]

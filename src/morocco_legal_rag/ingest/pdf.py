@@ -115,6 +115,13 @@ class PageText:
         markers: For each line, the footnote numbers whose superscript marker it carries.
         footnotes: Footnotes printed on the page.
         ocr: True if the text came from OCR because the page had no text layer.
+        line_sizes: For each line, its dominant font size (0 when unknown, e.g. OCR).
+        line_extents: For each line, its left and right x coordinates (points).
+        width: Page width in points (0 when unknown).
+        body_size: The document's body font size.
+
+    The layout fields only feed heading detection (:mod:`~.articles`); they never change
+    the text.
     """
 
     page: int
@@ -122,6 +129,10 @@ class PageText:
     markers: list[tuple[str, ...]]
     footnotes: list[Footnote]
     ocr: bool = False
+    line_sizes: list[float] = field(default_factory=list)
+    line_extents: list[tuple[float, float]] = field(default_factory=list)
+    width: float = 0.0
+    body_size: float = 0.0
 
 
 def extract_pages(path: Path, language: Language) -> list[PageText]:
@@ -150,7 +161,11 @@ def extract_pages(path: Path, language: Language) -> list[PageText]:
                 lines = ocr.ocr_page(page, language)
                 result.append(PageText(number, lines, [() for _ in lines], footnotes=[], ocr=True))
             else:
-                result.append(page_from_glyphs(page_glyphs, number, language, body_size))
+                result.append(
+                    page_from_glyphs(
+                        page_glyphs, number, language, body_size, width=page.rect.width
+                    )
+                )
     finally:
         doc.close()
     _join_continued_footnotes(result)
@@ -216,7 +231,7 @@ def _rows(glyphs: Iterable[Glyph]) -> list[_Row]:
 
 
 def page_from_glyphs(
-    stream: list[Glyph], number: int, language: Language, body_size: float
+    stream: list[Glyph], number: int, language: Language, body_size: float, width: float = 0.0
 ) -> PageText:
     """Build a page's text from its glyphs.
 
@@ -225,6 +240,7 @@ def page_from_glyphs(
         number: 1-based page number.
         language: Language of the page.
         body_size: The document's body font size, to tell notes and markers from body text.
+        width: Page width in points, recorded for heading detection.
 
     Returns:
         The page text.
@@ -239,14 +255,25 @@ def page_from_glyphs(
 
     lines: list[str] = []
     markers: list[tuple[str, ...]] = []
+    sizes: list[float] = []
+    extents: list[tuple[float, float]] = []
     pending: list[str] = []  # markers seen above the next body line
     notes: list[list[str]] = []
+
+    def keep(row: _Row, text: str) -> None:
+        nonlocal pending
+        lines.append(text)
+        markers.append(tuple(pending))
+        pending = []
+        sizes.append(row.size)
+        extents.append(
+            (round(min(g.x0 for g in row.glyphs), 1), round(max(g.x1 for g in row.glyphs), 1))
+        )
+
     for row, text in rows:
         if row.size >= small or _ARTICLE_HEADING.match(text):
             # Some headings are typeset in small type in the source: never treat them as notes.
-            lines.append(text)
-            markers.append(tuple(pending))
-            pending = []
+            keep(row, text)
         elif row.baseline > last_body:  # footnote area below the body
             if not notes or _starts_note(text, notes[-1][0]):
                 notes.append([text])
@@ -255,12 +282,19 @@ def page_from_glyphs(
         elif _FOOTNOTE_MARKER.match(text):
             pending.extend(text.split())  # superscript marker: belongs to the line below
         else:
-            lines.append(text)  # small type inside the body that is not a marker
-            markers.append(tuple(pending))
-            pending = []
+            keep(row, text)  # small type inside the body that is not a marker
     if pending and markers:
         markers[-1] = (*markers[-1], *pending)
-    return PageText(number, lines, markers, [_footnote(n) for n in notes])
+    return PageText(
+        number,
+        lines,
+        markers,
+        [_footnote(n) for n in notes],
+        line_sizes=sizes,
+        line_extents=extents,
+        width=round(width, 1),
+        body_size=body_size,
+    )
 
 
 def _starts_note(text: str, previous_note: str) -> bool:

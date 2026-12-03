@@ -1,0 +1,34 @@
+# Law 09-08: how its PDFs differ from the Code du travail defaults (ingest/profile.py).
+fr_headings_ignore_case: true   # "CHAPITRE IV", "SECTION"
+fr_extra_ordinals: [première]   # "Section première"
+# Both PDFs print, in their footnotes, excerpts of decree 2-09-165 (and of a decision of the
+# Prime Minister) introduced by a small-type, left/right-margin "Article 34:" / "المادة 34".
+# Those are not headings of the law: rejected when two signals agree, and dropped.
+heading_rules:
+  enabled: true
+  min_size_ratio: 1.0
+  center_tolerance: 0.15
+  reject_when: 2
+  allow_colon: true
+  drop_rejected: true
+# Footnotes such as "Voir article 34 du décret n° 2-09-165" link the article to the decree;
+# the quoted excerpt after the reference is cut from the note.
+related:
+  - law_id: decret-2-09-165
+    note_patterns:
+      # "2-09.165" also occurs (a misprint); "articles 2 et 3" / "المادتين 2 و3" name two.
+      fr: 'articles?\s+(?P<nums>(?:premier|\d+)(?:\s*(?:,|et)\s*\d+)*)\s+du\s+décret\s+n°\s*2[-.]09[-.]165'
+      ar: '(?:المادة|المادتين|المواد)\s+(?P<nums>(?:\d+|الأولى)(?:\s*(?:،|,|و)\s*\d+)*)\s+من\s+المرسوم\s+(?:رقم\s+)?2[.-]09[.-]165'
+    trim_notes: true
+  # Excerpts of a decision of the Prime Minister (not indexed): trimmed, not linked.
+  - law_id: decision-3-33-11
+    note_patterns:
+      fr: '(?i)articles?\s+(?:n°\s*)?(?P<nums>\d+(?:\s*(?:,|et)\s*\d+)*)\s+de\s+la\s+décision\s+(?:du\s+Premier\s+ministre\s+)?n°\s*3-33-11'
+      ar: 'المادة\s+(?P<num>\d+)\s+من\s+مقرر\s+الوزير\s+الأول'
+    trim_notes: true
+    link: false
+# Outdated-French flags: only footnotes about this law count (not those citing the penal
+# code, or law 2-00 whose article 11 this law amends).
+amendments:
+  scope: this_law
+  this_law: ['09\.08', '08\.09', '09-08', '1\.09\.15']

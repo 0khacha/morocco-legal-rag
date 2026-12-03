@@ -161,6 +161,7 @@ def test_committed_golden_batch_one_is_balanced() -> None:
     batch = golden.batch(1)
     types = [e.type for e in batch]
     assert types.count("multi_article") >= 2
-    assert types.count("no_answer") >= 2
+    # g020 became answerable in phase 7 (the Code de la famille is indexed): one left, g019.
+    assert types.count("no_answer") >= 1
     assert types.count("named_article") >= 2
     assert sum(e.language == "darija" for e in batch) >= 2

@@ -390,3 +390,25 @@ def test_arabic_answer_gets_no_extra_sources() -> None:
     )
     answer, _ = ask("ما هي مدة الشغل؟", retriever)
     assert [s.language for s in answer.sources] == [Language.AR]
+
+
+def test_mock_french_answer_from_an_arabic_only_excerpt_passes_enforcement() -> None:
+    # A French question answered from an Arabic-only text (decree 2-09-165): the Arabic law
+    # title must not end up in the French prose.
+    decree = Excerpt(
+        1, "decret-2-09-165:ar:art-9:p01", Language.AR, "9", "مرسوم رقم 2.09.165", HOURS_AR
+    )
+    request = build_request("Question ?", [decree], Language.FR)
+    raw = MockLLM().generate(request)
+    checked = check_output(raw, [decree], Language.FR)
+    assert checked.ok, checked.violations
+    assert "Selon le texte arabe de l'article 9" in raw
+
+
+def test_prompt_forbids_computing_amounts_and_estate_distributions() -> None:
+    request = build_request(
+        "Mon père est décédé : combien revient à chacun ?", excerpts(), Language.FR
+    )
+    assert "inheritance shares" in request.system
+    assert "never compute a final amount" in request.system
+    assert "distribution of an estate" in request.system

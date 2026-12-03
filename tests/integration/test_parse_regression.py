@@ -105,6 +105,13 @@ def test_code_du_travail_chunks_are_byte_identical(
         assert digest[key] == baseline[key], key
 
 
+def test_code_du_travail_has_no_letter_split_from_its_word(articles: list[Article]) -> None:
+    from morocco_legal_rag.ingest.checks import isolated_arabic_letters
+
+    found = {a.article_number: isolated_arabic_letters(a.text_ar or "") for a in articles}
+    assert {n: hits for n, hits in found.items() if hits} == {}
+
+
 if __name__ == "__main__" and "--write" in sys.argv:
     parsed = _articles()
     values = {**article_digest(parsed), **chunk_digest(parsed)}

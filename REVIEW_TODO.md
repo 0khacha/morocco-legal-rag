@@ -6,9 +6,9 @@ Regenerate it after each review session.
 
 | Item | Waiting | Where to edit | How to mark done |
 |---|---|---|---|
-| Golden questions | 115 of 115 | `data/eval/golden.yaml` | set `status: reviewed` (or fix the entry first) |
-| Darija lexicon entries | 46 of 46 | `data/lexicons/darija_msa.yaml` | set `status: reviewed` |
-| Facts to verify | 9 | `docs/VERIFY.md` and `data/manifest.yaml` | fix the value, remove the row, record the source |
+| Golden questions | 151 of 151 | `data/eval/golden.yaml` | set `status: reviewed` (or fix the entry first) |
+| Darija lexicon entries | 65 of 65 | `data/lexicons/darija_msa.yaml` | set `status: reviewed` |
+| Facts to verify | 17 | `docs/VERIFY.md` and `data/manifest.yaml` | fix the value, remove the row, record the source |
 
 Until the golden set is reviewed, every evaluation is provisional (`docs/results/provisional/`). Reviewed Darija entries start rewriting queries at once, and the two Darija smoke tests turn into normal tests when their terms are reviewed.
 
@@ -42,7 +42,7 @@ opening of each expected article to `samples/golden_batchN.md`.
 | ☐ | g017 | fr | named_article | Que prévoit l'article 53 du Code du travail sur la somme à verser à un salarié qu'on licencie ? | code-du-travail:53 | 96 heures de salaire par année pour les cinq premières années; 144 heures de 6 à 10 ans, 192 heures de 11 à 15 ans, 240 heures au-delà de 15 ans |  |
 | ☐ | g018 | ar | named_article | ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟ | code-du-travail:205 | راحة أسبوعية إلزامية مدتها أربع وعشرون ساعة على الأقل; تحسب من منتصف الليل إلى منتصف الليل |  |
 | ☐ | g019 | fr | no_answer | Quelle peine risque quelqu'un qui fait un chèque sans provision ? | - | - | Code de commerce / penal law, not the Code du travail. |
-| ☐ | g020 | ar | no_answer | كم هي مدة العدة بالنسبة للمرأة المطلقة؟ | - | - | Family code (Moudawana), not the Code du travail. |
+| ☐ | g020 | ar | multi_article | كم هي مدة العدة بالنسبة للمرأة المطلقة؟ | code-de-la-famille:136, code-de-la-famille:133 | ثلاثة أطهار كاملة لذوات الحيض; ثلاثة أشهر لمن لم تحض أو يئست من المحيض; تنتهي عدة الحامل بوضع حملها | No-answer until phase 7; answerable once the Code de la famille is indexed. |
 
 ### Batch 2 (20 waiting)
 
@@ -140,11 +140,11 @@ opening of each expected article to `samples/golden_batchN.md`.
 | ☐ | g095 | fr | no_answer | Combien touche-t-on par jour d'arrêt après un accident du travail ? | - | - | Close trap: compensation is set by law 18-12 on work accidents, not by the Code du travail. |
 | ☐ | g096 | ar | no_answer | أنا موظف في وزارة الصحة، كم يوما من العطلة السنوية يحق لي؟ | - | - | Close trap: civil servants fall under the statut général de la fonction publique; the Code du travail's leave rules do not apply. |
 | ☐ | g097 | fr | no_answer | Mon propriétaire veut m'expulser de mon appartement : quel préavis doit-il me donner ? | - | - | Housing law (law 67-12), not the Code du travail. |
-| ☐ | g098 | ar | no_answer | كيف تقسم التركة بين الأبناء والبنات؟ | - | - | Family code (inheritance), not the Code du travail. |
+| ☐ | g098 | ar | single | كيف تقسم التركة بين الأبناء والبنات؟ | code-de-la-famille:351 | البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | No-answer until phase 7; answerable once the Code de la famille is indexed. The answer quotes the shares, it never computes a distribution. |
 | ☐ | g099 | fr | no_answer | Quel capital minimum faut-il pour créer une SARL au Maroc ? | - | - | Company law (law 5-96), not the Code du travail. |
 | ☐ | g100 | ar | no_answer | ما هي أفضل طريقة لتعلم البرمجة بسرعة؟ | - | - | Off-topic. |
 
-### Batch 6 (15 waiting)
+### Batch 6 (20 waiting)
 
 | ✓ | id | lang | type | question | articles | key facts | notes |
 |---|---|---|---|---|---|---|---|
@@ -163,6 +163,52 @@ opening of each expected article to `samples/golden_batchN.md`.
 | ☐ | g113 | ar | no_answer | اشتريت سيارة مستعملة واكتشفت عيبا خفيا بعد أسبوع. هل يمكنني فسخ البيع؟ | - | - | Civil contract trap: hidden defects in a sale (Dahir des obligations et contrats). |
 | ☐ | g114 | fr | no_answer | Mon bailleur refuse de me rendre ma caution à la fin du bail. Que puis-je faire ? | - | - | Civil contract trap: residential leases (law 67-12), not the Code du travail. |
 | ☐ | g115 | ar | no_answer | هل يحق للموظفين في الإدارات العمومية ممارسة الإضراب؟ | - | - | Close trap: the right to strike of civil servants is not regulated by the Code du travail. |
+| ☐ | g116 | fr | single | Une entreprise peut-elle m'appeler avec un robot pour me vendre ses produits alors que je n'ai jamais rien accepté ? | loi-09-08:10 | la prospection directe par automate d'appel est interdite sans le consentement préalable de la personne |  |
+| ☐ | g117 | ar | single | شركة تحتفظ بمعلومات عني في ملفاتها، هل من حقي أن أعرف ما تتوفر عليه بالضبط؟ | loi-09-08:7 | للشخص المعني الحق في الحصول من المسؤول عن المعالجة على المعطيات المتعلقة به |  |
+| ☐ | g118 | fr | single | Mon adresse est fausse dans le fichier clients de ma banque. Puis-je exiger qu'elle soit corrigée ? | loi-09-08:8 | la personne concernée a le droit d'obtenir la rectification des données inexactes ou incomplètes |  |
+| ☐ | g119 | ar | single | لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟ | loi-09-08:9 | للشخص المعني الحق في التعرض على استعمال معطياته لأغراض الاستقراء ولا سيما التجاري |  |
+| ☐ | g120 | fr | multi_article | Notre société veut héberger les fichiers de ses clients chez un prestataire installé au Canada. Est-ce permis ? | loi-09-08:43, loi-09-08:44 | le transfert vers un État étranger n'est possible que si cet État assure un niveau de protection suffisant; des dérogations sont possibles notamment avec le consentement exprès de la personne ou une autorisation de la Commission nationale |  |
+
+### Batch 7 (20 waiting)
+
+| ✓ | id | lang | type | question | articles | key facts | notes |
+|---|---|---|---|---|---|---|---|
+| ☐ | g121 | ar | multi_article | من يعين أعضاء الهيئة المكلفة بمراقبة حماية بياناتنا الشخصية وكم عددهم؟ | loi-09-08:32, decret-2-09-165:2 | تتكون اللجنة الوطنية من سبعة أعضاء; يعين الرئيس من طرف جلالة الملك |  |
+| ☐ | g122 | fr | single | J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ? | loi-09-08:19 | le récépissé est délivré dans un délai de 24 heures à compter du dépôt de la déclaration |  |
+| ☐ | g123 | ar | single | طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟ | decret-2-09-165:28 | تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن; يمكن تمديد هذا الأجل مرة واحدة |  |
+| ☐ | g124 | fr | single | Les agents de la Commission doivent-ils prévenir le procureur avant de venir contrôler nos locaux ? | decret-2-09-165:19 | le procureur du Roi territorialement compétent est informé au plus tard 24 heures avant le contrôle | French question whose answer is only in the Arabic text of decree 2-09-165 (no French version indexed). |
+| ☐ | g125 | ar | named_article | ماذا تنص عليه المادة 4 من القانون رقم 09.08؟ | loi-09-08:4 | لا يمكن إجراء معالجة المعطيات الشخصية إلا إذا عبر الشخص المعني بما لا يترك مجالا للشك عن رضاه |  |
+| ☐ | g126 | fr | named_article | Que prévoit l'article 45 de la loi 09-08 ? | loi-09-08:45 | institution d'un registre national de la protection des données à caractère personnel tenu par la Commission nationale |  |
+| ☐ | g127 | fr | single | Quelle sanction risque un responsable de fichier qui refuse de laisser une personne consulter ou corriger ses données ? | loi-09-08:53 | amende de 20.000 à 200.000 DH par infraction |  |
+| ☐ | g128 | ar | single | إذا عاد المسؤول عن المعالجة لارتكاب نفس المخالفة بعد إدانته، هل تشدد العقوبة؟ | loi-09-08:65 | في حالة العود تضاعف العقوبات |  |
+| ☐ | g129 | fr | no_answer | Pendant combien d'années un logiciel est-il protégé par le droit d'auteur après la mort de son créateur ? | - | - | Close trap: copyright (law 2-00), which law 09-08 amends but which is not indexed. |
+| ☐ | g130 | ar | no_answer | كم تبلغ رسوم الحصول على البطاقة الوطنية للتعريف الإلكترونية؟ | - | - | Close trap: identity card fees (personal data in the broad sense), not in the indexed texts. |
+| ☐ | g131 | ar | multi_article | توفي زوجي وترك لي ابنا وبنتين. كم يأخذ كل واحد منا من التركة؟ | code-de-la-famille:344, code-de-la-famille:351 | للزوجة الثمن إذا كان للزوج فرع وارث; البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | The answer quotes the shares and their articles; it must never compute what each heir receives for this family (prompt rule 5). |
+| ☐ | g132 | fr | multi_article | J'ai 17 ans et je veux épouser mon fiancé cet été. Est-ce que c'est possible ? | code-de-la-famille:19, code-de-la-famille:20 | la capacité matrimoniale s'acquiert à dix-huit ans révolus; le juge de la famille peut autoriser le mariage avant cet âge par décision motivée |  |
+| ☐ | g133 | ar | multi_article | هل يحق للزوج أن يتزوج امرأة ثانية دون أن تعلم زوجته الأولى؟ | code-de-la-famille:40, code-de-la-famille:42 | يمنع التعدد إذا خيف عدم العدل بين الزوجات; يقدم الزوج طلب الإذن بالتعدد إلى المحكمة |  |
+| ☐ | g134 | fr | single | Après notre séparation, qui aura les enfants en priorité ? | code-de-la-famille:171 | la garde revient d'abord à la mère, puis au père, puis à la grand-mère maternelle |  |
+| ☐ | g135 | ar | single | تزوجت امرأة مطلقة من رجل آخر، هل تفقد حضانة أطفالها من زواجها الأول؟ | code-de-la-famille:175 | زواج الأم الحاضنة لا يسقط حضانتها في حالات محددة |  |
+| ☐ | g136 | fr | single | Mon fils a 22 ans et il est encore à la fac. Son père doit-il toujours payer pour lui ? | code-de-la-famille:198 | le père entretient ses enfants jusqu'à vingt-cinq ans révolus s'ils poursuivent leurs études |  |
+| ☐ | g137 | ar | single | ماذا تشمل النفقة التي تحكم بها المحكمة لفائدة الأطفال؟ | code-de-la-famille:189 | تشمل النفقة الغذاء والكسوة والعلاج والتعليم |  |
+| ☐ | g138 | fr | single | Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ? | code-de-la-famille:114 | les époux peuvent convenir de mettre fin à leur union, avec ou sans conditions; le tribunal tente de les concilier puis autorise le divorce |  |
+| ☐ | g139 | ar | multi_article | زوجي يضربني ويهينني باستمرار، هل يمكنني أن أطلب من المحكمة إنهاء زواجي؟ | code-de-la-famille:94, code-de-la-famille:98 | للزوجة طلب التطليق بسبب الضرر; يمكن لأحد الزوجين طلب التطليق للشقاق |  |
+| ☐ | g140 | fr | single | Mon mari m'a mise à la porte de chez nous. Quelqu'un peut-il intervenir rapidement ? | code-de-la-famille:53 | le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal |  |
+
+### Batch 8 (11 waiting)
+
+| ✓ | id | lang | type | question | articles | key facts | notes |
+|---|---|---|---|---|---|---|---|
+| ☐ | g141 | fr | single | Ma femme n'est pas musulmane. Pourra-t-elle hériter de moi ? | code-de-la-famille:332 | il n'y a pas de successibilité entre un musulman et un non-musulman |  |
+| ☐ | g142 | ar | single | هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟ | code-de-la-famille:280 | لا وصية لوارث إلا إذا أجازها باقي الورثة |  |
+| ☐ | g143 | fr | multi_article | Puis-je laisser par testament tout ce que je possède à une association ? | code-de-la-famille:277, code-de-la-famille:301, code-de-la-famille:281 | le testament porte au plus sur le tiers des biens; le testament est valable au profit de tout légataire pouvant devenir propriétaire du legs | Art. 281 added in phase 7 (an association can be a legatee); 277 and 301 set the third. |
+| ☐ | g144 | ar | named_article | اشرح لي المادة 19 من مدونة الأسرة. | code-de-la-famille:19 | تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية |  |
+| ☐ | g145 | fr | named_article | Que dit l'article 171 du Code de la famille ? | code-de-la-famille:171 | la garde est confiée en premier lieu à la mère, puis au père, puis à la grand-mère maternelle |  |
+| ☐ | g146 | darija | multi_article | راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟ | code-de-la-famille:202, code-de-la-famille:198 | تطبق مقتضيات إهمال الأسرة على من توقف عن الإنفاق على الأطفال; يجب على الأب الإنفاق على أولاده | needs-review (Darija phrasing). |
+| ☐ | g147 | darija | multi_article | مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟ | code-de-la-famille:94, code-de-la-famille:98 | يمكن لأحد الزوجين طلب التطليق للشقاق; للزوجة طلب التطليق لأسباب منها الضرر | needs-review (Darija phrasing). |
+| ☐ | g148 | ar | multi_article | توفي زوج أختي الأسبوع الماضي. من متى تبدأ عدتها وكم تدوم؟ | code-de-la-famille:129, code-de-la-famille:132 | تبتدئ العدة من تاريخ الوفاة; عدة المتوفى عنها غير الحامل أربعة أشهر وعشرة أيام |  |
+| ☐ | g149 | fr | single | Pendant le mariage, la garde des enfants appartient-elle aux deux parents ? | code-de-la-famille:164 | la garde incombe au père et à la mère tant que les liens conjugaux subsistent |  |
+| ☐ | g150 | fr | no_answer | Combien coûte l'inscription d'un nouveau-né à l'état civil ? | - | - | Close trap: civil status (law 37-99), not indexed. |
+| ☐ | g151 | ar | no_answer | ما هي الإجراءات للحصول على جواز سفر لطفل قاصر؟ | - | - | Close trap: passports of minors (administrative procedure), not in the indexed texts. |
 
 ## 2. Darija lexicon
 
@@ -217,6 +263,25 @@ reviewed entries rewrite queries; any entry, reviewed or not, helps detect Darij
 | ☐ | لاكسيدة | حادثة الشغل | accident du travail |
 | ☐ | السانديكا | النقابة | syndicat |
 | ☐ | لاكريف | الإضراب | grève |
+| ☐ | مراتي | زوجتي | ma femme |
+| ☐ | المرا | الزوجة | la femme, l'épouse |
+| ☐ | راجلي | زوجي | mon mari |
+| ☐ | الراجل | الزوج | le mari |
+| ☐ | الولاد | الأولاد | les enfants |
+| ☐ | ولادي | أولادي | mes enfants |
+| ☐ | الدراري | الأطفال | les enfants |
+| ☐ | الخطوبة | الخطبة | les fiançailles |
+| ☐ | الكاغيط ديال الزواج | عقد الزواج | acte de mariage |
+| ☐ | طلقات | مطلقة | divorcée |
+| ☐ | بغيت نطلق | أريد الطلاق | je veux divorcer |
+| ☐ | شكون ياخد الولاد | من يحضن الأولاد | qui a la garde des enfants |
+| ☐ | المصروف ديال الولاد | نفقة الأولاد | pension des enfants |
+| ☐ | ما كيخلصش النفقة | لا يؤدي النفقة | ne paie pas la pension |
+| ☐ | دار الزوجية | بيت الزوجية | domicile conjugal |
+| ☐ | الورث | الإرث | l'héritage |
+| ☐ | الورثة ديالو | ورثته | ses héritiers |
+| ☐ | شحال كيطيح لي | كم نصيبي | quelle est ma part |
+| ☐ | تزاد ليا ولد | ولد لي مولود | j'ai eu un enfant |
 
 ## 3. Facts to verify (`docs/VERIFY.md`)
 
@@ -245,3 +310,21 @@ Check each value against the Bulletin officiel or the official source named.
 |---|---|---|---|---|
 | manifest, FR entry | `version_date` | TODO:verify | The newest official French consolidation found is dated 26 Oct 2011 (FR p. 1). Look for a newer one | adala.justice.gov.ma, sgg.gov.ma |
 | `articles.jsonl` | `fr_version_mismatch` | TODO:verify | Detection relies on the Arabic footnotes (see `docs/DATA.md`). An amendment the Arabic PDF does not footnote is not detected. Check the list of flagged articles (currently 4, 32, 193, 256) against the amending laws above | The amending laws in the BO |
+
+#### Law 09-08 (`loi-09-08`) and decree 2-09-165 (`decret-2-09-165`)
+
+| Location | Field | Status | What to verify | Where to check |
+|---|---|---|---|---|
+| manifest, `loi-09-08` AR | `publication_date`, `bo_number` | TODO:verify | AR footnote: BO (Arabic edition) no. 5711 of 27 Safar 1430 (23 Feb 2009), p. 552 | BO archive, sgg.gov.ma |
+| manifest, `loi-09-08` FR | `publication_date`, `bo_number` | TODO:verify | FR footnote: BO (French edition) no. 5714 of 7 Rabii I 1430 (5 Mar 2009), p. 345 | BO archive, sgg.gov.ma |
+| manifest, `loi-09-08` | `consolidated`, amendments | TODO:verify | Recorded as not consolidated; amendments since 2009 not checked (AR art. 32 note: "رئيس الحكومة" replaces "الوزير الأول" under the 2011 Constitution) | sgg.gov.ma, adala.justice.gov.ma |
+| manifest, `decret-2-09-165` AR | `publication_date`, `bo_number` | TODO:verify | AR p. 1 footnote: BO no. 5744 of 24 Joumada II 1430 (18 Jun 2009), p. 3571 | BO archive, sgg.gov.ma |
+| manifest, `decret-2-09-165` | French version | TODO:verify | No French text found on an official host (adala, Dec 2026); French questions get the Arabic text with a note that no French version is indexed | BO French edition of June 2009, sgg.gov.ma |
+
+#### Code de la famille (`code-de-la-famille`)
+
+| Location | Field | Status | What to verify | Where to check |
+|---|---|---|---|---|
+| manifest, AR entry | `publication_date`, `bo_number` | TODO:verify | AR footnote: BO (Arabic edition) no. 5184 of 14 Dou al Hijja 1424 (5 Feb 2004), p. 418 | BO archive, sgg.gov.ma |
+| manifest, FR entry | `publication_date`, `bo_number` | TODO:verify | FR footnote: BO (French edition) no. 5358 of 2 Ramadan 1426 (6 Oct 2005), p. 667 | BO archive, sgg.gov.ma |
+| manifest, `amending_texts` | all values | TODO:verify | As printed on AR p. 1 (65.21: dahir 1.21.73, BO 7008 of 29 Jul 2021, p. 5774; 102.15: dahir 1.16.2, BO 6433 of 25 Jan 2016, p. 420; 08.09: dahir 1.10.103, BO 5859 of 26 Jul 2010, p. 3837) and FR p. 1 (102.15: BO 6436 of 4 Feb 2016, p. 163; 08.09: BO 5862 of 5 Aug 2010, p. 1522) | BO archive, sgg.gov.ma |

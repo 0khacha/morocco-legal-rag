@@ -25,11 +25,13 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Literal
 
+from morocco_legal_rag.article_ref import split_article_key
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.generate.enforce import Checked, CheckedParagraph, check_output
 from morocco_legal_rag.generate.llm import Excerpt, LLMProvider
 from morocco_legal_rag.generate.prompt import build_request, retry_request
 from morocco_legal_rag.generate.scope import Scope, ScopeMatch
+from morocco_legal_rag.retrieve.laws import FrenchName, load_french_names, load_personal_case
 from morocco_legal_rag.retrieve.search import Retriever, SearchResult
 from morocco_legal_rag.schemas import Chunk, Language
 
@@ -71,6 +73,10 @@ MESSAGES: dict[str, dict[Language, str]] = {
         "Articles les plus proches :",
         Language.AR: "لا تسمح المواد التي تم العثور عليها بالإجابة عن هذا السؤال. المواد الأقرب:",
     },
+    "personal_case": {
+        Language.FR: "Pour une situation personnelle, un avocat ou un adoul peut vous conseiller.",
+        Language.AR: "لحالة شخصية، يمكن استشارة محام أو عدل.",
+    },
     "disclaimer": {
         Language.FR: "Information juridique générale, pas un avis juridique. Seul le texte "
         "publié au Bulletin officiel fait foi.",
@@ -94,6 +100,7 @@ class Source:
     printed_quote: str | None
     stale_french: bool
     authoritative_for: str | None = None  # the French chunk this Arabic text backs
+    see_also_for: str | None = None  # the cited chunk this related article is listed for
 
 
 @dataclass(frozen=True)
@@ -131,6 +138,7 @@ class Answer:
     retrieval: SearchResult | None = None
     disclaimer: str = ""
     scope_domain: str | None = None  # the out-of-scope domain, for an out_of_scope refusal
+    personal_note: str | None = None  # divorce, custody, inheritance: see a lawyer or adoul
 
 
 def answer_language(question: str, is_darija: bool) -> Language:
@@ -152,6 +160,8 @@ class Answerer:
         self.llm = llm
         self._language = Language.AR
         self.laws = indexed_laws(retriever)
+        self.french_names = load_french_names(settings.law_aliases)
+        self.personal_case = load_personal_case(settings.law_aliases)
         path = settings.scope_file
         self.scope = Scope.load(path, set(self.laws)) if path and path.is_file() else None
 
@@ -198,7 +208,7 @@ class Answerer:
             kind: RefusalKind = "rephrase" if result.darija.is_darija else "not_found"
             return self._refuse(answer, kind, [])
 
-        excerpts = _excerpts([h.chunk for h in result.hits])
+        excerpts = _excerpts([h.chunk for h in result.hits], self.french_names)
         request = build_request(question, excerpts, language)
         for attempt in range(1, MAX_ATTEMPTS + 1):
             raw = self.llm.generate(request)
@@ -260,7 +270,72 @@ class Answerer:
                 answer.warnings.append(_stale_warning(source, answer.answer_language))
         if answer.answer_language is Language.FR:
             self._add_arabic_counterparts(answer)
+        self._add_see_also(answer)
+        if answer.answer_language is Language.FR:
+            self._note_no_french(answer)
+        if self._cites_personal_case(answer):
+            answer.personal_note = MESSAGES["personal_case"][answer.answer_language]
         return answer
+
+    def _cites_personal_case(self, answer: Answer) -> bool:
+        """An answer quotes an article from a sensitive part (divorce, custody, inheritance)."""
+        for source in answer.sources:
+            if source.printed_quote is None:
+                continue  # listed, not cited
+            meta = self.retriever.chunks[source.chunk_id].metadata
+            headings = self.personal_case.get(meta.law_id, [])
+            if any(h.startswith(p) for h in meta.hierarchy_path_ar for p in headings):
+                return True
+        return False
+
+    def _add_see_also(self, answer: Answer) -> None:
+        """List the related articles (e.g. decree articles) of every cited article.
+
+        "See also" only: no quote and no claim, like the Arabic counterpart of a French
+        source. The text in the answer language is listed when there is one, else Arabic.
+        """
+        listed = {s.chunk_id for s in answer.sources}
+        for source in [s for s in answer.sources if s.see_also_for is None]:
+            for key in self.retriever.chunks[source.chunk_id].metadata.related_ids:
+                chunk = self._related_chunk(key, answer.answer_language)
+                if chunk is None or chunk.chunk_id in listed:
+                    continue
+                listed.add(chunk.chunk_id)
+                answer.sources.append(
+                    replace(
+                        self._source(len(answer.sources) + 1, _excerpts([chunk])[0], None),
+                        see_also_for=source.chunk_id,
+                    )
+                )
+
+    def _related_chunk(self, key: str, language: Language) -> Chunk | None:
+        """The first part of related article ``key`` (law:number), in ``language`` if indexed."""
+        law_id, number = split_article_key(key)
+        parts = [
+            c
+            for c in self.retriever.chunks.values()
+            if c.metadata.law_id == law_id and c.metadata.article_number == number
+        ]
+        parts.sort(key=lambda c: (c.metadata.language is not language, c.part))
+        return parts[0] if parts else None
+
+    def _note_no_french(self, answer: Answer) -> None:
+        """A French answer citing a text that has no indexed French version says so."""
+        with_french = {
+            c.metadata.law_id
+            for c in self.retriever.chunks.values()
+            if c.metadata.language is Language.FR
+        }
+        noted: set[str] = set()
+        for source in answer.sources:
+            law_id = self.retriever.chunks[source.chunk_id].metadata.law_id
+            if law_id in with_french or law_id in noted:
+                continue
+            noted.add(law_id)
+            title = self.laws.get(law_id, {}).get("fr", law_id)
+            answer.warnings.append(
+                f"Aucune version française de « {title} » n'est indexée : le texte arabe est cité."
+            )
 
     def _add_arabic_counterparts(self, answer: Answer) -> None:
         """List the Arabic text of every cited French article, as the authoritative text.
@@ -317,8 +392,9 @@ class Answerer:
         )
 
 
-def _excerpts(chunks: list[Chunk]) -> list[Excerpt]:
+def _excerpts(chunks: list[Chunk], names: dict[str, FrenchName] | None = None) -> list[Excerpt]:
     unique = list({c.chunk_id: c for c in chunks}.values())[:MAX_EXCERPTS]
+    names = names or {}
     return [
         Excerpt(
             number=i,
@@ -330,20 +406,39 @@ def _excerpts(chunks: list[Chunk]) -> list[Excerpt]:
             or c.metadata.law_id,
             text=c.text,
             stale_french=c.metadata.language is Language.FR and c.metadata.fr_version_mismatch,
+            law_of_fr=names[c.metadata.law_id].of if c.metadata.law_id in names else None,
         )
         for i, c in enumerate(unique, start=1)
     ]
 
 
+UNKNOWN_VERSION = {
+    Language.FR: "date de version non vérifiée",
+    Language.AR: "تاريخ النسخة غير مؤكد",
+}
+
+
+def version_label(version_date: date | str | None, language: Language) -> str:
+    """How an answer shows a text's version date: "version du 2026-07-16" / "صيغة 2026-07-16".
+
+    A date that is unknown or not verified yet (``TODO:verify`` in the manifest) is never
+    shown as such: the answer says the version date is not verified.
+    """
+    if not isinstance(version_date, date):
+        return UNKNOWN_VERSION[language]
+    return f"صيغة {version_date}" if language is Language.AR else f"version du {version_date}"
+
+
 def _stale_warning(source: Source, language: Language) -> str:
+    version = version_label(source.version_date, language)
     if language is Language.AR:
         return (
-            f"تنبيه: النص الفرنسي للمادة {source.article_number} (صيغة {source.version_date}) "
+            f"تنبيه: النص الفرنسي للمادة {source.article_number} ({version}) "
             "قد لا يتضمن التعديلات اللاحقة؛ النص العربي هو المعتمد."
         )
     return (
-        f"Attention : le texte français de l'article {source.article_number} (version du "
-        f"{source.version_date}) peut ne pas intégrer les modifications ultérieures ; le texte "
+        f"Attention : le texte français de l'article {source.article_number} ({version}) "
+        "peut ne pas intégrer les modifications ultérieures ; le texte "
         "arabe fait foi."
     )
 
@@ -352,14 +447,13 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
     """Markdown rendering of an answer, with sources and warnings."""
     is_ar = answer.answer_language is Language.AR
     labels = (
-        {"q": "السؤال", "a": "الجواب", "s": "المصادر", "w": "تنبيهات", "v": "صيغة"}
+        {"q": "السؤال", "a": "الجواب", "s": "المصادر", "w": "تنبيهات"}
         if is_ar
         else {
             "q": "Question",
             "a": "Réponse",
             "s": "Sources",
             "w": "Avertissements",
-            "v": "version du",
         }
     )
     lines = [f"**{labels['q']}:** {answer.question}", "", f"**{labels['a']}:**", ""]
@@ -382,8 +476,11 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
             article = f"المادة {s.article_number}" if is_ar else f"article {s.article_number}"
             if s.authoritative_for is not None:
                 lang = "النص العربي المعتمد" if is_ar else "texte arabe, qui fait foi"
+            if s.see_also_for is not None:
+                lang = f"{'انظر أيضا' if is_ar else 'voir aussi'}, {lang}"
             line = (
-                f"{s.number}. {s.law_title}, {article} ({lang}, {labels['v']} {s.version_date}, "
+                f"{s.number}. {s.law_title}, {article} ({lang}, "
+                f"{version_label(s.version_date, answer.answer_language)}, "
                 f"{pages}) `{s.chunk_id}`"
             )
             if s.stale_french:
@@ -392,6 +489,8 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
             if s.printed_quote:
                 lines.append(f"   > {s.printed_quote}")
         lines.append("")
+    if answer.personal_note:
+        lines += [answer.personal_note, ""]
     lines += [f"_{answer.disclaimer}_", ""]
     if verbose:
         r = answer.retrieval

@@ -297,6 +297,7 @@ def _chunk(
         page_end=max(page_start, page_end),
         ocr=article.ocr_ar if is_ar else article.ocr_fr,
         fr_version_mismatch=article.fr_version_mismatch,
+        related_ids=list(article.related_ids),
     )
     return Chunk(
         chunk_id=chunk_ids[index],

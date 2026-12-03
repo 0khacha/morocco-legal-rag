@@ -15,7 +15,7 @@ Metrics (answerable = every type but ``no_answer``):
 * Citation accuracy: cited articles (in answered, answerable questions) that are expected.
 * Key-fact coverage: key facts whose content words are mostly (>= 60 %) in the printed
   quotes of the answer. A lexical proxy, not a faithfulness judge (that needs a real model,
-  phase 9); with MockLLM, which quotes one sentence, it is a lower bound.
+  phase 10); with MockLLM, which quotes one sentence, it is a lower bound.
 
 Only reviewed golden entries are used unless drafts are included; a run with drafts or with
 the unreviewed Darija lexicon is provisional, and its report says so at the top.
@@ -27,7 +27,7 @@ import hashlib
 import json
 import statistics
 from collections.abc import Callable, Iterable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -190,15 +190,36 @@ def evaluate_entry(
     return row
 
 
+def relabel(row: EvalRow, entry: GoldenEntry) -> EvalRow:
+    """A saved row with the entry's current labels, and the ranks they give.
+
+    Retrieval and answers do not depend on the labels, so a label fix (an expected article
+    added or removed) needs no new reranking.
+    """
+    expected = list(entry.expected_articles)
+    return replace(
+        row,
+        expected=expected,
+        type=entry.type,
+        status=entry.status,
+        language=entry.language,
+        ranks={k: first_rank(v, expected) for k, v in row.articles.items()},
+        key_facts_total=len(entry.key_facts),
+    )
+
+
 def make_row(entry: GoldenEntry, result: SearchResult, answer: Answer) -> EvalRow:
     """The row for one question from its search result and answer."""
     articles = _stage_articles(result)
     lookup_ids = {h.chunk.chunk_id for h in result.hits if h.lookup}
     fused = [c for c in result.rankings.get("fused", []) if c not in lookup_ids]
     candidates = [c for c in fused if c in result.candidate_scores]
+    # Law-qualified, like the expected articles ("code-de-la-famille:171").
     cited = list(
         dict.fromkeys(
-            answer.sources[n - 1].article_number for p in answer.paragraphs for n in p.sources
+            chunk_article_key(answer.sources[n - 1].chunk_id)
+            for p in answer.paragraphs
+            for n in p.sources
         )
     )
     quoted = " ".join(q for p in answer.paragraphs for q in p.quotes)
@@ -273,6 +294,28 @@ def metrics(rows: list[EvalRow]) -> dict[str, float | int | None]:
     for stage, _ in STAGES_COMPARED:
         out[f"recall@5_{stage}"] = _share([r.recall(stage) for r in answerable])
     return out
+
+
+def citation_breakdown(rows: list[EvalRow]) -> dict[str, int]:
+    """Why cited articles (in answered, answerable questions) are not expected ones."""
+    out = {"cited": 0, "expected": 0, "expected_lower_in_top5": 0, "expected_not_in_top5": 0}
+    for row in rows:
+        if not row.answerable or row.refused:
+            continue
+        for article in row.cited:
+            out["cited"] += 1
+            if article in row.expected:
+                out["expected"] += 1
+            elif row.recall("final"):
+                out["expected_lower_in_top5"] += 1
+            else:
+                out["expected_not_in_top5"] += 1
+    return out
+
+
+def law_of(row: EvalRow) -> str:
+    """The law a question is about: that of its first expected article ("none" if none)."""
+    return row.expected[0].split(":", 1)[0] if row.expected else "none"
 
 
 def grouped(
@@ -476,6 +519,7 @@ class EvalReport:
             "overall": metrics(self.rows),
             "by_language": grouped(self.rows, lambda r: r.language),
             "by_type": grouped(self.rows, lambda r: r.type),
+            "by_law": grouped(self.rows, law_of),
             "threshold_sweep": threshold_sweep(self.rows),
             "candidate_recall@5": {
                 str(n): candidate_recall(self.rows, n)
@@ -484,6 +528,7 @@ class EvalReport:
             },
             "latency_ms": latency(self.rows),
             "false_refusals": false_refusals(self.rows),
+            "citations": citation_breakdown(self.rows),
         }
 
 
@@ -535,6 +580,7 @@ def run_eval(
         "embedder": retriever.embedder_name,
         "reranker": retriever.reranker_name,
         "rerank_candidates": settings.rerank_candidates,
+        "rerank_pool_extra": settings.rerank_pool_extra,
         "rerank_max_tokens": settings.rerank_max_tokens,
         "top_k": settings.top_k,
         "refusal_threshold": settings.refusal_threshold,
@@ -543,7 +589,9 @@ def run_eval(
         "bm25_ar_prefixes": settings.bm25_ar_prefixes,
         "bm25_fr_analyzer": settings.bm25_fr_analyzer,
         "llm": "mock",
-        "article_ids": "law-qualified",  # rows from before used bare article numbers
+        # v2: cited articles are law-qualified too (v1 rows compared bare cited numbers with
+        # law-qualified expected articles, so citation accuracy read 0).
+        "article_ids": "law-qualified-v2",
         "rewriter": retriever.rewriter.name if retriever.rewriter else "off",
     }
     fingerprint = {"settings": run_settings, "lexicon": lexicon, "drafts": include_drafts}
@@ -556,6 +604,8 @@ def run_eval(
             if rows_path:
                 with rows_path.open("a", encoding="utf-8", newline="\n") as handle:
                     handle.write(json.dumps(asdict(row), ensure_ascii=False) + "\n")
+        else:
+            row = relabel(row, entry)  # a saved row takes the golden set's current labels
         rows.append(row)
         if progress:
             progress(index, len(entries))
@@ -583,6 +633,17 @@ def _scope_fingerprint(settings: Settings) -> str:
         return "off"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
     return f"{digest}@{settings.scope_confident_score}"
+
+
+def _citation_line(data: object) -> str:
+    assert isinstance(data, dict)
+    return (
+        "The MockLLM cites one article, the top-1 reranked one, so citation accuracy here is "
+        f"the top-1 precision of retrieval. Of {data['cited']} cited articles, "
+        f"{data['expected']} are expected; {data['expected_lower_in_top5']} are not but the "
+        "expected article is at rank 2-5 (a model choosing among the excerpts could cite "
+        f"it); {data['expected_not_in_top5']} answer from a wrong top 5."
+    )
 
 
 def _pct(value: object) -> str:
@@ -686,7 +747,11 @@ def render(report: EvalReport) -> str:
         f"{overall['multi_questions']}.",
         "",
     ]
-    for title_, key in (("By language", "by_language"), ("By type", "by_type")):
+    for title_, key in (
+        ("By language", "by_language"),
+        ("By type", "by_type"),
+        ("By law (the law of the expected articles; none = no-answer)", "by_law"),
+    ):
         groups = s[key]
         assert isinstance(groups, dict)
         lines += [
@@ -719,6 +784,8 @@ def render(report: EvalReport) -> str:
         f"{_pct(overall['citation_accuracy'])}. "
         f"Key-fact coverage (lexical proxy, MockLLM quotes one sentence): "
         f"{_pct(overall['key_fact_coverage'])}.",
+        "",
+        _citation_line(s["citations"]),
         "",
         *_render_false_refusals(s["false_refusals"]),
         "## Refusal threshold sweep (end to end with the MockLLM; named articles bypass it)",

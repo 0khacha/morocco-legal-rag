@@ -15,13 +15,16 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Any
 
-from morocco_legal_rag.ingest.align import align_articles
+from morocco_legal_rag.ingest.align import align_articles, this_law_filter
 from morocco_legal_rag.ingest.articles import parse_articles
+from morocco_legal_rag.ingest.checks import isolated_arabic_letters
 from morocco_legal_rag.ingest.pdf import PageText, extract_pages
+from morocco_legal_rag.ingest.profile import DEFAULT_PROFILE, ParseProfile
 from morocco_legal_rag.schemas import Article, Language, ManifestEntry, ParsedArticle
 
 log = logging.getLogger(__name__)
@@ -40,6 +43,8 @@ class LawIngest:
     law_id: str
     pages: dict[Language, list[PageText]]
     articles: list[Article]
+    rejected_headings: list[dict[str, object]] = field(default_factory=list)
+    profile: ParseProfile = DEFAULT_PROFILE
 
 
 def sha256_of(path: Path) -> str:
@@ -51,13 +56,19 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def ingest_law(law_id: str, entries: list[ManifestEntry], raw_dir: Path) -> LawIngest:
+def ingest_law(
+    law_id: str,
+    entries: list[ManifestEntry],
+    raw_dir: Path,
+    profile: ParseProfile = DEFAULT_PROFILE,
+) -> LawIngest:
     """Extract, split and align every language version of one law.
 
     Args:
         law_id: The law to ingest.
         entries: Manifest entries for that law (one per language).
         raw_dir: Directory the entries' ``file`` paths are relative to.
+        profile: The law's parsing settings (``data/laws/<law_id>/parse.yaml``).
 
     Returns:
         The extracted pages and the aligned articles.
@@ -67,6 +78,7 @@ def ingest_law(law_id: str, entries: list[ManifestEntry], raw_dir: Path) -> LawI
     """
     pages: dict[Language, list[PageText]] = {}
     parsed: dict[Language, list[ParsedArticle]] = {}
+    rejected: list[dict[str, object]] = []
     for entry in entries:
         path = raw_dir / entry.file
         actual = sha256_of(path)
@@ -75,7 +87,9 @@ def ingest_law(law_id: str, entries: list[ManifestEntry], raw_dir: Path) -> LawI
             raise ChecksumMismatchError(msg)
         log.info("extracting %s (%s)", path, entry.language)
         pages[entry.language] = extract_pages(path, entry.language)
-        parsed[entry.language] = parse_articles(pages[entry.language], law_id, entry.language)
+        parsed[entry.language] = parse_articles(
+            pages[entry.language], law_id, entry.language, profile, rejected
+        )
         log.info("%s %s: %d articles", law_id, entry.language, len(parsed[entry.language]))
 
     fr_entry = next((e for e in entries if e.language is Language.FR), None)
@@ -87,12 +101,19 @@ def ingest_law(law_id: str, entries: list[ManifestEntry], raw_dir: Path) -> LawI
         ar_footnotes=[n.text for p in pages.get(Language.AR, []) for n in p.footnotes],
         fr_version_date=fr_date if isinstance(fr_date, date) else None,
         amendments=ar_entry.amending_texts if ar_entry else [],
+        counts_as_amendment=(
+            this_law_filter(profile.amendments.this_law)
+            if profile.amendments.scope == "this_law"
+            else None
+        ),
     )
     flagged = sum(a.fr_version_mismatch for a in articles)
     log.info(
         "%s: %d articles aligned, %d flagged fr_version_mismatch", law_id, len(articles), flagged
     )
-    return LawIngest(law_id, pages, articles)
+    if rejected:
+        log.info("%s: %d heading candidates rejected (parse_report.json)", law_id, len(rejected))
+    return LawIngest(law_id, pages, articles, rejected, profile)
 
 
 def write_outputs(result: LawIngest, processed_dir: Path) -> Path:
@@ -110,7 +131,75 @@ def write_outputs(result: LawIngest, processed_dir: Path) -> Path:
         with (out / f"pages_{language}.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
             for page in pages:
                 fh.write(json.dumps(asdict(page), ensure_ascii=False) + "\n")
+    if result.profile != DEFAULT_PROFILE:
+        write_parse_report(result, out / "parse_report.json")
     return out
+
+
+def write_parse_report(result: LawIngest, path: Path) -> None:
+    """The law's parse report: the profile used and every rejected heading candidate."""
+    by_language: dict[str, int] = {}
+    for article in result.articles:
+        for language, text in (("ar", article.text_ar), ("fr", article.text_fr)):
+            if text is not None:
+                by_language[language] = by_language.get(language, 0) + 1
+    report = {
+        "law_id": result.law_id,
+        "articles": len(result.articles),
+        "articles_by_language": by_language,
+        "with_related_ids": sum(bool(a.related_ids) for a in result.articles),
+        "profile": result.profile.model_dump(),
+        "rejected_headings": result.rejected_headings,
+        "isolated_letters": [
+            {"article": a.article_number, "letter": hit.letter, "context": hit.context}
+            for a in result.articles
+            for hit in isolated_arabic_letters(a.text_ar or "")
+        ],
+    }
+    path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    path.with_suffix(".md").write_text(render_parse_report(report), encoding="utf-8", newline="\n")
+
+
+def render_parse_report(report: dict[str, Any]) -> str:
+    """The parse report as Markdown, one row per rejected heading candidate."""
+    rejected: list[dict[str, Any]] = report["rejected_headings"]
+    signals: dict[str, int] = {}
+    for r in rejected:
+        key = " + ".join(r["signals"])
+        signals[key] = signals.get(key, 0) + 1
+    by_language = ", ".join(f"{k} {v}" for k, v in report["articles_by_language"].items())
+    lines = [
+        f"# Parse report: {report['law_id']}",
+        "",
+        f"{report['articles']} articles ({by_language}); {report['with_related_ids']} with "
+        f"related_ids. {len(rejected)} heading candidates rejected: "
+        + (", ".join(f"{k} {v}" for k, v in sorted(signals.items())) or "none")
+        + ".",
+        "",
+        "A candidate is rejected only when at least "
+        f"{report['profile']['heading_rules']['reject_when']} signals agree (small type, "
+        "off-center, number not rising); rejected lines are "
+        + ("dropped" if report["profile"]["heading_rules"]["drop_rejected"] else "kept as text")
+        + ".",
+        "",
+        f"Isolated Arabic letters (a letter split from its word?): "
+        f"{len(report.get('isolated_letters', []))}"
+        + "".join(
+            f"\n- art. {h['article']}: `{h['context']}`" for h in report.get("isolated_letters", [])
+        ),
+        "",
+        "| lang | page | line | after article | signals | size | x0-x1 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in rejected:
+        x0, x1 = r["extent"]
+        lines.append(
+            f"| {r['language']} | {r['page']} | {r['line']} | {r['after_article']} | "
+            f"{', '.join(r['signals'])} | {r['size']} | {x0:.0f}-{x1:.0f} |"
+        )
+    return "\n".join(lines) + "\n"
 
 
 def codepoints(text: str, count: int = PREVIEW_CODEPOINTS) -> str:
@@ -154,6 +243,12 @@ def _preview_article(a: Article) -> list[str]:
     lines += [
         f"- pages: AR {_pages(a.pages_ar)}, FR {_pages(a.pages_fr)}; "
         f"ocr: AR `{str(a.ocr_ar).lower()}`, FR `{str(a.ocr_fr).lower()}`",
+    ]
+    if a.related_ids:
+        lines.append(f"- related_ids: {', '.join(f'`{r}`' for r in a.related_ids)}")
+    lines += [f"- note (AR): {n}" for n in a.notes_ar]
+    lines += [f"- note (FR): {n}" for n in a.notes_fr]
+    lines += [
         "",
         "### AR",
         "",

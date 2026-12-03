@@ -133,3 +133,62 @@ def test_darija_smoke_query_finds_the_article(real_retriever, query) -> None:  #
     assert set(query.expected) & set(found), found
     assert result.top_score is not None
     assert result.top_score >= Settings().refusal_threshold
+
+
+def test_int8_scores_do_not_depend_on_the_other_pairs() -> None:
+    # Dynamic quantization scales activations per batch: batched, a pair's score moved with
+    # its batch-mates (0.867 alone, 0.862 / 0.894 in batches of 8). Pairs are scored alone.
+    reranker = _real_reranker(Settings(reranker_backend="onnx-int8"))
+    query = "Quelle est la durée normale du travail par semaine ?"
+    alone = reranker.score(query, [HOURS_FR])[0]
+    with_others = reranker.score(query, [MATERNITY_FR, HOURS_FR, HOURS_AR])[1]
+    assert alone == with_others
+
+
+# --- scope switch-off once the Code de la famille is indexed (slow, real index) -------------
+
+FAMILY_QUESTIONS = [
+    ("Quelles sont les conditions du divorce par consentement mutuel ?", True),
+    ("من له الحق في حضانة الأطفال بعد الطلاق؟", True),
+    ("هل يجب على الأب نفقة أولاده بعد الطلاق؟", False),
+    ("Mon mari ne paie pas la pension alimentaire des enfants. Que prévoit la loi ?", False),
+]
+TRAPS = [
+    "Je suis enseignante dans un lycée public. Combien de semaines de congé de maternité ?",
+    "Quel est le taux de cotisation CNSS payé par l'employeur sur mon salaire ?",
+]
+
+
+@pytest.fixture(scope="module")
+def answerer(real_retriever):  # type: ignore[no-untyped-def]
+    from morocco_legal_rag.generate.answer import Answerer
+    from morocco_legal_rag.generate.llm import MockLLM
+
+    answerer = Answerer(Settings(), real_retriever, MockLLM())
+    if "code-de-la-famille" not in answerer.laws:
+        pytest.skip("the Code de la famille is not indexed")
+    return answerer
+
+
+@pytest.mark.parametrize(("question", "lawyer_line"), FAMILY_QUESTIONS)
+def test_family_questions_are_answered_from_the_code_de_la_famille(
+    answerer,
+    question: str,
+    lawyer_line: bool,  # type: ignore[no-untyped-def]
+) -> None:
+    assert "famille" not in {d.id for d in answerer.scope.domains}
+    answer = answerer.ask(question)
+    assert not answer.refused, answer.refusal_kind
+    cited = {
+        answerer.retriever.chunks[s.chunk_id].metadata.law_id
+        for s in answer.sources
+        if s.printed_quote
+    }
+    assert cited == {"code-de-la-famille"}
+    assert (answer.personal_note is not None) is lawyer_line  # divorce and custody only
+
+
+@pytest.mark.parametrize("question", TRAPS)
+def test_public_sector_and_cnss_traps_are_still_out_of_scope(answerer, question: str) -> None:  # type: ignore[no-untyped-def]
+    answer = answerer.ask(question)
+    assert answer.refused and answer.refusal_kind == "out_of_scope"

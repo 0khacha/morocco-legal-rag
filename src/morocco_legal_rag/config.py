@@ -63,6 +63,12 @@ class Settings(BaseSettings):
     retrieve_top_n: int = Field(default=50, ge=1, description="Candidates from BM25 and dense.")
     rrf_k: int = Field(default=60, ge=1)
     rerank_candidates: int = Field(default=15, ge=1, description="Fused candidates reranked.")
+    rerank_pool_extra: int = Field(
+        default=3,
+        ge=0,
+        description="Also rerank the top N chunks of each BM25 and dense ranking (0: off). "
+        "3: recall@5 81% -> 82%, false refusals 26% -> 25%, correct refusals unchanged.",
+    )
     reranker_backend: RerankerBackend = Field(
         default="onnx-int8",
         description="onnx-int8 (needs the ml and onnx extras; exported once, cached) or fp32 "
@@ -93,12 +99,16 @@ class Settings(BaseSettings):
     query_rewriter: Literal["mock", "gemini", "off"] = Field(
         default="mock",
         description="Rewrite queries before retrieval (the original is searched too): mock "
-        "(reviewed Darija lexicon terms, rule-based condensing), gemini (phase 9 stub), off.",
+        "(reviewed Darija lexicon terms, rule-based condensing), gemini (phase 10 stub), off.",
     )
     rewrite_condense: bool = Field(
         default=False,
         description="Mock rewriter: condense long questions to the question (off by default: "
         "fewer false refusals, but a second rerank pass and lower citation accuracy).",
+    )
+    laws_dir: Path = Field(
+        default=Path("data") / "laws",
+        description="Per-law settings: <law_id>/parse.yaml (how its PDFs are split).",
     )
     law_aliases: Path = Field(
         default=Path("data") / "laws" / "aliases.yaml",

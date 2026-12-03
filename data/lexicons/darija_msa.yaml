@@ -68,3 +68,24 @@ entries:
   - {darija: "لاكسيدة", msa: "حادثة الشغل", fr: "accident du travail", status: unreviewed}
   - {darija: "السانديكا", msa: "النقابة", fr: "syndicat", status: unreviewed}
   - {darija: "لاكريف", msa: "الإضراب", fr: "grève", status: unreviewed}
+
+  # Family: marriage, divorce, children, maintenance, inheritance (phase 7, Code de la famille)
+  - {darija: "مراتي", msa: "زوجتي", fr: "ma femme", status: unreviewed}
+  - {darija: "المرا", msa: "الزوجة", fr: "la femme, l'épouse", status: unreviewed}
+  - {darija: "راجلي", msa: "زوجي", fr: "mon mari", status: unreviewed}
+  - {darija: "الراجل", msa: "الزوج", fr: "le mari", status: unreviewed}
+  - {darija: "الولاد", msa: "الأولاد", fr: "les enfants", status: unreviewed}
+  - {darija: "ولادي", msa: "أولادي", fr: "mes enfants", status: unreviewed}
+  - {darija: "الدراري", msa: "الأطفال", fr: "les enfants", status: unreviewed}
+  - {darija: "الخطوبة", msa: "الخطبة", fr: "les fiançailles", status: unreviewed}
+  - {darija: "الكاغيط ديال الزواج", msa: "عقد الزواج", fr: "acte de mariage", status: unreviewed}
+  - {darija: "طلقات", msa: "مطلقة", fr: "divorcée", status: unreviewed}
+  - {darija: "بغيت نطلق", msa: "أريد الطلاق", fr: "je veux divorcer", status: unreviewed}
+  - {darija: "شكون ياخد الولاد", msa: "من يحضن الأولاد", fr: "qui a la garde des enfants", status: unreviewed}
+  - {darija: "المصروف ديال الولاد", msa: "نفقة الأولاد", fr: "pension des enfants", status: unreviewed}
+  - {darija: "ما كيخلصش النفقة", msa: "لا يؤدي النفقة", fr: "ne paie pas la pension", status: unreviewed}
+  - {darija: "دار الزوجية", msa: "بيت الزوجية", fr: "domicile conjugal", status: unreviewed}
+  - {darija: "الورث", msa: "الإرث", fr: "l'héritage", status: unreviewed}
+  - {darija: "الورثة ديالو", msa: "ورثته", fr: "ses héritiers", status: unreviewed}
+  - {darija: "شحال كيطيح لي", msa: "كم نصيبي", fr: "quelle est ma part", status: unreviewed}
+  - {darija: "تزاد ليا ولد", msa: "ولد لي مولود", fr: "j'ai eu un enfant", status: unreviewed}

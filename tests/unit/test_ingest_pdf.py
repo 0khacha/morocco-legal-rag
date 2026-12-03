@@ -215,3 +215,19 @@ class TestOcrFallback:
         monkeypatch.setattr(ocr, "ocr_ready", lambda language: False)
         with pytest.raises(ocr.OcrUnavailableError, match="'ara' language data"):
             extract_pages(_blank_pdf(tmp_path / "scan.pdf"), Language.AR)
+
+
+class TestFractions:
+    """Inheritance shares (Code de la famille, Livre VI): 1/4 must never become 4/1."""
+
+    @pytest.mark.parametrize("fraction", ["1/2", "1/4", "1/8", "2/3", "1/3", "1/6", "9/27"])
+    def test_a_fraction_in_an_arabic_line_keeps_its_order(self, fraction: str) -> None:
+        glyphs = rtl_line(f"للزوجة {fraction} من التركة", baseline=100)
+        text = row_text(glyphs, glyphs, Language.AR)
+        assert fraction in text
+        numerator, denominator = fraction.split("/")
+        assert f"{denominator}/{numerator}" not in text or numerator == denominator
+
+    def test_a_fraction_in_a_french_line(self) -> None:
+        glyphs = ltr_line("l'époux reçoit 3/8 et la mère 2/8", baseline=100)
+        assert row_text(glyphs, glyphs, Language.FR) == "l'époux reçoit 3/8 et la mère 2/8"

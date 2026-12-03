@@ -9,10 +9,19 @@ from __future__ import annotations
 from datetime import date
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Literal, Self
+from typing import Any, Literal, Self
 from urllib.parse import urlparse
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 TODO_VERIFY: Literal["TODO:verify"] = "TODO:verify"
 """Sentinel for a fact that still has to be checked against an official source."""
@@ -42,6 +51,27 @@ class Language(StrEnum):
 
 class _Strict(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
+
+
+class _OmitsEmptyRelated(BaseModel):
+    """Leaves ``related_ids`` out of serialized output when it is empty.
+
+    Laws without related texts (the Code du travail) keep byte-identical ``articles.jsonl``
+    and ``chunks.jsonl``, so their index stays valid.
+    """
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_related(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        data: dict[str, Any] = handler(self)
+        if not data.get("related_ids"):
+            data.pop("related_ids", None)
+        return data
+
+
+_RELATED_IDS: Any = Field(
+    default_factory=list,
+    description="Article IDs of related texts, e.g. the decree articles a law article points to.",
+)
 
 
 def _check_official_url(url: HttpUrl) -> HttpUrl:
@@ -89,6 +119,12 @@ class ManifestEntry(_Strict):
         default=None, description="Date a consolidated text is current to, as it states."
     )
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    text_type: Literal["law", "decree"] = Field(
+        default="law", description="A law (or code), or a decree taken for its application."
+    )
+    implements: str | None = Field(
+        default=None, pattern=_LAW_ID, description="For a decree: the law_id it applies."
+    )
 
     @field_validator("file")
     @classmethod
@@ -108,6 +144,8 @@ class ManifestEntry(_Strict):
     def _has_title(self) -> Self:
         if self.title_fr is None and self.title_ar is None:
             raise ValueError("at least one of title_fr / title_ar is required")
+        if (self.implements is not None) != (self.text_type == "decree"):
+            raise ValueError("a decree names the law it implements (implements), a law does not")
         return self
 
 
@@ -129,7 +167,7 @@ class Manifest(_Strict):
         return self
 
 
-class ChunkMetadata(_Strict):
+class ChunkMetadata(_OmitsEmptyRelated, _Strict):
     """Metadata attached to every indexed chunk (one article, or one alinéa of a long one)."""
 
     law_id: str
@@ -150,6 +188,7 @@ class ChunkMetadata(_Strict):
     fr_version_mismatch: bool = Field(
         default=False, description="The French text may be stale: prefer the Arabic one."
     )
+    related_ids: list[str] = _RELATED_IDS
 
     @field_validator("source_url")
     @classmethod
@@ -163,7 +202,7 @@ class ChunkMetadata(_Strict):
         return self
 
 
-class ParsedArticle(_Strict):
+class ParsedArticle(_OmitsEmptyRelated, _Strict):
     """One article of one language version, as split from its PDF."""
 
     law_id: str = Field(pattern=_LAW_ID)
@@ -180,6 +219,7 @@ class ParsedArticle(_Strict):
     paragraph_pages: list[int] = Field(
         default_factory=list, description="Start page of each line (paragraph) of text."
     )
+    related_ids: list[str] = _RELATED_IDS
     page_start: int = Field(ge=1)
     page_end: int = Field(ge=1)
     ocr: bool = Field(default=False, description="True if any page of the article was OCR'd.")
@@ -193,7 +233,7 @@ class ParsedArticle(_Strict):
         return self
 
 
-class Article(_Strict):
+class Article(_OmitsEmptyRelated, _Strict):
     """One article with its Arabic and French versions side by side (``articles.jsonl``).
 
     Arabic is authoritative. ``fr_version_mismatch`` marks articles whose French text may
@@ -215,6 +255,7 @@ class Article(_Strict):
     paragraph_pages_fr: list[int] = Field(default_factory=list)
     notes_ar: list[str] = Field(default_factory=list)
     notes_fr: list[str] = Field(default_factory=list)
+    related_ids: list[str] = _RELATED_IDS
     ocr_ar: bool = False
     ocr_fr: bool = False
     fr_version_mismatch: bool

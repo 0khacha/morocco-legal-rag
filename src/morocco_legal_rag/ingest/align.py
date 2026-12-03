@@ -22,14 +22,15 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date
 
 from morocco_legal_rag.ingest.normalize import search_text
 from morocco_legal_rag.schemas import AmendingText, Article, Language, ParsedArticle
 
 _AMENDMENT = re.compile(r"تم\s+(?:تغيير|تتميم|إحلال|نسخ|حذف|تعديل)|حلت|نسخت|غيرت|أضيفت")
-_ARTICLE_REF = re.compile(r"(?<!بمقتضى )المادة\s+(\d+)(?!\s+من\s+(?:ال)?(?:قانون|ظهير))")
+# (?!\d): without it, "المادة 11 من القانون" backtracks to "1" and names article 1.
+_ARTICLE_REF = re.compile(r"(?<!بمقتضى )المادة\s+(\d+)(?!\d)(?!\s+من\s+(?:ال)?(?:قانون|ظهير))")
 _LAW_REF = re.compile(r"القانون\s+(?:رقم\s+)?(\d+(?:\.\d+)+)")
 _YEAR = re.compile(r"\b(19\d{2}|20\d{2})\b")
 _SUBSTITUTION = re.compile(r"إحلال\s+(?:تسمية|عبارة)\s+\"([^\"]+)\"\s+محل")
@@ -46,6 +47,7 @@ def align_articles(
     ar_footnotes: Iterable[str] = (),
     fr_version_date: date | None,
     amendments: Iterable[AmendingText] = (),
+    counts_as_amendment: Callable[[str], bool] | None = None,
 ) -> list[Article]:
     """Pair articles by number, Arabic order first.
 
@@ -58,6 +60,8 @@ def align_articles(
             case every dated amendment counts as possibly missing from the French text.
         amendments: Amending laws listed in the manifest, to date notes that only give a
             law number.
+        counts_as_amendment: If given, an amendment note flags an article only when this
+            returns True for it (see :func:`this_law_filter`); None keeps every note.
 
     Returns:
         One :class:`Article` per article number.
@@ -65,15 +69,19 @@ def align_articles(
     by_ar = {a.article_number: a for a in ar}
     by_fr = {a.article_number: a for a in fr}
     law_years = {a.law_number: a.bo_date.year for a in amendments if isinstance(a.bo_date, date)}
-    named = _notes_naming_articles(ar_footnotes)
-    substitutions = _law_wide_substitutions(ar_footnotes)
+    keep = counts_as_amendment or (lambda _note: True)
+    notes = [n for n in ar_footnotes if keep(n)]
+    named = _notes_naming_articles(notes)
+    substitutions = _law_wide_substitutions(notes)
     cutoff = fr_version_date.year if fr_version_date else None
 
     numbers = list(by_ar) + [n for n in by_fr if n not in by_ar]
     result = []
     for number in numbers:
         a, f = by_ar.get(number), by_fr.get(number)
-        reasons = _mismatch_reasons(a, f, named.get(number, []), substitutions, law_years, cutoff)
+        reasons = _mismatch_reasons(
+            a, f, named.get(number, []), substitutions, law_years, cutoff, keep
+        )
         law_id = (a or f).law_id  # type: ignore[union-attr]  # one of them always exists
         result.append(
             Article(
@@ -91,6 +99,9 @@ def align_articles(
                 paragraph_pages_fr=list(f.paragraph_pages) if f else [],
                 notes_ar=list(a.notes) if a else [],
                 notes_fr=list(f.notes) if f else [],
+                related_ids=list(
+                    dict.fromkeys([*(a.related_ids if a else []), *(f.related_ids if f else [])])
+                ),
                 ocr_ar=a.ocr if a else False,
                 ocr_fr=f.ocr if f else False,
                 fr_version_mismatch=bool(reasons),
@@ -139,6 +150,7 @@ def _mismatch_reasons(
     substitutions: list[tuple[str, str]],
     law_years: dict[str, int],
     cutoff: int | None,
+    keep: Callable[[str], bool] = lambda _note: True,
 ) -> list[str]:
     if ar is None:
         return ["no Arabic version of this article"]
@@ -153,7 +165,7 @@ def _mismatch_reasons(
         reasons.append(f"status differs: the {which} version is empty or noted as repealed")
 
     for note in dict.fromkeys([*ar.notes, *named_notes]):
-        if not _AMENDMENT.search(note):
+        if not _AMENDMENT.search(note) or not keep(note):
             continue
         year = _amendment_year(note, law_years)
         if cutoff is None or year is None or year > cutoff:
@@ -164,3 +176,23 @@ def _mismatch_reasons(
         if term in ar.search_text and (cutoff is None or year is None or year > cutoff):
             reasons.append(f"uses a term substituted law-wide ({year}): {note[:120]}")
     return list(dict.fromkeys(reasons))
+
+
+# A footnote that names another text: a law, dahir, decree, code or collection.
+_OTHER_TEXT = re.compile(r"(?:القانون|ظهير|مرسوم|المرسوم|مجموعة|مدونة)\s")
+
+
+def this_law_filter(this_law: Iterable[str]) -> Callable[[str], bool]:
+    """Count an amendment note only when it concerns this law.
+
+    It names this law or its dahir (one of the ``this_law`` patterns), or it names no other
+    text (an amendment applied to the article itself, such as a term substitution). A note
+    about another law (an article of law 2-00 that this law amends, the penal code it
+    refers to) does not flag the article.
+    """
+    patterns = [re.compile(p) for p in this_law]
+
+    def keep(note: str) -> bool:
+        return any(p.search(note) for p in patterns) or not _OTHER_TEXT.search(note)
+
+    return keep

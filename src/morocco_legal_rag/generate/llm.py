@@ -2,7 +2,7 @@
 
 A provider receives a :class:`GenerationRequest` (system and user prompts, plus the same
 excerpts in structured form) and returns raw text, expected to be the JSON object described
-in :mod:`morocco_legal_rag.generate.prompt`. Real providers (Gemini, phase 9) only read the
+in :mod:`morocco_legal_rag.generate.prompt`. Real providers (Gemini, phase 10) only read the
 prompts; :class:`MockLLM` reads the structured excerpts and answers extractively, which keeps
 tests deterministic and offline.
 
@@ -72,6 +72,7 @@ class Excerpt:
     law_title: str
     text: str
     stale_french: bool = False
+    law_of_fr: str | None = None  # "de la loi n° 09-08", for French prose
 
 
 @dataclass(frozen=True)
@@ -193,6 +194,13 @@ class MockLLM:
             text = f"تنص المادة {number} من {title} على ما يلي: «{quote}»"
         elif authoritative:
             text = f"Le texte arabe de l'article {number}, qui fait foi, prévoit : « {quote} »"
+        elif excerpt.language is Language.AR:
+            # An Arabic-only text: its title is Arabic, so the French prose names the law by
+            # its French short name, or not at all (the sources list the title).
+            of = f" {excerpt.law_of_fr}" if excerpt.law_of_fr else ""
+            text = f"Selon le texte arabe de l'article {number}{of} : « {quote} »"
+        elif excerpt.law_of_fr:
+            text = f"Selon l'article {number} {excerpt.law_of_fr} : « {quote} »"
         else:
-            text = f"Selon l'article {number} du {title} : « {quote} »"
+            text = f"Selon l'article {number} ({title}) : « {quote} »"
         return {"text": text, "citations": [{"chunk_id": excerpt.chunk_id, "quote": quote}]}

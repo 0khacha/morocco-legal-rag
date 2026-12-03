@@ -264,3 +264,90 @@ def test_scope_check_in_the_sweep_and_the_causes() -> None:
     assert refused_at(gated, 0.05) and not refused_at(gated, 0.005)
     assert false_refusal_cause(blocked) == "out_of_scope"
     assert false_refusal_cause(gated) == "low_score_correct"  # the gate refused it anyway
+
+
+def test_cited_articles_are_law_qualified_like_the_expected_ones() -> None:
+    from test_generate import HOURS_AR, HOURS_FR, StubRetriever, chunk
+
+    from morocco_legal_rag.config import Settings
+    from morocco_legal_rag.evaluation.golden import GoldenEntry
+    from morocco_legal_rag.evaluation.harness import make_row
+    from morocco_legal_rag.generate.answer import Answerer
+    from morocco_legal_rag.generate.llm import MockLLM
+
+    retriever = StubRetriever(
+        [chunk(Language.FR, HOURS_FR), chunk(Language.AR, HOURS_AR)], score=0.9
+    )
+    answer = Answerer(Settings(), retriever, MockLLM()).ask("Quelle est la durée du travail ?")  # type: ignore[arg-type]
+    entry = GoldenEntry(
+        id="g001",
+        question="Quelle est la durée du travail ?",
+        language="fr",
+        expected_articles=[f"{LAW}:184"],
+        key_facts=["44 heures"],
+        type="single",
+    )
+    row = make_row(entry, answer.retrieval, answer)  # type: ignore[arg-type]
+    assert row.cited == [f"{LAW}:184"]
+    assert metrics([row])["citation_accuracy"] == 1.0
+
+
+def test_rows_are_grouped_by_the_law_of_their_expected_articles() -> None:
+    from morocco_legal_rag.evaluation.harness import grouped, law_of
+
+    rows = [
+        row(expected=[f"{LAW}:184"]),
+        row(
+            id="g002",
+            expected=["loi-09-08:7"],
+            ranks=dict.fromkeys(("bm25", "dense", "fused", "final")),
+        ),
+        row(id="g003", type="no_answer", expected=[]),
+    ]
+    assert [law_of(r) for r in rows] == ["code-du-travail", "loi-09-08", "none"]
+    by_law = grouped(rows, law_of)
+    assert by_law["code-du-travail"]["recall@5_final"] == 1.0
+    assert by_law["loi-09-08"]["recall@5_final"] == 0.0
+
+
+def test_citation_breakdown() -> None:
+    from morocco_legal_rag.evaluation.harness import citation_breakdown
+
+    rows = [
+        row(cited=["184"]),  # expected
+        row(id="g002", cited=["185"]),  # expected 184 is at rank 1 of final: lower in top 5
+        row(
+            id="g003",
+            cited=["9"],
+            ranks=dict.fromkeys(("bm25", "dense", "fused", "final")),
+        ),  # expected not in the top 5
+        row(id="g004", type="no_answer", expected=[], cited=["9"]),  # not counted
+    ]
+    assert citation_breakdown(rows) == {
+        "cited": 3,
+        "expected": 1,
+        "expected_lower_in_top5": 1,
+        "expected_not_in_top5": 1,
+    }
+
+
+def test_a_saved_row_takes_the_current_labels() -> None:
+    from morocco_legal_rag.evaluation.golden import GoldenEntry
+    from morocco_legal_rag.evaluation.harness import relabel
+
+    saved = row(
+        expected=[f"{LAW}:277"],
+        articles={s: [f"{LAW}:281", f"{LAW}:277"] for s in ("bm25", "dense", "fused", "final")},
+        ranks={s: 2 for s in ("bm25", "dense", "fused", "final")},
+    )
+    entry = GoldenEntry(
+        id="g001",
+        question="Puis-je tout léguer ?",
+        language="fr",
+        expected_articles=[f"{LAW}:277", f"{LAW}:281"],
+        key_facts=["le tiers"],
+        type="multi_article",
+    )
+    fresh = relabel(saved, entry)
+    assert fresh.expected == [f"{LAW}:277", f"{LAW}:281"] and fresh.type == "multi_article"
+    assert fresh.ranks["final"] == 1  # 281, now expected, is ranked first

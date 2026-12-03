@@ -1,7 +1,7 @@
 # Generation
 
 `mlrag ask "…"` answers a question from the index. Every paragraph of an answer cites a
-retrieved article with a quote copied from it; anything else is refused. Until phase 9 the
+retrieved article with a quote copied from it; anything else is refused. Until phase 10 the
 model is `MockLLM`, a deterministic extractive stand-in that quotes the best excerpt.
 
 ```
@@ -88,6 +88,11 @@ text flagged as outdated adds a warning that the Arabic text is authoritative. A
 answer always lists the Arabic text of every cited French article as the authoritative
 text, flagged or not: the flag comes from footnotes and can miss an amendment. Every answer
 ends with a disclaimer (general legal information, not legal advice).
+
+A cited article with `related_ids` (e.g. a law 09-08 article whose footnote points to decree
+2-09-165) lists the related articles as **see also**: no quote and no claim, in the answer
+language when that text exists, else in Arabic. A French answer that cites or lists a text
+with no indexed French version (decree 2-09-165) adds a note that the Arabic text is cited.
 
 ## Sample answers (`mlrag samples`)
 

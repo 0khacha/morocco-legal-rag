@@ -80,3 +80,17 @@ def test_golden_questions_are_detected_exactly() -> None:
         if (e.language == "darija") != analyze(e.question, lx).is_darija
     ]
     assert wrong == []
+
+
+@pytest.mark.parametrize(
+    ("question", "darija"),
+    [
+        ("ما هي شروط عقد الزواج؟", False),  # MSA family questions stay MSA
+        ("هل يحق للمطلقة النفقة؟", False),
+        ("مراتي بغات تطلق، شكون ياخد الولاد؟", True),
+        ("الورث ديال بابا، شحال كيطيح لي؟", True),
+    ],
+)
+def test_family_terms_detect_darija_without_flagging_msa(question: str, darija: bool) -> None:
+    committed = Lexicon.load(REPO / "data" / "lexicons" / "darija_msa.yaml")
+    assert analyze(question, committed).is_darija is darija

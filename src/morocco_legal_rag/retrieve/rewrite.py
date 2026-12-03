@@ -9,7 +9,7 @@ rewrite can add evidence but never hide what the original query matched.
 * :class:`MockRewriter` (default, key-free, deterministic): Darija terms are replaced from
   the reviewed lexicon entries, and a long question (``min_words`` or more) is condensed to
   its last interrogative sentence, cut after a ``:`` that introduces it.
-* :class:`GeminiRewriter`: a stub for phase 9 (an LLM rewrite); it makes no call yet.
+* :class:`GeminiRewriter`: a stub for phase 10 (an LLM rewrite); it makes no call yet.
 """
 
 from __future__ import annotations
@@ -116,7 +116,7 @@ class MockRewriter:
 
 
 class GeminiRewriter:
-    """Phase 9: rewrite with Gemini (Darija to MSA, a situation to its legal question).
+    """Phase 10: rewrite with Gemini (Darija to MSA, a situation to its legal question).
 
     A stub: it can be configured but makes no LLM call yet.
     """
@@ -130,12 +130,12 @@ class GeminiRewriter:
 
     @property
     def name(self) -> str:
-        """``gemini(stub)`` until phase 9 picks the model."""
+        """``gemini(stub)`` until phase 10 picks the model."""
         return "gemini(stub)"
 
     def rewrite(self, query: str, darija: DarijaAnalysis) -> Rewrite | None:
-        """Not available before phase 9."""
-        msg = "GeminiRewriter is a phase 9 stub: query rewriting with an LLM is not wired yet"
+        """Not available before phase 10."""
+        msg = "GeminiRewriter is a phase 10 stub: query rewriting with an LLM is not wired yet"
         raise NotImplementedError(msg)
 
 

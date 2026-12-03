@@ -1,0 +1,6 @@
+# Code de la famille: how its PDFs differ from the Code du travail defaults (ingest/profile.py).
+fr_headings_ignore_case: true   # "LIVRE PREMIER", "TITRE II", "CHAPITRE III", "SECTION I"
+fr_extra_ordinals: [première, PREMIER, PREMIERE, PRELIMINAIRE, préliminaire]
+article_number_space_optional: true   # "المادة82"
+extra_headings_ar:
+  - {text: "باب تمهيدي", level: "الباب"}   # "باب تمهيدي: أحكام عامة", before article 1

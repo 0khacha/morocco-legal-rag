@@ -85,7 +85,7 @@ def test_make_rewriter_and_the_gemini_stub() -> None:
     assert make_rewriter(Settings(query_rewriter="off")) is None
     gemini = make_rewriter(Settings(query_rewriter="gemini"))
     assert isinstance(gemini, GeminiRewriter)
-    with pytest.raises(NotImplementedError, match="phase 9"):
+    with pytest.raises(NotImplementedError, match="phase 10"):
         gemini.rewrite("question", DarijaAnalysis(is_darija=False))
 
 

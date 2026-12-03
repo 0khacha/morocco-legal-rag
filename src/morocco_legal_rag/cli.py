@@ -65,6 +65,7 @@ def ingest(
 ) -> None:
     """Extract, split into articles and align the files listed in the manifest."""
     from morocco_legal_rag.ingest.pipeline import ingest_law, write_outputs, write_preview
+    from morocco_legal_rag.ingest.profile import load_profile
     from morocco_legal_rag.manifest import load_manifest
 
     settings = Settings()
@@ -81,7 +82,8 @@ def ingest(
 
     for law_id in law_ids:
         entries = [d for d in manifest.documents if d.law_id == law_id]
-        result = ingest_law(law_id, entries, settings.raw_dir)
+        profile = load_profile(settings.laws_dir, law_id)
+        result = ingest_law(law_id, entries, settings.raw_dir, profile)
         if not dry_run:
             out = write_outputs(result, settings.processed_dir)
             typer.echo(f"{law_id}: {len(result.articles)} articles written to {out}")
@@ -253,34 +255,35 @@ FakeOption = Annotated[
 
 
 @app.command()
-def index(fake: FakeOption = False) -> None:
-    """Build the hybrid index (BM25 per language + dense in Qdrant) from every chunks.jsonl.
+def index(
+    fake: FakeOption = False,
+    full: Annotated[
+        bool, typer.Option("--full", help="Re-embed every law instead of only the changed ones.")
+    ] = False,
+) -> None:
+    """Update the hybrid index (BM25 per law and language + dense in Qdrant), law by law.
 
-    With --fake the index goes to <INDEX_DIR>-fake and <QDRANT_PATH>-fake, never the real paths.
+    Only laws whose chunks.jsonl changed are re-embedded; removed laws are deleted. A new
+    embedder, or --full, rebuilds everything. With --fake the index goes to <INDEX_DIR>-fake
+    and <QDRANT_PATH>-fake, never the real paths.
     """
-    from morocco_legal_rag.index.store import (
-        IndexUnavailableError,
-        build_index,
-        chunk_files,
-        load_corpus,
-    )
+    from morocco_legal_rag.index.store import IndexUnavailableError, chunk_files, update_index
 
     settings = Settings().for_models(fake=fake)
-    chunks = load_corpus(settings.processed_dir)
-    if not chunks:
+    if not chunk_files(settings.processed_dir):
         typer.echo(f"no chunks under {settings.processed_dir}: run `mlrag chunk` first", err=True)
         raise typer.Exit(code=1)
     embedder, _ = _models(settings, fake)
     start = time.perf_counter()
     try:
-        manifest = build_index(
-            chunks,
+        manifest, done = update_index(
+            settings.processed_dir,
             embedder,
             index_dir=settings.index_dir,
             qdrant_path=settings.qdrant_path,
-            files=chunk_files(settings.processed_dir),
             ar_prefixes=settings.bm25_ar_prefixes,
             fr_analyzer=settings.bm25_fr_analyzer,
+            full=full,
         )
     except IndexUnavailableError as error:
         typer.echo(str(error), err=True)
@@ -288,9 +291,19 @@ def index(fake: FakeOption = False) -> None:
     finally:
         _release(embedder)
     elapsed = time.perf_counter() - start
+    parts = [
+        f"{label}: {', '.join(laws)}"
+        for label, laws in (
+            ("full rebuild" if done.full else "embedded", done.embedded),
+            ("BM25 only", done.bm25_only),
+            ("removed", done.removed),
+            ("unchanged", done.unchanged),
+        )
+        if laws
+    ]
     typer.echo(
-        f"indexed {manifest.chunks} chunks with {manifest.embedder} in {elapsed:.1f} s "
-        f"into {settings.index_dir}"
+        f"{'; '.join(parts)}. Index: {manifest.chunks} chunks over {len(manifest.laws)} laws, "
+        f"{manifest.embedder}, {elapsed:.1f} s, in {settings.index_dir}; {_peak_ram()}"
     )
 
 
@@ -371,7 +384,7 @@ def ask(
     from morocco_legal_rag.retrieve.search import Retriever
 
     settings = Settings().for_models(fake=fake)
-    if settings.llm_provider != "mock":  # pragma: no cover - phase 9
+    if settings.llm_provider != "mock":  # pragma: no cover - phase 10
         _not_implemented(phase=9)
     if fault is not None and fault not in FAULTS:
         typer.echo(f"--fault must be one of {', '.join(FAULTS)}", err=True)
@@ -553,6 +566,10 @@ def evaluate(
     rewriter: Annotated[
         str | None, typer.Option(help="mock, gemini or off (default QUERY_REWRITER).")
     ] = None,
+    pool_extra: Annotated[
+        int | None,
+        typer.Option(min=0, help="Also rerank each ranking's top N (default RERANK_POOL_EXTRA)."),
+    ] = None,
     condense: Annotated[
         bool | None,
         typer.Option(
@@ -613,6 +630,8 @@ def evaluate(
         overrides["reranker_backend"] = reranker_backend
     if rewriter is not None:
         overrides["query_rewriter"] = rewriter
+    if pool_extra is not None:
+        overrides["rerank_pool_extra"] = pool_extra
     if condense is not None:
         overrides["rewrite_condense"] = condense
     settings = Settings().for_models(fake=fake).model_copy(update=overrides)
@@ -769,13 +788,13 @@ def serve() -> None:
     _not_implemented(phase=8)
 
 
-if __name__ == "__main__":
-    app()
-
-
 def _rewritten(question: str, settings: Settings, lexicon: Lexicon | None) -> str | None:
     """The rewrite the retriever will search alongside ``question`` (for the cache key)."""
     from morocco_legal_rag.retrieve.rewrite import make_rewriter, rewrite_query
 
     rewrite = rewrite_query(question, lexicon, make_rewriter(settings))[1]
     return rewrite.text if rewrite else None
+
+
+if __name__ == "__main__":
+    app()

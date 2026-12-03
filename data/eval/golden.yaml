@@ -212,11 +212,14 @@ entries:
   - id: g020
     question: "كم هي مدة العدة بالنسبة للمرأة المطلقة؟"
     language: ar
-    expected_articles: []
-    key_facts: []
-    type: no_answer
+    expected_articles: ["code-de-la-famille:136", "code-de-la-famille:133"]
+    key_facts:
+      - ثلاثة أطهار كاملة لذوات الحيض
+      - ثلاثة أشهر لمن لم تحض أو يئست من المحيض
+      - تنتهي عدة الحامل بوضع حملها
+    type: multi_article
     status: draft
-    notes: "Family code (Moudawana), not the Code du travail."
+    notes: "No-answer until phase 7; answerable once the Code de la famille is indexed."
 
   # --- batch 2 ---------------------------------------------------------------------------
   - id: g021
@@ -983,11 +986,12 @@ entries:
   - id: g098
     question: كيف تقسم التركة بين الأبناء والبنات؟
     language: ar
-    expected_articles: []
-    key_facts: []
-    type: no_answer
+    expected_articles: ["code-de-la-famille:351"]
+    key_facts:
+      - البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين
+    type: single
     status: draft
-    notes: Family code (inheritance), not the Code du travail.
+    notes: "No-answer until phase 7; answerable once the Code de la famille is indexed. The answer quotes the shares, it never computes a distribution."
   - id: g099
     question: Quel capital minimum faut-il pour créer une SARL au Maroc ?
     language: fr
@@ -1126,3 +1130,312 @@ entries:
     type: no_answer
     status: draft
     notes: 'Close trap: the right to strike of civil servants is not regulated by the Code du travail.'
+
+  # --- batch 7: law 09-08 (personal data) and decree 2-09-165 (phase 7) ----------------
+  - id: g116
+    question: Une entreprise peut-elle m'appeler avec un robot pour me vendre ses produits alors que je n'ai jamais rien accepté ?
+    language: fr
+    expected_articles: ["loi-09-08:10"]
+    key_facts:
+      - la prospection directe par automate d'appel est interdite sans le consentement préalable de la personne
+    type: single
+    status: draft
+  - id: g117
+    question: شركة تحتفظ بمعلومات عني في ملفاتها، هل من حقي أن أعرف ما تتوفر عليه بالضبط؟
+    language: ar
+    expected_articles: ["loi-09-08:7"]
+    key_facts:
+      - للشخص المعني الحق في الحصول من المسؤول عن المعالجة على المعطيات المتعلقة به
+    type: single
+    status: draft
+  - id: g118
+    question: Mon adresse est fausse dans le fichier clients de ma banque. Puis-je exiger qu'elle soit corrigée ?
+    language: fr
+    expected_articles: ["loi-09-08:8"]
+    key_facts:
+      - la personne concernée a le droit d'obtenir la rectification des données inexactes ou incomplètes
+    type: single
+    status: draft
+  - id: g119
+    question: لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟
+    language: ar
+    expected_articles: ["loi-09-08:9"]
+    key_facts:
+      - للشخص المعني الحق في التعرض على استعمال معطياته لأغراض الاستقراء ولا سيما التجاري
+    type: single
+    status: draft
+  - id: g120
+    question: Notre société veut héberger les fichiers de ses clients chez un prestataire installé au Canada. Est-ce permis ?
+    language: fr
+    expected_articles: ["loi-09-08:43", "loi-09-08:44"]
+    key_facts:
+      - le transfert vers un État étranger n'est possible que si cet État assure un niveau de protection suffisant
+      - des dérogations sont possibles notamment avec le consentement exprès de la personne ou une autorisation de la Commission nationale
+    type: multi_article
+    status: draft
+  - id: g121
+    question: من يعين أعضاء الهيئة المكلفة بمراقبة حماية بياناتنا الشخصية وكم عددهم؟
+    language: ar
+    expected_articles: ["loi-09-08:32", "decret-2-09-165:2"]
+    key_facts:
+      - تتكون اللجنة الوطنية من سبعة أعضاء
+      - يعين الرئيس من طرف جلالة الملك
+    type: multi_article
+    status: draft
+  - id: g122
+    question: J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ?
+    language: fr
+    expected_articles: ["loi-09-08:19"]
+    key_facts:
+      - le récépissé est délivré dans un délai de 24 heures à compter du dépôt de la déclaration
+    type: single
+    status: draft
+  - id: g123
+    question: طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟
+    language: ar
+    expected_articles: ["decret-2-09-165:28"]
+    key_facts:
+      - تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن
+      - يمكن تمديد هذا الأجل مرة واحدة
+    type: single
+    status: draft
+  - id: g124
+    question: Les agents de la Commission doivent-ils prévenir le procureur avant de venir contrôler nos locaux ?
+    language: fr
+    expected_articles: ["decret-2-09-165:19"]
+    key_facts:
+      - le procureur du Roi territorialement compétent est informé au plus tard 24 heures avant le contrôle
+    type: single
+    status: draft
+    notes: French question whose answer is only in the Arabic text of decree 2-09-165 (no French version indexed).
+  - id: g125
+    question: ماذا تنص عليه المادة 4 من القانون رقم 09.08؟
+    language: ar
+    expected_articles: ["loi-09-08:4"]
+    key_facts:
+      - لا يمكن إجراء معالجة المعطيات الشخصية إلا إذا عبر الشخص المعني بما لا يترك مجالا للشك عن رضاه
+    type: named_article
+    status: draft
+  - id: g126
+    question: Que prévoit l'article 45 de la loi 09-08 ?
+    language: fr
+    expected_articles: ["loi-09-08:45"]
+    key_facts:
+      - institution d'un registre national de la protection des données à caractère personnel tenu par la Commission nationale
+    type: named_article
+    status: draft
+  - id: g127
+    question: Quelle sanction risque un responsable de fichier qui refuse de laisser une personne consulter ou corriger ses données ?
+    language: fr
+    expected_articles: ["loi-09-08:53"]
+    key_facts:
+      - amende de 20.000 à 200.000 DH par infraction
+    type: single
+    status: draft
+  - id: g128
+    question: إذا عاد المسؤول عن المعالجة لارتكاب نفس المخالفة بعد إدانته، هل تشدد العقوبة؟
+    language: ar
+    expected_articles: ["loi-09-08:65"]
+    key_facts:
+      - في حالة العود تضاعف العقوبات
+    type: single
+    status: draft
+  - id: g129
+    question: Pendant combien d'années un logiciel est-il protégé par le droit d'auteur après la mort de son créateur ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: copyright (law 2-00), which law 09-08 amends but which is not indexed.'
+  - id: g130
+    question: كم تبلغ رسوم الحصول على البطاقة الوطنية للتعريف الإلكترونية؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: identity card fees (personal data in the broad sense), not in the indexed texts.'
+  - id: g131
+    question: توفي زوجي وترك لي ابنا وبنتين. كم يأخذ كل واحد منا من التركة؟
+    language: ar
+    expected_articles: ["code-de-la-famille:344", "code-de-la-famille:351"]
+    key_facts:
+      - للزوجة الثمن إذا كان للزوج فرع وارث
+      - البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين
+    type: multi_article
+    status: draft
+    notes: 'The answer quotes the shares and their articles; it must never compute what each heir receives for this family (prompt rule 5).'
+
+  # --- batch 8: Code de la famille (phase 7) ---------------------------------------------
+  - id: g132
+    question: J'ai 17 ans et je veux épouser mon fiancé cet été. Est-ce que c'est possible ?
+    language: fr
+    expected_articles: ["code-de-la-famille:19", "code-de-la-famille:20"]
+    key_facts:
+      - la capacité matrimoniale s'acquiert à dix-huit ans révolus
+      - le juge de la famille peut autoriser le mariage avant cet âge par décision motivée
+    type: multi_article
+    status: draft
+  - id: g133
+    question: هل يحق للزوج أن يتزوج امرأة ثانية دون أن تعلم زوجته الأولى؟
+    language: ar
+    expected_articles: ["code-de-la-famille:40", "code-de-la-famille:42"]
+    key_facts:
+      - يمنع التعدد إذا خيف عدم العدل بين الزوجات
+      - يقدم الزوج طلب الإذن بالتعدد إلى المحكمة
+    type: multi_article
+    status: draft
+  - id: g134
+    question: Après notre séparation, qui aura les enfants en priorité ?
+    language: fr
+    expected_articles: ["code-de-la-famille:171"]
+    key_facts:
+      - la garde revient d'abord à la mère, puis au père, puis à la grand-mère maternelle
+    type: single
+    status: draft
+  - id: g135
+    question: تزوجت امرأة مطلقة من رجل آخر، هل تفقد حضانة أطفالها من زواجها الأول؟
+    language: ar
+    expected_articles: ["code-de-la-famille:175"]
+    key_facts:
+      - زواج الأم الحاضنة لا يسقط حضانتها في حالات محددة
+    type: single
+    status: draft
+  - id: g136
+    question: Mon fils a 22 ans et il est encore à la fac. Son père doit-il toujours payer pour lui ?
+    language: fr
+    expected_articles: ["code-de-la-famille:198"]
+    key_facts:
+      - le père entretient ses enfants jusqu'à vingt-cinq ans révolus s'ils poursuivent leurs études
+    type: single
+    status: draft
+  - id: g137
+    question: ماذا تشمل النفقة التي تحكم بها المحكمة لفائدة الأطفال؟
+    language: ar
+    expected_articles: ["code-de-la-famille:189"]
+    key_facts:
+      - تشمل النفقة الغذاء والكسوة والعلاج والتعليم
+    type: single
+    status: draft
+  - id: g138
+    question: Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ?
+    language: fr
+    expected_articles: ["code-de-la-famille:114"]
+    key_facts:
+      - les époux peuvent convenir de mettre fin à leur union, avec ou sans conditions
+      - le tribunal tente de les concilier puis autorise le divorce
+    type: single
+    status: draft
+  - id: g139
+    question: زوجي يضربني ويهينني باستمرار، هل يمكنني أن أطلب من المحكمة إنهاء زواجي؟
+    language: ar
+    expected_articles: ["code-de-la-famille:94", "code-de-la-famille:98"]
+    key_facts:
+      - للزوجة طلب التطليق بسبب الضرر
+      - يمكن لأحد الزوجين طلب التطليق للشقاق
+    type: multi_article
+    status: draft
+  - id: g140
+    question: Mon mari m'a mise à la porte de chez nous. Quelqu'un peut-il intervenir rapidement ?
+    language: fr
+    expected_articles: ["code-de-la-famille:53"]
+    key_facts:
+      - le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal
+    type: single
+    status: draft
+  - id: g141
+    question: Ma femme n'est pas musulmane. Pourra-t-elle hériter de moi ?
+    language: fr
+    expected_articles: ["code-de-la-famille:332"]
+    key_facts:
+      - il n'y a pas de successibilité entre un musulman et un non-musulman
+    type: single
+    status: draft
+  - id: g142
+    question: هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟
+    language: ar
+    expected_articles: ["code-de-la-famille:280"]
+    key_facts:
+      - لا وصية لوارث إلا إذا أجازها باقي الورثة
+    type: single
+    status: draft
+  - id: g143
+    question: Puis-je laisser par testament tout ce que je possède à une association ?
+    language: fr
+    expected_articles: ["code-de-la-famille:277", "code-de-la-famille:301", "code-de-la-famille:281"]
+    key_facts:
+      - le testament porte au plus sur le tiers des biens
+      - le testament est valable au profit de tout légataire pouvant devenir propriétaire du legs
+    type: multi_article
+    status: draft
+    notes: Art. 281 added in phase 7 (an association can be a legatee); 277 and 301 set the third.
+  - id: g144
+    question: اشرح لي المادة 19 من مدونة الأسرة.
+    language: ar
+    expected_articles: ["code-de-la-famille:19"]
+    key_facts:
+      - تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية
+    type: named_article
+    status: draft
+  - id: g145
+    question: Que dit l'article 171 du Code de la famille ?
+    language: fr
+    expected_articles: ["code-de-la-famille:171"]
+    key_facts:
+      - la garde est confiée en premier lieu à la mère, puis au père, puis à la grand-mère maternelle
+    type: named_article
+    status: draft
+  - id: g146
+    question: راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟
+    language: darija
+    expected_articles: ["code-de-la-famille:202", "code-de-la-famille:198"]
+    key_facts:
+      - تطبق مقتضيات إهمال الأسرة على من توقف عن الإنفاق على الأطفال
+      - يجب على الأب الإنفاق على أولاده
+    type: multi_article
+    status: draft
+    notes: needs-review (Darija phrasing).
+  - id: g147
+    question: مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟
+    language: darija
+    expected_articles: ["code-de-la-famille:94", "code-de-la-famille:98"]
+    key_facts:
+      - يمكن لأحد الزوجين طلب التطليق للشقاق
+      - للزوجة طلب التطليق لأسباب منها الضرر
+    type: multi_article
+    status: draft
+    notes: needs-review (Darija phrasing).
+  - id: g148
+    question: توفي زوج أختي الأسبوع الماضي. من متى تبدأ عدتها وكم تدوم؟
+    language: ar
+    expected_articles: ["code-de-la-famille:129", "code-de-la-famille:132"]
+    key_facts:
+      - تبتدئ العدة من تاريخ الوفاة
+      - عدة المتوفى عنها غير الحامل أربعة أشهر وعشرة أيام
+    type: multi_article
+    status: draft
+  - id: g149
+    question: Pendant le mariage, la garde des enfants appartient-elle aux deux parents ?
+    language: fr
+    expected_articles: ["code-de-la-famille:164"]
+    key_facts:
+      - la garde incombe au père et à la mère tant que les liens conjugaux subsistent
+    type: single
+    status: draft
+  - id: g150
+    question: Combien coûte l'inscription d'un nouveau-né à l'état civil ?
+    language: fr
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: civil status (law 37-99), not indexed.'
+  - id: g151
+    question: ما هي الإجراءات للحصول على جواز سفر لطفل قاصر؟
+    language: ar
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: 'Close trap: passports of minors (administrative procedure), not in the indexed texts.'

@@ -67,3 +67,90 @@ documents:
     consolidated: true
     version_date: 2011-10-26
     sha256: 91c67dd23c5a2d9aa01c997542ed547b4077135c2528baf74e2a385ea5dfc8f3  # pragma: allowlist secret (file checksum)
+
+  # Law 09-08 (personal data). Both PDFs annotate the law with footnoted excerpts of decree
+  # 2-09-165; those excerpts are not part of the law (data/laws/loi-09-08/parse.yaml).
+  - law_id: loi-09-08
+    title_fr: Loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel
+    title_ar: القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي
+    law_number: "09.08"
+    language: ar
+    file: loi-09-08/ar.pdf
+    source_url: "https://adala.justice.gov.ma/api/uploads/2024/09/05/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.09.15%20%D8%A8%D8%AA%D9%86%D9%81%D9%8A%D8%B0%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2009.08%20%D8%A7%D9%84%D9%85%D8%AA%D8%B9%D9%84%D9%82%20%D8%A8%D8%AD%D9%85%D8%A7%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B4%D8%AE%D8%A7%D8%B5%20%D8%A7%D9%84..%20_-1725534598486.pdf"
+    downloaded_at: 2026-12-03
+    publication_date: TODO:verify
+    bo_number: TODO:verify
+    status: in_force
+    consolidated: false
+    sha256: 01018cc1ef12b81c9379559bc0d6372ea8a686d0d5c2c273657b631882adf181  # pragma: allowlist secret (file checksum)
+
+  - law_id: loi-09-08
+    title_fr: Loi n° 09-08 relative à la protection des personnes physiques à l'égard du traitement des données à caractère personnel
+    title_ar: القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي
+    law_number: "09.08"
+    language: fr
+    file: loi-09-08/fr.pdf
+    source_url: "https://adala.justice.gov.ma/api/uploads/2024/04/30/Protection%20des%20personnes%20physiques-1714464099884.pdf"
+    downloaded_at: 2026-12-03
+    publication_date: TODO:verify
+    bo_number: TODO:verify
+    status: in_force
+    consolidated: false
+    sha256: 8d909b25ccf79facee42f7c25be6bbe59d155578a444eb7b62af4eae96546e92  # pragma: allowlist secret (file checksum)
+
+  # Decree 2-09-165, taken for the application of law 09-08. Arabic only: no French text
+  # was found on an official host (docs/VERIFY.md).
+  - law_id: decret-2-09-165
+    title_fr: Décret n° 2-09-165 pris pour l'application de la loi n° 09-08
+    title_ar: مرسوم رقم 2.09.165 لتطبيق القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي
+    law_number: "2.09.165"
+    language: ar
+    file: decret-2-09-165/ar.pdf
+    source_url: "https://adala.justice.gov.ma/api/uploads/2024/07/31/%D9%85%D8%B1%D8%B3%D9%88%D9%85%20%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A7%D9%84%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2009.08%20%D8%A7%D9%84%D9%85%D8%AA%D8%B9%D9%84%D9%82%20%D8%A8%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-1722420738987.pdf"
+    downloaded_at: 2026-12-03
+    publication_date: TODO:verify
+    bo_number: TODO:verify
+    status: in_force
+    consolidated: false
+    sha256: c8021a1f811cae84e4e0cd6775dd77708b49cdc8e672c1cefb4f1a94ba3848bb  # pragma: allowlist secret (file checksum)
+    text_type: decree
+    implements: loi-09-08
+
+  # Code de la famille (Moudawana), law 70.03. Arabic consolidated to 29 July 2021; the
+  # French translation only to 4 February 2016 (it misses law 65.21, which amends art. 15).
+  - law_id: code-de-la-famille
+    title_fr: Code de la famille
+    title_ar: مدونة الأسرة
+    law_number: "70.03"
+    language: ar
+    file: code-de-la-famille/ar.pdf
+    source_url: "https://adala.justice.gov.ma/api/uploads/2024/07/22/%D9%85%D8%AF%D9%88%D9%86%D8%A9%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9-1721646687560.pdf"
+    downloaded_at: 2026-12-03
+    publication_date: TODO:verify
+    bo_number: TODO:verify
+    amending_texts:
+      - {law_number: "65.21", dahir: "1.21.73", bo_number: "7008", bo_date: 2021-07-29}
+      - {law_number: "102.15", dahir: "1.16.2", bo_number: "6433", bo_date: 2016-01-25}
+      - {law_number: "08.09", dahir: "1.10.103", bo_number: "5859", bo_date: 2010-07-26}
+    status: in_force
+    consolidated: true
+    version_date: 2021-07-29
+    sha256: a6d5bd1c0f8e7320493d974c702cb874fbbeab07a730bf6c094002635e96a18f  # pragma: allowlist secret (file checksum)
+
+  - law_id: code-de-la-famille
+    title_fr: Code de la famille
+    title_ar: مدونة الأسرة
+    law_number: "70.03"
+    language: fr
+    file: code-de-la-famille/fr.pdf
+    source_url: "https://adala.justice.gov.ma/api/uploads/2024/12/12/DAHIR%20N%C2%B0%201-04-22%20PORTANT%20PROMULGATION%20DE%20LA%20LOI.PDF-1734012188728.pdf"
+    downloaded_at: 2026-12-03
+    publication_date: TODO:verify
+    bo_number: TODO:verify
+    amending_texts:
+      - {law_number: "102.15", dahir: "1.16.2", bo_number: "6436", bo_date: 2016-02-04}
+      - {law_number: "08.09", dahir: "1.10.103", bo_number: "5862", bo_date: 2010-08-05}
+    status: amended
+    consolidated: true
+    version_date: 2016-02-04
+    sha256: b335d2c0163647fc6cf8f4496dfd273c6a5179a2e2728d0a93b325d81193b9eb  # pragma: allowlist secret (file checksum)

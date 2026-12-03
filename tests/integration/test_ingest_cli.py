@@ -27,6 +27,8 @@ def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     raw = data / "raw" / "code-du-travail"
     raw.mkdir(parents=True)
     manifest = yaml.safe_load((REPO / "data" / "manifest.yaml").read_text(encoding="utf-8"))
+    # The fixture PDFs are Code du travail pages: keep only its entries.
+    manifest["documents"] = [d for d in manifest["documents"] if d["law_id"] == "code-du-travail"]
     for entry in manifest["documents"]:
         target = raw / f"{entry['language']}.pdf"
         shutil.copy(FIXTURES / f"{entry['language']}.pdf", target)
@@ -50,7 +52,18 @@ def test_ingest_writes_reproducible_outputs(data_dir: Path) -> None:
     assert by_number["1"].text_ar is not None
     assert by_number["1"].text_ar.startswith("تسري أحكام هذا القانون")
     page = json.loads((out / "pages_ar.jsonl").read_text(encoding="utf-8").splitlines()[0])
-    assert set(page) == {"page", "lines", "markers", "footnotes", "ocr"}
+    assert set(page) == {
+        "page",
+        "lines",
+        "markers",
+        "footnotes",
+        "ocr",
+        "line_sizes",
+        "line_extents",
+        "width",
+        "body_size",
+    }
+    assert len(page["line_sizes"]) == len(page["lines"]) == len(page["line_extents"])
 
     second = runner.invoke(app, ["ingest"])
     assert second.exit_code == 0, second.output

@@ -103,7 +103,7 @@ In order of expected gain:
      the article.
    - Letting questions in a gray zone (about 0.005–0.05) through to the LLM, which can
      already refuse (`{"refuse": true}`). This can only be judged with a real model
-     (phase 9), not the MockLLM.
+     (phase 10), not the MockLLM.
 3. **Review the golden labels of the 4 wrong-article questions before changing retrieval.**
    g021 (expected 16, retrieved 17: neighbouring CDD articles), g045 (370 vs 361), g046
    (395, prescription, vs 270) and g068 (362, payment in currency, vs 386). Some may have a
@@ -184,3 +184,57 @@ the "before" one (13 of 15 new traps). g101 is now refused. g111 still gets thro
 scores 0.517 on the overtime articles, above `SCOPE_CONFIDENT_SCORE` (0.5), and the scope
 check never overrides a confident in-scope hit. "imposé" was dropped because it matched the
 verb in "m'impose" (g039, answerable).
+
+## Update: four laws, deterministic int8 scores, 151 questions (3 December 2026)
+
+After indexing law 09-08, decree 2-09-165 and the Code de la famille (2,218 chunks over
+4 laws), with int8 pairs scored one at a time (batched scores varied by up to 0.126) and
+27 no-answer questions. Report: `docs/results/provisional/eval-phase7.md`.
+
+| Threshold | Correct refusal | False refusal | Excl. Darija | ar CR / FR | fr CR / FR | darija FR |
+|---|---|---|---|---|---|---|
+| 0.01 | 85% | 15% | 7% | 82% / 5% | 86% / 9% | 92% |
+| 0.02 | 89% | 21% | 13% | 91% / 9% | 86% / 18% | 92% |
+| **0.05** | **93%** | **26%** | **19%** | 91% / 11% | 93% / 27% | 92% |
+| 0.1 | 93% | 35% | 29% | 91% / 21% | 93% / 38% | 92% |
+| 0.2 | 93% | 44% | 39% | 91% / 32% | 93% / 46% | 92% |
+| 0.3 | 93% | 52% | 47% | 91% / 39% | 93% / 55% | 100% |
+
+**0.05 stays:** it is the lowest threshold with correct refusals at 90% or more (0.02 gives
+89%). Recall@5 is 81% (ar 88%, fr 86%, Darija 25%); MRR 0.721; citation accuracy 73%.
+The Code de la famille questions find their article in the top 5 for 13 of 21. The
+remaining false refusals: Darija 11 (the family lexicon terms are unreviewed), a low score
+on the correct article 17, the wrong article 4. Rerank median 2.7 s, p90 3.2 s.
+
+## Retrieval-quality pass (3 December 2026)
+
+**Rerank pool.** RRF buried chunks found by one retriever only (g149: dense rank 1, fused 22,
+never reranked). Each BM25 and dense ranking's top 3 now also reach the reranker
+(`RERANK_POOL_EXTRA=3`): recall@5 81% -> 82%, false refusals 26% -> 25%, correct refusals
+unchanged, Code de la famille 67% -> 71%, rerank median +6%. Reports: `eval-phase7` (before)
+and `eval-pool3` (after).
+
+**Two-signal refusal: not kept.** Rule tested: refuse when the top rerank score < t1 AND
+(top-1 dense cosine < t2 OR the top-1 BM25 and dense articles differ). Grid: t1 in
+0.005-0.5, t2 in 0.30-0.90; the threshold pair is chosen for the lowest false-refusal rate
+with correct refusals at 90% or more, then applied to held-out questions
+(`scripts/analysis/two_signal_refusal.py`, cosines from `scripts/analysis/dense_cosines.py`).
+
+| Rule | Fit on all 151 | Leave-one-out | 50/50 splits (153 of 200 feasible) |
+|---|---|---|---|
+| Rerank score only | t1 0.05: CR 93%, FR 25% | CR 89%, FR 25% | CR 82% (min 64%), FR 19% |
+| Two signals | t1 0.05, t2 0.48: CR 93%, FR 25% | CR 85%, FR 25% | CR 79% (min 57%), FR 19% |
+
+On all questions the grid finds the same operating point as the score alone; held out, the
+extra signals lower correct refusals at the same false-refusal rate. The single threshold is
+itself optimistic: expect about 82-89% correct refusals on new no-answer questions, not 93%.
+More no-answer questions (27 today) would narrow that estimate.
+
+**Citation accuracy (73-74%)** is the top-1 precision of retrieval: the MockLLM cites the
+top-1 reranked article only. Of 92 citations, 67 are expected, 13 have the expected article
+at rank 2-5 and 11 answer from a wrong top 5.
+
+**Remaining Code de la famille misses** (6 of 21 after the pool change): vocabulary (g138
+"se séparer à l'amiable" for divorce by consent; g142 أوصي read as guardianship), the
+reranker preferring a neighbouring article (g131), g098 (dense rank 13, too deep for the
+pool), and the two Darija questions (lexicon unreviewed).

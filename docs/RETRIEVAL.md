@@ -2,15 +2,25 @@
 
 ## Index (`mlrag index`)
 
-Built from every `data/processed/<law_id>/chunks.jsonl`; all of it is gitignored and
-rebuilt by the command.
+Built from every `data/processed/<law_id>/chunks.jsonl`, one law at a time; all of it is
+gitignored.
 
 | Part | Where | Content |
 |---|---|---|
 | Dense | `data/qdrant/`, collection `chunks` | BGE-M3 vector (1024 dims, cosine) of each chunk's `embed_text`. Point ID = UUIDv5 of the chunk ID; payload: `chunk_id`, language, law, article |
-| BM25 | `data/index/bm25_ar/`, `bm25_fr/` | One bm25s index per language over the analysed `embed_text` (so "المادة 39" / "Article 39" in the header can match) |
-| Chunks | `data/index/chunks.jsonl` | Copy of the indexed chunks, for lookup and display |
-| Manifest | `data/index/index_manifest.json` | Chunk file checksums, embedder and revision, BM25 analyzer switches, counts, build time |
+| BM25 | `data/index/bm25/<law_id>/bm25_ar/`, `bm25_fr/` | One bm25s index per law and language over the analysed `embed_text` (so "المادة 39" / "Article 39" in the header can match); a search merges the laws' results by score |
+| Chunks | `data/index/chunks/<law_id>.jsonl` | Copy of the indexed chunks, for lookup and display |
+| Manifest | `data/index/index_manifest.json` | Per law: chunk file checksum, counts, time indexed; embedder and revision, BM25 analyzer switches |
+
+**Incremental updates.** `mlrag index` compares each law's `chunks.jsonl` checksum with the
+manifest: a new or changed law is re-embedded (its Qdrant points deleted by `law_id`, then
+added) and its BM25 index rebuilt; a removed law is deleted; the others are left alone. A
+change of the BM25 analyzer switches rebuilds the BM25 indexes only. Everything is
+re-embedded only for a new embedder, or with `mlrag index --full`. An index in the phase 4
+layout (one BM25 index per language) is converted on the next `mlrag index` without
+re-embedding; until then, searches refuse it as stale. Each law's BM25 scores come from its
+own corpus, so merged BM25 ranks are approximate across laws; fusion and the reranker
+decide the final order.
 
 `search`, `smoke`, `ask` and `samples` refuse an index whose manifest no longer matches the
 chunk files, the embedder or the analyzer settings ("run `mlrag index`").
@@ -62,7 +72,7 @@ against both and keeps the higher score, so a rewrite only adds evidence. `mock`
 key-free) replaces Darija terms from the reviewed lexicon entries and, with
 `REWRITE_CONDENSE` (off by default), condenses a question of 15 words or more to its last interrogative
 sentence (after a `:` that introduces it), when that keeps enough content words to stand
-alone. `gemini` is a stub for phase 9 (it raises: no LLM call yet), `off` searches the query
+alone. `gemini` is a stub for phase 10 (it raises: no LLM call yet), `off` searches the query
 as typed. A rewritten query costs a second reranking pass.
 
 A French hit flagged `fr_version_mismatch` brings its Arabic counterpart in just before it
@@ -175,3 +185,22 @@ Smoke set with int8 (`samples/phase5_smoke.md`, 8 threads): the same ranks as fp
 every query (final 8/10, BM25 5/10, dense 7/10 with the analyzers on); answered FR/AR
 queries score 0.880 or more, no-answer and Darija queries 0.004 or less; rerank median
 2 778 ms, p90 2 960 ms over 10 reranked queries. Peak memory of the smoke run: 3,168 MiB.
+
+### Reranker determinism and latency (3 December 2026)
+
+Dynamic int8 quantization computes activation scales over the whole input, so batched int8
+scores depended on the other candidates in the batch: on the smoke set, batches of 8 and
+single pairs differed by up to 0.126 (0.048 on a top score). The int8 reranker therefore
+scores every pair on its own; the fp32 reranker is batch-independent (5e-10) and keeps its
+batches.
+
+Same inputs (the 15 fused candidates of the 19 non-lookup smoke queries, scored twice,
+the two models interleaved so they share the machine load):
+
+| Reranker | Rerank median | p90 |
+|---|---|---|
+| int8 ONNX, one pair at a time (default) | 3 020 ms | 3 490 ms |
+| fp32 PyTorch, batched | 7 591 ms | 8 640 ms |
+
+The int8 default stays: deterministic and 2.5 times faster. Absolute times vary with the
+machine load (the same int8 code measured 1.4-1.6 s per query on a quieter machine).

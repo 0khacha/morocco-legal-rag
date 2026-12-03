@@ -18,21 +18,22 @@ counterpart in just before it, since answers must rely on the Arabic text.
 from __future__ import annotations
 
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from morocco_legal_rag.article_ref import find_article_refs
-from morocco_legal_rag.chunking.build import read_chunks
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.index.analyzers import tokens_for
 from morocco_legal_rag.index.models import Embedder, Reranker
 from morocco_legal_rag.index.store import (
     COLLECTION,
     Bm25Index,
+    LawsBm25,
     check_manifest,
     chunk_files,
+    read_index_chunks,
     read_manifest,
 )
 from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon
@@ -166,7 +167,7 @@ class Retriever:
         self,
         settings: Settings,
         chunks: list[Chunk],
-        bm25: dict[Language, Bm25Index],
+        bm25: Mapping[Language, Bm25Index | LawsBm25],
         client: QdrantClient,
         embedder: Embedder,
         reranker: Reranker,
@@ -216,8 +217,8 @@ class Retriever:
             fr_analyzer=settings.bm25_fr_analyzer,
             fake=embedder.fake,
         )
-        chunks = read_chunks(settings.index_dir / "chunks.jsonl")
-        bm25 = {lang: Bm25Index.load(settings.index_dir, lang) for lang in Language}
+        chunks = read_index_chunks(settings.index_dir)
+        bm25 = {lang: LawsBm25.load(settings.index_dir, manifest.laws, lang) for lang in Language}
         client = client or QdrantClient(path=str(settings.qdrant_path))
         lexicon = (
             Lexicon.load(settings.darija_lexicon) if settings.darija_lexicon.is_file() else None
@@ -382,6 +383,17 @@ class Retriever:
             )
             > 1
         }
+        topical = (
+            self.law_aliases.by_topic(
+                found.query, {law for laws in ambiguous.values() for law in laws}
+            )
+            if ambiguous and self.law_aliases
+            else []
+        )
+        if len(topical) == 1:
+            # "Article 14 : الطلاق ?": the topic words name the law, no need to ask.
+            looked_up = [c for c in looked_up if c.metadata.law_id == topical[0]]
+            ambiguous = {}
         if ambiguous and is_bare_article_query(found.query, find_article_refs(found.query)):
             # "Article 14 ?" and several laws have an article 14: ask which law.
             return SearchResult(
@@ -401,6 +413,17 @@ class Retriever:
         lookup_ids = [c.chunk_id for c in looked_up]
         candidates = [cid for cid in ordered if cid not in set(lookup_ids)]
         candidates = candidates[:rerank_candidates]
+        # Each retriever's own best chunks also reach the reranker: RRF can bury a chunk that
+        # only one retriever found (dense rank 1, fused rank 22).
+        extra = self.settings.rerank_pool_extra
+        if extra:
+            allowed = set(ordered) - set(lookup_ids)
+            for name, ranking in rankings.items():
+                if name == "fused":
+                    continue
+                for cid in [c for c in ranking if c in allowed][:extra]:
+                    if cid not in candidates:
+                        candidates.append(cid)
 
         score_of: dict[str, float] = {}
         with _timer(timings, "rerank"):

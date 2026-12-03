@@ -4,7 +4,7 @@ Retrieval-augmented question answering over Moroccan law, in French, Arabic and 
 Every answer cites the exact article it relies on, or says it could not find one.
 
 > **Status: phase 5 of 9 (generation).** Answers come from a deterministic mock LLM, not a
-> real model yet (phase 9). Claims in this README
+> real model yet (phase 10). Claims in this README
 > are limited to what tests or evaluation numbers back up.
 
 ## Principles
@@ -28,9 +28,10 @@ Every answer cites the exact article it relies on, or says it could not find one
 | 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | done |
 | 5 | Generation with MockLLM + citation enforcement | done |
 | 6 | Evaluation harness + golden set | done (golden set awaiting review; see REVIEW_TODO.md) |
-| 7 | Remaining laws, Darija handling | planned |
-| 8 | API, UI, Docker | planned |
-| 9 | Gemini integration, final evaluation | planned |
+| 7 | More laws (law 09-08, decree 2-09-165, Code de la famille), Darija handling | done (lexicon awaiting review) |
+| 8 | API, UI, Docker (demo on the current 4 texts) | planned |
+| 9 | Corpus expansion: Dahir des obligations et contrats, Constitution | planned |
+| 10 | Gemini integration, final evaluation | planned |
 
 ## Quickstart
 

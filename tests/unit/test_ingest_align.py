@@ -140,3 +140,21 @@ def test_flag_and_reasons_must_agree() -> None:
             fr_version_mismatch=True,
             fr_mismatch_reasons=[],
         )
+
+
+def test_an_article_of_another_law_is_not_read_as_a_shorter_number() -> None:
+    from morocco_legal_rag.ingest.align import _notes_naming_articles
+
+    note = "تم تغيير المادة 11 من القانون رقم 2-00 المتعلق بحقوق المؤلف"
+    assert _notes_naming_articles([note]) == {}  # not article "1" by backtracking
+    assert set(_notes_naming_articles(["تم تغيير المادة 11 أعلاه"])) == {"11"}
+
+
+def test_only_notes_about_this_law_flag_when_scoped() -> None:
+    from morocco_legal_rag.ingest.align import this_law_filter
+
+    keep = this_law_filter([r"09\.08", r"1\.09\.15"])
+    assert keep('حلت عبارة "رئيس الحكومة" محل عبارة "الوزير الأول" طبقا لأحكام دستور 2011.')
+    assert keep("تم تغيير هذه المادة بمقتضى القانون رقم 09.08")
+    assert not keep("تم تغيير المادة 11 من القانون رقم 2-00 المتعلق بحقوق المؤلف")
+    assert not keep("ظهير شريف رقم 1.59.413 بالمصادقة على مجموعة القانون الجنائي، كما تم تغييره")

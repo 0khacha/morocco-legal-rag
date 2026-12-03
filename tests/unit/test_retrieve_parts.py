@@ -77,6 +77,7 @@ def _manifest() -> IndexManifest:
         dim=256,
         bm25_ar_prefixes=True,
         bm25_fr_analyzer=True,
+        format=2,
     )
 
 
@@ -93,7 +94,15 @@ def test_matching_manifest_is_accepted() -> None:
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"files": {"code-du-travail": "b" * 64}}, "chunks changed"),
+        (
+            {"files": {"code-du-travail": "b" * 64}},
+            "chunks changed since indexing: code-du-travail",
+        ),
+        (
+            {"files": {"code-du-travail": "a" * 64, "loi-09-08": "c" * 64}},
+            "not indexed yet: loi-09-08",
+        ),
+        ({"files": {}}, "no longer in the chunks: code-du-travail"),
         ({"embedder": "BAAI/bge-m3@x"}, "built with hash-256"),
         ({"ar_prefixes": False}, "analyzer settings changed"),
     ],
@@ -107,3 +116,15 @@ def test_stale_manifest_is_refused(change: dict[str, object], message: str) -> N
     }
     with pytest.raises(IndexUnavailableError, match=message):
         check_manifest(_manifest(), **{**current, **change})  # type: ignore[arg-type]
+
+
+def test_an_index_in_the_phase_4_layout_is_refused() -> None:
+    old = IndexManifest(**{**_manifest().__dict__, "format": 1})
+    with pytest.raises(IndexUnavailableError, match="phase 4 layout"):
+        check_manifest(
+            old,
+            files={"code-du-travail": "a" * 64},
+            embedder="hash-256",
+            ar_prefixes=True,
+            fr_analyzer=True,
+        )

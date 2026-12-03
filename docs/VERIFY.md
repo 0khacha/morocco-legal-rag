@@ -33,3 +33,26 @@ and record that source in the manifest.
 |---|---|---|---|---|
 | manifest, FR entry | `version_date` | TODO:verify | The newest official French consolidation found is dated 26 Oct 2011 (FR p. 1). Look for a newer one | adala.justice.gov.ma, sgg.gov.ma |
 | `articles.jsonl` | `fr_version_mismatch` | TODO:verify | Detection relies on the Arabic footnotes (see `docs/DATA.md`). An amendment the Arabic PDF does not footnote is not detected. Check the list of flagged articles (currently 4, 32, 193, 256) against the amending laws above | The amending laws in the BO |
+
+## Law 09-08 (`loi-09-08`) and decree 2-09-165 (`decret-2-09-165`)
+
+"AR/FR p. N" are PDF pages of `data/raw/loi-09-08/ar.pdf` / `fr.pdf` and
+`data/raw/decret-2-09-165/ar.pdf`.
+
+| Location | Field | Status | What to verify | Where to check |
+|---|---|---|---|---|
+| manifest, `loi-09-08` AR | `publication_date`, `bo_number` | TODO:verify | AR footnote: BO (Arabic edition) no. 5711 of 27 Safar 1430 (23 Feb 2009), p. 552 | BO archive, sgg.gov.ma |
+| manifest, `loi-09-08` FR | `publication_date`, `bo_number` | TODO:verify | FR footnote: BO (French edition) no. 5714 of 7 Rabii I 1430 (5 Mar 2009), p. 345 | BO archive, sgg.gov.ma |
+| manifest, `loi-09-08` | `consolidated`, amendments | TODO:verify | Recorded as not consolidated; amendments since 2009 not checked (AR art. 32 note: "رئيس الحكومة" replaces "الوزير الأول" under the 2011 Constitution) | sgg.gov.ma, adala.justice.gov.ma |
+| manifest, `decret-2-09-165` AR | `publication_date`, `bo_number` | TODO:verify | AR p. 1 footnote: BO no. 5744 of 24 Joumada II 1430 (18 Jun 2009), p. 3571 | BO archive, sgg.gov.ma |
+| manifest, `decret-2-09-165` | French version | TODO:verify | No French text found on an official host (adala, Dec 2026); French questions get the Arabic text with a note that no French version is indexed | BO French edition of June 2009, sgg.gov.ma |
+
+## Code de la famille (`code-de-la-famille`)
+
+"AR/FR p. N" are PDF pages of `data/raw/code-de-la-famille/ar.pdf` / `fr.pdf`.
+
+| Location | Field | Status | What to verify | Where to check |
+|---|---|---|---|---|
+| manifest, AR entry | `publication_date`, `bo_number` | TODO:verify | AR footnote: BO (Arabic edition) no. 5184 of 14 Dou al Hijja 1424 (5 Feb 2004), p. 418 | BO archive, sgg.gov.ma |
+| manifest, FR entry | `publication_date`, `bo_number` | TODO:verify | FR footnote: BO (French edition) no. 5358 of 2 Ramadan 1426 (6 Oct 2005), p. 667 | BO archive, sgg.gov.ma |
+| manifest, `amending_texts` | all values | TODO:verify | As printed on AR p. 1 (65.21: dahir 1.21.73, BO 7008 of 29 Jul 2021, p. 5774; 102.15: dahir 1.16.2, BO 6433 of 25 Jan 2016, p. 420; 08.09: dahir 1.10.103, BO 5859 of 26 Jul 2010, p. 3837) and FR p. 1 (102.15: BO 6436 of 4 Feb 2016, p. 163; 08.09: BO 5862 of 5 Aug 2010, p. 1522) | BO archive, sgg.gov.ma |

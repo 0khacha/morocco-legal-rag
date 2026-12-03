@@ -25,7 +25,8 @@ queries:
 
   - id: fr-lookup-152
     kind: fr
-    query: "Que prévoit l'article 152 ?"
+    query: "Que prévoit l'article 152 du Code du travail ?"
+    # Named since the Code de la famille: a bare "article 152" exists in two indexed laws.
     expected: ["code-du-travail:152"]  # direct lookup
 
   - id: ar-minimum-age
@@ -45,8 +46,10 @@ queries:
 
   - id: ar-lookup-39
     kind: ar
-    query: "ماذا تنص عليه المادة 39؟"
-    expected: ["code-du-travail:39"]  # direct lookup
+    query: "ماذا تنص عليه المادة 39 من مدونة الشغل؟"
+    # Direct lookup. Named since phase 7: a bare "المادة 39" exists in three indexed texts
+    # and gets the "which law?" prompt (see dp-fr-bare-article-5).
+    expected: ["code-du-travail:39"]
 
   - id: darija-weekly-hours
     kind: darija
@@ -67,3 +70,115 @@ queries:
     kind: none
     query: "كيف أجدد جواز السفر؟"
     expected: []  # administrative procedure, not in the corpus
+
+  # --- Phase 7: law 09-08 (personal data) and decree 2-09-165 (Arabic only) ------------
+  - id: dp-fr-access
+    kind: fr
+    query: "Une entreprise garde mes données : ai-je le droit de savoir ce qu'elle a sur moi ?"
+    expected: ["loi-09-08:7"]  # droit d'accès; see also decree arts. 35-38
+
+  - id: dp-ar-rectification
+    kind: ar
+    query: "هل يمكنني أن أطلب من شركة تصحيح معطياتي الشخصية الخاطئة؟"
+    expected: ["loi-09-08:8"]  # حق التصحيح؛ انظر أيضا المادة 40 من المرسوم
+
+  - id: dp-fr-prospection
+    kind: fr
+    query: "Une société peut-elle m'envoyer des publicités par SMS sans mon accord ?"
+    expected: ["loi-09-08:10"]  # prospection directe interdite sans consentement
+
+  - id: dp-ar-transfer
+    kind: ar
+    query: "هل يجوز نقل المعطيات الشخصية لزبنائنا إلى شركة في دولة أجنبية؟"
+    expected: ["loi-09-08:43", "loi-09-08:44"]  # see also decree arts. 46-48
+
+  - id: dp-fr-named-law
+    kind: fr
+    query: "Que prévoit la loi 09-08 sur le consentement de la personne concernée ?"
+    expected: ["loi-09-08:4"]  # the named law restricts retrieval
+
+  - id: dp-fr-receipt
+    kind: fr
+    query: "Après ma déclaration à la Commission nationale, sous quel délai reçoit-on le récépissé ?"
+    expected: ["loi-09-08:19"]  # 24 heures; see also decree art. 26
+
+  - id: dp-ar-commission-members
+    kind: ar
+    query: "كم عدد أعضاء اللجنة الوطنية لمراقبة حماية المعطيات الشخصية ومن يعينهم؟"
+    expected: ["loi-09-08:32", "decret-2-09-165:2"]
+
+  - id: dec-fr-authorization-delay
+    kind: fr
+    query: "Dans quel délai la Commission nationale doit-elle statuer sur une demande d'autorisation ?"
+    expected: ["decret-2-09-165:28"]  # French question, Arabic-only decree
+
+  - id: dec-ar-prosecutor-notice
+    kind: ar
+    query: "هل يجب إشعار وكيل الملك قبل قيام أعوان اللجنة الوطنية بعملية مراقبة؟"
+    expected: ["decret-2-09-165:19"]
+
+  - id: dp-fr-bare-article-5
+    kind: none
+    query: "Que dit l'article 5 ?"
+    expected: []  # three indexed texts have an article 5: the answer asks which law
+
+  # --- Phase 7: Code de la famille -------------------------------------------------------
+  - id: fam-fr-age
+    kind: fr
+    query: "À partir de quel âge peut-on se marier au Maroc ?"
+    expected: ["code-de-la-famille:19"]  # dix-huit ans révolus
+
+  - id: fam-ar-minor
+    kind: ar
+    query: "هل يمكن تزويج فتاة قبل أن تبلغ ثمانية عشر عاما؟"
+    expected: ["code-de-la-famille:20"]  # إذن قاضي الأسرة
+
+  - id: fam-fr-polygamy
+    kind: fr
+    query: "Mon mari peut-il prendre une deuxième épouse sans mon accord ?"
+    expected: ["code-de-la-famille:40", "code-de-la-famille:41", "code-de-la-famille:42"]
+
+  - id: fam-ar-custody-order
+    kind: ar
+    query: "بعد الطلاق، من له الأولوية في حضانة الأطفال؟"
+    expected: ["code-de-la-famille:171"]  # الأم ثم الأب ثم أم الأم
+
+  - id: fam-fr-custody-remarriage
+    kind: fr
+    query: "Si je me remarie, est-ce que je perds la garde de mon fils ?"
+    expected: ["code-de-la-famille:175"]
+
+  - id: fam-ar-children-maintenance
+    kind: ar
+    query: "إلى أي سن يجب على الأب الإنفاق على أولاده؟"
+    expected: ["code-de-la-famille:198"]  # الرشد أو 25 سنة لمن يتابع دراسته
+
+  - id: fam-fr-mutual-divorce
+    kind: fr
+    query: "Comment divorcer par consentement mutuel ?"
+    expected: ["code-de-la-famille:114"]
+
+  - id: fam-ar-discord
+    kind: ar
+    query: "زوجي يسيء معاملتي باستمرار، هل يمكنني طلب التطليق للشقاق؟"
+    expected: ["code-de-la-famille:94", "code-de-la-famille:97"]
+
+  - id: fam-fr-wife-share
+    kind: fr
+    query: "Quelle part de l'héritage revient à l'épouse quand le mari laisse des enfants ?"
+    expected: ["code-de-la-famille:344"]  # le huitième; quoted, never computed
+
+  - id: fam-ar-will-third
+    kind: ar
+    query: "هل يمكن للشخص أن يوصي بكل أمواله لجمعية خيرية؟"
+    expected: ["code-de-la-famille:277", "code-de-la-famille:301"]  # الثلث
+
+  - id: fam-darija-custody
+    kind: darija
+    query: "طلقني راجلي، شكون ياخد الولاد؟"
+    expected: ["code-de-la-famille:171"]  # lexicon terms unreviewed: no rewrite yet
+
+  - id: fam-fr-article-19-topic
+    kind: fr
+    query: "Article 19, mariage : à quel âge ?"
+    expected: ["code-de-la-famille:19"]  # topic words pick the law without asking

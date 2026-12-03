@@ -68,7 +68,9 @@ def test_a_domain_whose_law_is_indexed_is_switched_off() -> None:
 
 
 def test_committed_scope_file_never_strongly_matches_an_answerable_golden_question() -> None:
-    committed = Scope.load(SCOPE_FILE, {"code-du-travail"})
+    # The laws of the manifest are (or are about to be) indexed: their domains are off.
+    manifest = yaml.safe_load((REPO / "data" / "manifest.yaml").read_text(encoding="utf-8"))
+    committed = Scope.load(SCOPE_FILE, {d["law_id"] for d in manifest["documents"]})
     golden = load_golden(REPO / "data" / "eval" / "golden.yaml")
     strong = {
         e.id: (m.domain.id, m.terms)
@@ -82,12 +84,10 @@ def test_committed_scope_file_never_strongly_matches_an_answerable_golden_questi
     ("entry_id", "domain"),
     [
         ("g019", "droit_penal"),
-        ("g020", "famille"),
         ("g093", "securite_sociale"),
         ("g094", "fiscalite"),
         ("g096", "fonction_publique"),
         ("g097", "contrats_civils"),
-        ("g098", "famille"),
         ("g099", "commerce"),
         # Tuned: terms added after these two got through the evaluation (not held out).
         ("g101", "fonction_publique"),

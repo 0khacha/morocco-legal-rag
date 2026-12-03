@@ -245,6 +245,13 @@ class OnnxInt8Reranker:  # pragma: no cover - needs the ml and onnx extras and a
 
     The export (``torch.onnx``) and quantization (``onnxruntime.quantization``) run once and
     are cached under ``cache_dir``; scores go through the same sigmoid as :class:`BgeReranker`.
+
+    Every pair is scored on its own: there is no batching. Dynamic quantization computes
+    activation scales over the whole input (padding included), so in a batch a pair's score
+    depends on the other pairs: on the smoke set, batches of 8 moved scores by up to 0.126
+    against single pairs (the fp32 reranker: 5e-10). One pair at a time makes every score
+    independent of the other candidates, and is also faster on CPU (1.4 s against 2.4 s for
+    15 pairs: no padding to the longest pair).
     """
 
     fake = False
@@ -256,7 +263,6 @@ class OnnxInt8Reranker:  # pragma: no cover - needs the ml and onnx extras and a
         *,
         cache_dir: Path,
         max_tokens: int = 512,
-        batch_size: int = 8,
         threads: int = 4,
     ) -> None:
         """Export and quantize on first use, then open an onnxruntime session."""
@@ -266,7 +272,6 @@ class OnnxInt8Reranker:  # pragma: no cover - needs the ml and onnx extras and a
         self._model_id = f"{model}@{revision}+onnx-int8"
         self._tokenizer: Any = AutoTokenizer.from_pretrained(model, revision=revision)
         self._max_tokens = max_tokens
-        self._batch_size = batch_size
         folder = cache_dir / f"{model.replace('/', '--')}@{revision}"
         quantized = folder / "model_int8.onnx"
         if not quantized.is_file():
@@ -288,22 +293,16 @@ class OnnxInt8Reranker:  # pragma: no cover - needs the ml and onnx extras and a
         self._session = None
 
     def score(self, query: str, texts: list[str]) -> list[float]:
-        """One relevance score in [0, 1] per text."""
-        scores: list[float] = []
-        for start in range(0, len(texts), self._batch_size):
-            batch = texts[start : start + self._batch_size]
-            encoded = self._tokenizer(
-                [query] * len(batch),
-                batch,
-                truncation=True,
-                max_length=self._max_tokens,
-                padding=True,
-                return_tensors="np",
-            )
-            feed = {k: v.astype(np.int64) for k, v in encoded.items() if k in self._inputs}
-            logits = self._session.run(None, feed)[0].reshape(-1)
-            scores += [1.0 / (1.0 + math.exp(-float(x))) for x in logits]
-        return scores
+        """One relevance score in [0, 1] per text, each pair scored on its own."""
+        return [self._score_pair(query, text) for text in texts]
+
+    def _score_pair(self, query: str, text: str) -> float:
+        encoded = self._tokenizer(
+            query, text, truncation=True, max_length=self._max_tokens, return_tensors="np"
+        )
+        feed = {k: v.astype(np.int64) for k, v in encoded.items() if k in self._inputs}
+        logit = float(self._session.run(None, feed)[0].reshape(-1)[0])
+        return 1.0 / (1.0 + math.exp(-logit))
 
 
 def _export_int8(model: str, revision: str, folder: Path) -> None:  # pragma: no cover
