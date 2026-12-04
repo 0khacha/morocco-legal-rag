@@ -40,6 +40,8 @@ def _linux_cores(root: Path = Path("/sys/devices/system/cpu")) -> int:
 
 
 def _windows_cores() -> int:  # pragma: no cover - Windows only
+    if sys.platform != "win32":  # also tells mypy the rest is Windows-only (ctypes.WinDLL)
+        raise OSError("Windows only")
     from ctypes import wintypes
 
     class _Info(ctypes.Structure):

@@ -23,6 +23,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal, Protocol, TypedDict
 
+from morocco_legal_rag.generate.quotes import through_list
 from morocco_legal_rag.schemas import Language
 
 Fault = Literal[
@@ -105,25 +106,32 @@ def first_sentence(text: str) -> str:
 
     Shorter fragments, such as the list marker "1." that opens a numbered paragraph, are
     skipped: the citation check rejects quotes under 3 words. Falls back to the first
-    fragment when no sentence is long enough.
+    fragment when no sentence is long enough. A sentence that ends with ":" (or "؛") and
+    announces a list is quoted with the list items that follow (:func:`through_list`).
     """
-    fragments: list[str] = []
+    spans: list[tuple[int, int]] = []  # fragment offsets in text, stripped
+    offset = 0
     for paragraph in text.split("\n"):
         start = 0
         for match in [*_SENTENCE_END.finditer(paragraph), None]:
             end = match.end() if match else len(paragraph)
-            fragment = paragraph[start:end].strip()
+            fragment = paragraph[start:end]
+            if fragment.strip():
+                lead = len(fragment) - len(fragment.lstrip())
+                spans.append((offset + start + lead, offset + start + len(fragment.rstrip())))
             start = end
-            if fragment:
-                fragments.append(fragment)
             if match is None:
                 break
-    sentence = next((f for f in fragments if len(f.split()) >= MIN_QUOTE_WORDS), None)
-    sentence = sentence or (fragments[0] if fragments else "")
-    words = list(re.finditer(r"\S+", sentence))
+        offset += len(paragraph) + 1
+    if not spans:
+        return ""
+    long_enough = [s for s in spans if len(text[s[0] : s[1]].split()) >= MIN_QUOTE_WORDS]
+    start, end = (long_enough or spans)[0]
+    words = list(re.finditer(r"\S+", text[start:end]))
     if len(words) > _MAX_QUOTE_WORDS:
-        sentence = sentence[: words[_MAX_QUOTE_WORDS - 1].end()]
-    return sentence.strip()
+        return text[start : start + words[_MAX_QUOTE_WORDS - 1].end()]
+    end, _ = through_list(text, end, start)
+    return text[start:end]
 
 
 class MockLLM:

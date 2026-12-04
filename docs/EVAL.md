@@ -31,7 +31,8 @@ corpus; it exits with code 1 until they are fixed.
 ## Running the evaluation
 
 ```
-mlrag eval                        # reviewed golden entries only -> docs/results/
+mlrag eval                        # human-reviewed golden entries only -> docs/results/
+mlrag eval --min-status ai-reviewed  # also AI-reviewed entries -> docs/results/
 mlrag eval --include-drafts       # provisional, drafts included -> docs/results/provisional/
 scripts/eval.sh [options]         # the same, cleaning up leftover runs before and after
 ```
@@ -43,7 +44,10 @@ lexicon entry), `--limit N`, `--label NAME` (suffix of the report files).
 A run that uses drafts or the unreviewed lexicon is provisional: its report starts with
 "PROVISIONAL — unreviewed golden set" and the reviewed/draft counts, and it is written to
 `docs/results/provisional/`, which the README never links. README numbers come only from
-reviewed entries.
+reviewed entries, or from AI-reviewed and reviewed entries (`--min-status ai-reviewed`):
+such a run is not provisional, and its report says which statuses it used. Every entry was
+AI-reviewed against the full article text, and a human spot-checked a sample of them
+(`samples/review_report.md`); the README states that sample's agreement next to the numbers.
 
 **Keeping runs cheap.** Retrieval candidates (lookup, BM25, dense, fusion) do not depend on
 the reranker. They are cached per query in `data/cache/eval_candidates.jsonl` (keyed by

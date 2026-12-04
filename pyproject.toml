@@ -36,6 +36,14 @@ onnx = [
     "onnx==1.23.2",
     "onnxscript==0.7.2",
 ]
+api = [
+    "fastapi==0.165.1",
+    "uvicorn[standard]==0.55.0",
+]
+ui = [
+    "httpx==0.29.0",
+    "streamlit==1.68.0",
+]
 
 [dependency-groups]
 dev = [

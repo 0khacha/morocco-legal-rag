@@ -6,8 +6,8 @@ Regenerate it after each review session.
 
 | Item | Waiting | Where to edit | How to mark done |
 |---|---|---|---|
-| Golden questions | 151 of 151 | `data/eval/golden.yaml` | set `status: reviewed` (or fix the entry first) |
-| Darija lexicon entries | 65 of 65 | `data/lexicons/darija_msa.yaml` | set `status: reviewed` |
+| Golden questions | 147 of 167 | `data/eval/golden.yaml` | set `status: reviewed` (or fix the entry first) |
+| Darija lexicon entries | 0 of 64 | `data/lexicons/darija_msa.yaml` | set `status: reviewed`, or fill `samples/lexicon_review.csv` and run `mlrag lexicon-import` |
 | Facts to verify | 17 | `docs/VERIFY.md` and `data/manifest.yaml` | fix the value, remove the row, record the source |
 
 Until the golden set is reviewed, every evaluation is provisional (`docs/results/provisional/`). Reviewed Darija entries start rewriting queries at once, and the two Darija smoke tests turn into normal tests when their terms are reviewed.
@@ -19,269 +19,204 @@ articles answer it (and only they)? Are the key facts right and complete? Darija
 are marked `needs-review` for phrasing. `mlrag golden --batch N` writes a sheet with the
 opening of each expected article to `samples/golden_batchN.md`.
 
-### Batch 1 (20 waiting)
+### Batch 1 (17 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g001 | fr | single | Je viens d'être recruté comme cadre en CDI. Combien de temps peut durer ma période d'essai ? | code-du-travail:14 | trois mois pour les cadres et assimilés; la période d'essai peut être renouvelée une seule fois |  |
-| ☐ | g002 | fr | single | Mon patron a arrêté mon essai au bout de trois semaines, du jour au lendemain. Il n'aurait pas dû me prévenir avant ? | code-du-travail:13 | après au moins une semaine de travail, la rupture de l'essai exige un préavis, sauf faute grave; deux jours pour les salariés payés à la journée, à la semaine ou à la quinzaine; huit jours pour les salariés payés au mois |  |
-| ☐ | g003 | fr | multi_article | On me licencie après 7 ans dans la même boîte, en CDI. J'ai droit à une indemnité ? Elle se calcule comment ? | code-du-travail:52, code-du-travail:53 | droit à une indemnité de licenciement en CDI après six mois de travail dans la même entreprise; 96 heures de salaire par année pour les cinq premières années d'ancienneté; 144 heures de salaire par année pour la période de 6 à 10 ans | For the reviewer only: 7 years = 5 x 96 h + 2 x 144 h = 768 hours of salary. The answer must quote the rates and the articles, never compute a final amount. |
-| ☐ | g004 | fr | single | Dans mon usine, j'ai fait des heures sup un mardi soir entre 21h et 23h. De combien mon salaire doit être augmenté pour ces heures ? | code-du-travail:201 | majoration de 50 % pour les heures effectuées entre 21 heures et 6 heures (activités non agricoles); 25 % entre 6 heures et 21 heures |  |
-| ☐ | g005 | fr | single | Je suis RH et je prépare les plannings : quel est le minimum de repos par semaine que je dois laisser à chaque employé ? | code-du-travail:205 | repos hebdomadaire obligatoire d'au moins vingt-quatre heures; de minuit à minuit |  |
-| ☐ | g006 | fr | single | Une employée vient de m'apporter un certificat médical de grossesse. En tant qu'employeur, est-ce que je peux encore la licencier ? | code-du-travail:159 | pas de rupture pendant la grossesse attestée par certificat médical; ni pendant les quatorze semaines suivant l'accouchement; sauf faute grave ou autre motif légal de licenciement, la rupture ne pouvant être notifiée ni prendre effet pendant la suspension du contrat (articles 154 et 156) |  |
-| ☐ | g007 | fr | single | Je quitte mon entreprise à la fin du mois. Mon employeur a combien de jours pour me donner mon certificat de travail, et qu'est-ce qu'il doit y mettre ? | code-du-travail:72 | dans un délai maximum de huit jours, sous peine de dommages-intérêts; date d'entrée, date de sortie et postes occupés |  |
-| ☐ | g008 | ar | multi_article | خدمت عشر سنوات في نفس الشركة. كم يوما من العطلة السنوية المؤدى عنها أستحق الآن؟ | code-du-travail:231, code-du-travail:232 | يوم ونصف من أيام الشغل الفعلي عن كل شهر من الشغل; يضاف يوم ونصف عن كل فترة شغل كاملة مدتها خمس سنوات; لا يتجاوز مجموع العطلة ثلاثين يوما من أيام الشغل الفعلي |  |
-| ☐ | g009 | ar | single | رجعت إلى العمل بعد الولادة وما زلت أرضع ابني. هل لي الحق في وقت للرضاعة خلال ساعات العمل؟ | code-du-travail:161 | نصف ساعة صباحا ونصف ساعة ظهرا يوميا; مدفوعة الأجر باعتبارها وقتا من أوقات الشغل; لمدة اثني عشر شهرا من تاريخ استئناف الشغل |  |
-| ☐ | g010 | ar | single | أنا مسؤولة عن الموارد البشرية. أحد الموظفين سيتزوج الشهر القادم، كم يوما من الغياب يحق له؟ | code-du-travail:274 | أربعة أيام في حالة زواج الأجير |  |
-| ☐ | g011 | ar | single | زوجتي حامل وتعمل في مصنع للنسيج. ما هي مدة إجازة الأمومة التي يمنحها لها القانون؟ | code-du-travail:152 | إجازة ولادة مدتها أربعة عشر أسبوعا; ما لم تكن هناك مقتضيات أفيد في العقد أو الاتفاقية الجماعية أو النظام الداخلي |  |
-| ☐ | g012 | ar | single | طردني صاحب العمل بدون سبب واضح بعد سنتين. هل يمكنني أن أطالب بتعويض عن الضرر؟ | code-du-travail:41 | للطرف المتضرر من الإنهاء التعسفي الحق في المطالبة بالتعويض عن الضرر; لا يمكن التنازل مقدما عن هذا الحق; يمكن اللجوء إلى مسطرة الصلح التمهيدي |  |
-| ☐ | g013 | ar | single | أريد أن أترك عملي، وعقدي غير محدد المدة. هل يلزمني أن أنتظر مهلة معينة قبل المغادرة؟ | code-du-travail:43 | إنهاء العقد غير محدد المدة بإرادة منفردة يستوجب احترام أجل الإخطار; إلا في حالة خطأ جسيم من الطرف الآخر |  |
-| ☐ | g014 | ar | single | أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟ | code-du-travail:364 | يمكن تحديد تواريخ الأداء بالتراضي; مع أقساط مسبقة كل خمسة عشر يوما; استيفاء الأجر كاملا خلال الخمسة عشر يوما الموالية لتسليم الشغل |  |
-| ☐ | g015 | darija | single | مراتي غادي تولد قريب، شحال من سيمانة ديال الكونجي كيعطيها القانون؟ | code-du-travail:152 | إجازة ولادة مدتها أربعة عشر أسبوعا | needs-review: Darija phrasing (native speaker). |
-| ☐ | g016 | darija | single | خرجت من الخدمة والباطرون باقي ما عطانيش شهادة العمل، شحال عندو ديال الوقت باش يعطيهالي؟ | code-du-travail:72 | داخل أجل أقصاه ثمانية أيام عند انتهاء عقد الشغل | needs-review: Darija phrasing (native speaker). |
-| ☐ | g017 | fr | named_article | Que prévoit l'article 53 du Code du travail sur la somme à verser à un salarié qu'on licencie ? | code-du-travail:53 | 96 heures de salaire par année pour les cinq premières années; 144 heures de 6 à 10 ans, 192 heures de 11 à 15 ans, 240 heures au-delà de 15 ans |  |
-| ☐ | g018 | ar | named_article | ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟ | code-du-travail:205 | راحة أسبوعية إلزامية مدتها أربع وعشرون ساعة على الأقل; تحسب من منتصف الليل إلى منتصف الليل |  |
-| ☐ | g019 | fr | no_answer | Quelle peine risque quelqu'un qui fait un chèque sans provision ? | - | - | Code de commerce / penal law, not the Code du travail. |
-| ☐ | g020 | ar | multi_article | كم هي مدة العدة بالنسبة للمرأة المطلقة؟ | code-de-la-famille:136, code-de-la-famille:133 | ثلاثة أطهار كاملة لذوات الحيض; ثلاثة أشهر لمن لم تحض أو يئست من المحيض; تنتهي عدة الحامل بوضع حملها | No-answer until phase 7; answerable once the Code de la famille is indexed. |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g001 | fr | single | Je viens d'être recruté comme cadre en CDI. Combien de temps peut durer ma période d'essai ? | code-du-travail:14 | trois mois pour les cadres et assimilés; la période d'essai peut être renouvelée une seule fois |  | ai-reviewed |
+| ☐ | g002 | fr | single | Mon patron a arrêté mon essai au bout de trois semaines, du jour au lendemain. Il n'aurait pas dû me prévenir avant ? | code-du-travail:13 | après au moins une semaine de travail, la rupture de l'essai exige un préavis, sauf faute grave; deux jours pour les salariés payés à la journée, à la semaine ou à la quinzaine; huit jours pour les salariés payés au mois |  | ai-reviewed |
+| ☐ | g004 | fr | single | Dans mon usine, j'ai fait des heures sup un mardi soir entre 21h et 23h. De combien mon salaire doit être augmenté pour ces heures ? | code-du-travail:201 | majoration de 50 % pour les heures effectuées entre 21 heures et 6 heures (activités non agricoles); 25 % entre 6 heures et 21 heures |  | ai-reviewed |
+| ☐ | g005 | fr | single | Je suis RH et je prépare les plannings : quel est le minimum de repos par semaine que je dois laisser à chaque employé ? | code-du-travail:205 | repos hebdomadaire obligatoire d'au moins vingt-quatre heures; de minuit à minuit |  | ai-reviewed |
+| ☐ | g006 | fr | single | Une employée vient de m'apporter un certificat médical de grossesse. En tant qu'employeur, est-ce que je peux encore la licencier ? | code-du-travail:159 | pas de rupture pendant la grossesse attestée par certificat médical; ni pendant les quatorze semaines suivant l'accouchement; sauf faute grave ou autre motif légal de licenciement, la rupture ne pouvant être notifiée ni prendre effet pendant la suspension du contrat (articles 154 et 156) |  | ai-reviewed |
+| ☐ | g007 | fr | single | Je quitte mon entreprise à la fin du mois. Mon employeur a combien de jours pour me donner mon certificat de travail, et qu'est-ce qu'il doit y mettre ? | code-du-travail:72 | dans un délai maximum de huit jours, sous peine de dommages-intérêts; date d'entrée, date de sortie et postes occupés |  | ai-reviewed |
+| ☐ | g008 | ar | multi_article | خدمت عشر سنوات في نفس الشركة. كم يوما من العطلة السنوية المؤدى عنها أستحق الآن؟ | code-du-travail:231, code-du-travail:232 | يوم ونصف من أيام الشغل الفعلي عن كل شهر من الشغل; يضاف يوم ونصف عن كل فترة شغل كاملة مدتها خمس سنوات; لا يتجاوز مجموع العطلة ثلاثين يوما من أيام الشغل الفعلي |  | ai-reviewed |
+| ☐ | g009 | ar | single | رجعت إلى العمل بعد الولادة وما زلت أرضع ابني. هل لي الحق في وقت للرضاعة خلال ساعات العمل؟ | code-du-travail:161 | نصف ساعة صباحا ونصف ساعة ظهرا يوميا; مدفوعة الأجر باعتبارها وقتا من أوقات الشغل; لمدة اثني عشر شهرا من تاريخ استئناف الشغل |  | ai-reviewed |
+| ☐ | g010 | ar | single | أنا مسؤولة عن الموارد البشرية. أحد الموظفين سيتزوج الشهر القادم، كم يوما من الغياب يحق له؟ | code-du-travail:274 | أربعة أيام في حالة زواج الأجير |  | ai-reviewed |
+| ☐ | g011 | ar | single | زوجتي حامل وتعمل في مصنع للنسيج. ما هي مدة إجازة الأمومة التي يمنحها لها القانون؟ | code-du-travail:152 | إجازة ولادة مدتها أربعة عشر أسبوعا; ما لم تكن هناك مقتضيات أفيد في العقد أو الاتفاقية الجماعية أو النظام الداخلي |  | ai-reviewed |
+| ☐ | g012 | ar | single | طردني صاحب العمل بدون سبب واضح بعد سنتين. هل يمكنني أن أطالب بتعويض عن الضرر؟ | code-du-travail:41 | للطرف المتضرر من الإنهاء التعسفي الحق في المطالبة بالتعويض عن الضرر; يمكن اللجوء إلى مسطرة الصلح التمهيدي; تعويض عن الضرر يحدد على أساس أجر شهر ونصف عن كل سنة عمل أو جزء من السنة; على أن لا يتعدى سقف 36 شهرا |  | ai-reviewed: Key facts: added how art. 41 sets the damages (1.5 months' pay per year, capped at 36 months), which is what the question asks; dropped the advance-waiver fact (true but not asked, and never matched the article's wording). |
+| ☐ | g013 | ar | single | أريد أن أترك عملي، وعقدي غير محدد المدة. هل يلزمني أن أنتظر مهلة معينة قبل المغادرة؟ | code-du-travail:43 | إنهاء العقد غير محدد المدة بإرادة منفردة يستوجب احترام أجل الإخطار; إلا في حالة خطأ جسيم من الطرف الآخر |  | ai-reviewed |
+| ☐ | g014 | ar | single | أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟ | code-du-travail:364 | يمكن تحديد تواريخ الأداء بالتراضي; مع أقساط مسبقة كل خمسة عشر يوما; استيفاء الأجر كاملا خلال الخمسة عشر يوما الموالية لتسليم الشغل |  | ai-reviewed |
+| ☐ | g017 | fr | named_article | Que prévoit l'article 53 du Code du travail sur la somme à verser à un salarié qu'on licencie ? | code-du-travail:53 | 96 heures de salaire par année pour les cinq premières années; 144 heures de 6 à 10 ans, 192 heures de 11 à 15 ans, 240 heures au-delà de 15 ans |  | ai-reviewed |
+| ☐ | g018 | ar | named_article | ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟ | code-du-travail:205 | راحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة; تحسب من منتصف الليل إلى منتصف الليل |  | ai-reviewed: Key fact 1 reworded to the article's own words (مدة أدناها); the paraphrase 'على الأقل' was missed by the lexical key-fact check. |
+| ☐ | g019 | fr | no_answer | Quelle peine risque quelqu'un qui fait un chèque sans provision ? | - | - | Code de commerce / penal law, not the Code du travail. | ai-reviewed |
+| ☐ | g020 | ar | multi_article | كم هي مدة العدة بالنسبة للمرأة المطلقة؟ | code-de-la-famille:136, code-de-la-famille:133, code-de-la-famille:130 | ثلاثة أطهار كاملة لذوات الحيض; ثلاثة أشهر لمن لم تحض أو يئست من المحيض; تنتهي عدة الحامل بوضع حملها; لا تلزم العدة قبل البناء والخلوة الصحيحة إلا للوفاة | No-answer until phase 7; answerable once the Code de la famille is indexed. | ai-reviewed: Added art. 130: a woman divorced before consummation has no waiting period, so a complete answer about a divorced woman's idda needs it. |
 
-### Batch 2 (20 waiting)
+### Batch 2 (19 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g021 | fr | single | Mon employeur veut me faire signer un CDD pour un poste qui existe toute l'année. Il a le droit ? | code-du-travail:16 | le CDD n'est possible que si la relation de travail ne peut pas avoir une durée indéterminée; cas prévus : remplacement d'un salarié dont le contrat est suspendu (sauf grève), accroissement temporaire d'activité, travail saisonnier |  |
-| ☐ | g022 | fr | single | Notre start-up vient d'ouvrir. Combien de temps peut-on garder un salarié en contrat à durée déterminée avant qu'il passe en CDI ? | code-du-travail:17 | à l'ouverture d'une entreprise, CDD d'une année maximum renouvelable une seule fois; au-delà, le contrat devient à durée indéterminée; secteur agricole : six mois renouvelables, sans dépasser deux ans |  |
-| ☐ | g023 | fr | single | Je travaille dans un restaurant depuis un an mais je n'ai jamais signé de contrat écrit. Comment prouver que je suis employé ? | code-du-travail:18 | la preuve du contrat de travail peut être rapportée par tous les moyens |  |
-| ☐ | g024 | fr | single | Notre société vient d'être rachetée par un groupe étranger. Est-ce que nos contrats restent valables ? | code-du-travail:19 | en cas de vente, fusion, succession ou privatisation, les contrats en cours subsistent avec le nouvel employeur |  |
-| ☐ | g025 | fr | multi_article | Je veux démissionner de mon CDI. Quelles formalités dois-je respecter, et dois-je faire un préavis ? | code-du-travail:34, code-du-travail:43 | la démission doit porter la signature légalisée par l'autorité compétente; le salarié doit respecter le délai de préavis, sauf faute grave de l'employeur |  |
-| ☐ | g026 | fr | single | Un salarié arrive souvent en retard. En tant que responsable, quelles sanctions je peux lui appliquer sans le licencier ? | code-du-travail:37 | avertissement, blâme, deuxième blâme ou mise à pied de huit jours au plus, troisième blâme ou transfert; la procédure d'audition de l'article 62 s'applique à la mise à pied et au transfert |  |
-| ☐ | g027 | fr | multi_article | Mon chef veut me licencier pour une faute. Quelle procédure il doit suivre avant et après sa décision ? | code-du-travail:62, code-du-travail:63 | le salarié doit être entendu, assisté d'un délégué ou d'un représentant syndical, dans les huit jours suivant la constatation des faits; un procès-verbal signé par les deux parties est dressé; la décision est remise en mains propres ou par lettre recommandée dans les 48 heures |  |
-| ☐ | g028 | fr | single | Mon patron m'insulte devant tout le monde et m'a déjà poussé. Si je pars, est-ce que je perds mes droits ? | code-du-travail:40 | l'insulte grave et la violence de l'employeur sont des fautes graves; quitter son travail pour une de ces fautes, si elle est établie, est assimilé à un licenciement abusif |  |
-| ☐ | g029 | fr | single | On m'a mis dehors du jour au lendemain, sans aucun préavis, alors que je n'ai rien fait de grave. Je peux réclamer quoi ? | code-du-travail:51 | une indemnité de préavis égale à la rémunération que le salarié aurait perçue pendant le préavis |  |
-| ☐ | g030 | fr | multi_article | Notre usine de 120 salariés doit réduire ses effectifs pour raisons économiques. Quelles démarches avant de licencier ? | code-du-travail:66, code-du-travail:67 | informer les délégués des salariés et représentants syndicaux au moins un mois avant; leur fournir les motifs, le nombre et les catégories de salariés concernés, et négocier; le licenciement est subordonné à une autorisation du gouverneur |  |
-| ☐ | g031 | fr | single | À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ? | code-du-travail:73 | c'est le reçu délivré par le salarié à l'employeur à la fin du contrat pour les paiements effectués |  |
-| ☐ | g032 | fr | single | Nous confions le nettoyage de nos locaux à une société extérieure. Faut-il un contrat particulier ? | code-du-travail:86 | le contrat de sous-entreprise est établi par écrit; l'entrepreneur principal charge le sous-entrepreneur d'un travail ou de services |  |
-| ☐ | g033 | fr | single | Qui a le droit de négocier et signer une convention collective pour notre branche ? | code-du-travail:104 | les représentants des organisations syndicales les plus représentatives d'une part; un ou plusieurs employeurs ou leurs organisations professionnelles d'autre part |  |
-| ☐ | g034 | fr | single | J'ai ouvert un atelier avec 12 employés il y a un an. Suis-je obligé d'avoir un règlement intérieur ? | code-du-travail:138 | obligatoire à partir de dix salariés, dans les deux ans suivant l'ouverture; communiqué aux délégués et soumis à l'approbation de l'autorité gouvernementale chargée du travail |  |
-| ☐ | g035 | fr | single | Je suis enceinte de six mois. À partir de quand je peux arrêter de travailler avant l'accouchement ? | code-du-travail:154 | suspension du contrat à partir de sept semaines avant la date présumée de l'accouchement, jusqu'à sept semaines après; prolongation possible en cas d'état pathologique attesté par certificat médical |  |
-| ☐ | g036 | fr | single | Est-ce qu'une femme peut être affectée à des horaires de nuit dans une usine ? | code-du-travail:172 | oui, les femmes peuvent être employées à tout travail de nuit, sous réserve des exceptions fixées par voie réglementaire; en tenant compte de leur état de santé et de leur situation sociale |  |
-| ☐ | g037 | fr | single | Notre activité baisse fortement certains mois. Peut-on répartir les heures de travail différemment sur l'année ? | code-du-travail:185 | l'employeur peut répartir la durée annuelle globale de travail sur l'année pour faire face aux crises passagères; après consultation des représentants des salariés |  |
-| ☐ | g038 | fr | single | Mes heures supplémentaires de mars ne m'ont été payées qu'en juin. C'est normal ? | code-du-travail:198 | les heures supplémentaires sont payées en un seul versement avec le salaire dû |  |
-| ☐ | g039 | fr | single | Mon employeur m'impose le mardi comme jour de repos. Le jour de repos est-il libre ? | code-du-travail:206 | le repos hebdomadaire est accordé le vendredi, le samedi, le dimanche ou le jour du marché hebdomadaire; il est accordé simultanément à tous les salariés d'un même établissement |  |
-| ☐ | g040 | fr | single | Mon patron veut nous faire travailler le jour de la Fête du Trône. Peut-il l'exiger ? | code-du-travail:217 | il est interdit d'occuper les salariés pendant les jours de fête payés fixés par voie réglementaire et les jours fériés |  |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g021 | fr | single | Mon employeur veut me faire signer un CDD pour un poste qui existe toute l'année. Il a le droit ? | code-du-travail:16 | le CDD n'est possible que si la relation de travail ne peut pas avoir une durée indéterminée; cas prévus : remplacement d'un salarié dont le contrat est suspendu (sauf grève), accroissement temporaire d'activité, travail saisonnier |  | ai-reviewed |
+| ☐ | g022 | fr | single | Notre start-up vient d'ouvrir. Combien de temps peut-on garder un salarié en contrat à durée déterminée avant qu'il passe en CDI ? | code-du-travail:17 | à l'ouverture d'une entreprise, CDD d'une année maximum renouvelable une seule fois; au-delà, le contrat devient à durée indéterminée; secteur agricole : six mois renouvelables, sans dépasser deux ans |  | ai-reviewed |
+| ☐ | g023 | fr | single | Je travaille dans un restaurant depuis un an mais je n'ai jamais signé de contrat écrit. Comment prouver que je suis employé ? | code-du-travail:18 | la preuve du contrat de travail peut être rapportée par tous les moyens |  | ai-reviewed |
+| ☐ | g025 | fr | multi_article | Je veux démissionner de mon CDI. Quelles formalités dois-je respecter, et dois-je faire un préavis ? | code-du-travail:34, code-du-travail:43 | la démission doit porter la signature légalisée par l'autorité compétente; le salarié doit respecter le délai de préavis, sauf faute grave de l'employeur |  | ai-reviewed |
+| ☐ | g026 | fr | single | Un salarié arrive souvent en retard. En tant que responsable, quelles sanctions je peux lui appliquer sans le licencier ? | code-du-travail:37 | avertissement, blâme, deuxième blâme ou mise à pied de huit jours au plus, troisième blâme ou transfert; la procédure d'audition de l'article 62 s'applique à la mise à pied et au transfert |  | ai-reviewed |
+| ☐ | g027 | fr | multi_article | Mon chef veut me licencier pour une faute. Quelle procédure il doit suivre avant et après sa décision ? | code-du-travail:62, code-du-travail:63 | le salarié doit être entendu, assisté d'un délégué ou d'un représentant syndical, dans les huit jours suivant la constatation des faits; un procès-verbal signé par les deux parties est dressé; la décision est remise en mains propres ou par lettre recommandée dans les 48 heures |  | ai-reviewed |
+| ☐ | g028 | fr | single | Mon patron m'insulte devant tout le monde et m'a déjà poussé. Si je pars, est-ce que je perds mes droits ? | code-du-travail:40 | l'insulte grave et la violence de l'employeur sont des fautes graves; quitter son travail pour une de ces fautes, si elle est établie, est assimilé à un licenciement abusif |  | ai-reviewed |
+| ☐ | g029 | fr | single | On m'a mis dehors du jour au lendemain, sans aucun préavis, alors que je n'ai rien fait de grave. Je peux réclamer quoi ? | code-du-travail:51 | une indemnité de préavis égale à la rémunération que le salarié aurait perçue pendant le préavis |  | ai-reviewed |
+| ☐ | g030 | fr | multi_article | Notre usine de 120 salariés doit réduire ses effectifs pour raisons économiques. Quelles démarches avant de licencier ? | code-du-travail:66, code-du-travail:67 | informer les délégués des salariés et représentants syndicaux au moins un mois avant; leur fournir les motifs, le nombre et les catégories de salariés concernés, et négocier; le licenciement est subordonné à une autorisation du gouverneur |  | ai-reviewed |
+| ☐ | g031 | fr | multi_article | À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ? | code-du-travail:73, code-du-travail:75 | c'est le reçu délivré par le salarié à l'employeur à la fin du contrat pour les paiements effectués; est nul tout quitus portant renonciation à tout paiement dû au salarié; le reçu pour solde de tout compte peut être dénoncé dans les soixante jours suivant la date de sa signature |  | ai-reviewed: The question asks what signing commits the worker to: added art. 75 (the receipt can be challenged within 60 days) and art. 73's second paragraph (a waiver of sums due is void); now multi_article. |
+| ☐ | g032 | fr | single | Nous confions le nettoyage de nos locaux à une société extérieure. Faut-il un contrat particulier ? | code-du-travail:86 | le contrat de sous-entreprise est établi par écrit; l'entrepreneur principal charge le sous-entrepreneur d'un travail ou de services |  | ai-reviewed |
+| ☐ | g033 | fr | single | Qui a le droit de négocier et signer une convention collective pour notre branche ? | code-du-travail:104 | les représentants des organisations syndicales les plus représentatives d'une part; un ou plusieurs employeurs ou leurs organisations professionnelles d'autre part |  | ai-reviewed |
+| ☐ | g034 | fr | single | J'ai ouvert un atelier avec 12 employés il y a un an. Suis-je obligé d'avoir un règlement intérieur ? | code-du-travail:138 | obligatoire à partir de dix salariés, dans les deux ans suivant l'ouverture; communiqué aux délégués et soumis à l'approbation de l'autorité gouvernementale chargée du travail |  | ai-reviewed |
+| ☐ | g035 | fr | single | Je suis enceinte de six mois. À partir de quand je peux arrêter de travailler avant l'accouchement ? | code-du-travail:154 | suspension du contrat à partir de sept semaines avant la date présumée de l'accouchement, jusqu'à sept semaines après; prolongation possible en cas d'état pathologique attesté par certificat médical |  | ai-reviewed |
+| ☐ | g036 | fr | single | Est-ce qu'une femme peut être affectée à des horaires de nuit dans une usine ? | code-du-travail:172 | oui, les femmes peuvent être employées à tout travail de nuit, sous réserve des exceptions fixées par voie réglementaire; en tenant compte de leur état de santé et de leur situation sociale |  | ai-reviewed |
+| ☐ | g037 | fr | single | Notre activité baisse fortement certains mois. Peut-on répartir les heures de travail différemment sur l'année ? | code-du-travail:185 | l'employeur peut répartir la durée annuelle globale de travail sur l'année pour faire face aux crises passagères; après consultation des représentants des salariés |  | ai-reviewed |
+| ☐ | g038 | fr | single | Mes heures supplémentaires de mars ne m'ont été payées qu'en juin. C'est normal ? | code-du-travail:198 | les heures supplémentaires sont payées en un seul versement avec le salaire dû |  | ai-reviewed |
+| ☐ | g039 | fr | single | Mon employeur m'impose le mardi comme jour de repos. Le jour de repos est-il libre ? | code-du-travail:206 | le repos hebdomadaire est accordé le vendredi, le samedi, le dimanche ou le jour du marché hebdomadaire; il est accordé simultanément à tous les salariés d'un même établissement |  | ai-reviewed |
+| ☐ | g040 | fr | single | Mon patron veut nous faire travailler le jour de la Fête du Trône. Peut-il l'exiger ? | code-du-travail:217 | il est interdit d'occuper les salariés pendant les jours de fête payés fixés par voie réglementaire et les jours fériés |  | ai-reviewed |
 
-### Batch 3 (20 waiting)
+### Batch 3 (18 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g041 | fr | single | Je voudrais prendre mes congés en plusieurs petites périodes. Est-ce permis ? | code-du-travail:240 | fractionnement ou cumul sur deux ans possible avec l'accord de l'employeur; le fractionnement ne peut réduire le congé à moins de douze jours ouvrables incluant deux jours de repos hebdomadaire |  |
-| ☐ | g042 | fr | single | Je viens d'avoir un bébé. Combien de jours de congé ai-je en tant que père ? | code-du-travail:269 | trois jours à chaque naissance; continus ou non, à prendre dans le mois suivant la naissance |  |
-| ☐ | g043 | fr | single | Notre entreprise industrielle compte 60 salariés. Sommes-nous obligés d'avoir un médecin du travail ? | code-du-travail:304 | un service médical du travail indépendant est obligatoire à partir de cinquante salariés; ou lorsque les travaux exposent à des maladies professionnelles |  |
-| ☐ | g044 | fr | single | Je suis ouvrier dans le bâtiment et on me paie une seule fois par mois. Est-ce légal ? | code-du-travail:363 | les ouvriers doivent être payés au moins deux fois par mois, à seize jours au plus d'intervalle; les employés au moins une fois par mois |  |
-| ☐ | g045 | fr | single | J'ai signé ma fiche de paie en écrivant que je l'approuvais, mais il manque une prime. Ai-je perdu le droit de la réclamer ? | code-du-travail:370 | accepter le bulletin de paie sans réserve n'implique pas la renonciation au salaire et à ses accessoires; même avec la mention « lu et approuvé » suivie de la signature |  |
-| ☐ | g046 | fr | single | J'ai quitté mon travail il y a trois ans et je n'ai jamais touché ma dernière paie. Puis-je encore la réclamer ? | code-du-travail:395 | les droits nés de l'exécution ou de la cessation du contrat de travail se prescrivent par deux ans |  |
-| ☐ | g047 | fr | single | Nous sommes 15 salariés permanents dans une agence. Doit-on élire des délégués du personnel ? | code-du-travail:430 | des délégués des salariés sont élus dans les établissements employant au moins dix salariés permanents |  |
-| ☐ | g048 | fr | single | Je suis délégué du personnel et mon employeur veut me licencier. A-t-il besoin d'une autorisation ? | code-du-travail:457 | le licenciement, la mise à pied ou le changement de service d'un délégué doit être approuvé par l'agent chargé de l'inspection du travail |  |
-| ☐ | g049 | ar | multi_article | أشتغل في متجر منذ ثلاث سنوات بأجر شهري لكن دون أي عقد مكتوب. هل أعتبر أجيرا وكيف أثبت ذلك؟ | code-du-travail:6, code-du-travail:18 | يعد أجيرا كل شخص يعمل تحت تبعية مشغل لقاء أجر أيا كان نوعه; يمكن إثبات عقد الشغل بجميع وسائل الإثبات |  |
-| ☐ | g050 | ar | single | أخبرني المدير أنه سيفصلني لأنني انضممت إلى نقابة. هل هذا سبب مقبول قانونا؟ | code-du-travail:36 | الانتماء النقابي ليس من المبررات المقبولة للعقوبة التأديبية أو للفصل |  |
-| ☐ | g051 | ar | multi_article | فصلتني الشركة وقالت إن ذلك لأسباب تنظيمية دون أن تشرح شيئا. من عليه أن يثبت سبب الفصل؟ | code-du-travail:35, code-du-travail:63 | يمنع فصل الأجير دون مبرر مقبول; يقع على عاتق المشغل عبء إثبات وجود مبرر مقبول للفصل |  |
-| ☐ | g052 | ar | single | إذا ضبطنا أحد العمال يرتكب خطأ جسيما، هل يجب أن نمنحه أجل الإخطار والتعويض عند فصله؟ | code-du-travail:61 | يمكن فصل الأجير دون أجل الإخطار ودون تعويض عن الفصل ولا تعويض عن الضرر عند ارتكابه خطأ جسيما |  |
-| ☐ | g053 | ar | single | ما هي مسؤولية صاحب المصنع تجاه صحة العمال وسلامتهم وكرامتهم؟ | code-du-travail:24 | يجب على المشغل اتخاذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم وكرامتهم; إطلاع الأجراء كتابة عند تشغيلهم على المقتضيات المتعلقة بظروف الشغل |  |
-| ☐ | g054 | ar | single | مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟ | code-du-travail:32 | يتوقف عقد الشغل مؤقتا أثناء تغيب الأجير لمرض أو إصابة يثبتهما طبيب |  |
-| ☐ | g055 | ar | single | ثبت أن فصلي من العمل كان تعسفيا. ما هي التعويضات التي أستحقها؟ | code-du-travail:59 | التعويض عن الضرر; التعويض عن أجل الإخطار; التعويض عن فقدان الشغل |  |
-| ☐ | g056 | ar | single | ابنتي عمرها ستة عشر عاما وعرضت عليها شركة إنتاج دورا في عرض مسرحي. هل يحتاج ذلك إلى إذن؟ | code-du-travail:145 | يمنع تشغيل الحدث دون الثامنة عشرة ممثلا في العروض العمومية دون إذن مكتوب مسبق من العون المكلف بتفتيش الشغل; بعد استشارة ولي أمره |  |
-| ☐ | g057 | ar | single | هل يجوز أن نكلف عاملا عمره سبعة عشر عاما بأشغال خطيرة على صحته في الورش؟ | code-du-travail:147 | يمنع تكليف الأحداث دون الثامنة عشرة بأشغال تشكل خطرا على حياتهم أو صحتهم أو أخلاقهم |  |
-| ☐ | g058 | ar | single | أنا حامل وأريد ترك عملي نهائيا. هل يجب أن أحترم مهلة الإخطار أو أدفع تعويضا؟ | code-du-travail:158 | يمكن للأجيرة الحامل التي أثبتت حملها بشهادة طبية أن تترك شغلها دون إخطار; ولا يلزمها تعويض عن عدم الإخطار ولا عن إنهاء العقد |  |
-| ☐ | g059 | ar | single | أصبت بإعاقة بعد حادث سير. هل يحق للشركة أن تتخلى عني؟ | code-du-travail:166 | يحتفظ الأجير الذي أصبح معاقا بمنصب شغله ويسند إليه شغل يلائم إعاقته بعد إعادة تأهيله; إلا إذا تعذر ذلك لحدة الإعاقة أو لطبيعة الشغل |  |
-| ☐ | g060 | ar | single | توقف المصنع ثلاثة أيام بسبب عطل كهربائي. هل يمكن للإدارة أن تطلب منا تعويض الساعات الضائعة؟ | code-du-travail:189 | يمكن تمديد فترة الشغل اليومية لاستدراك الساعات الضائعة بعد استشارة مندوبي الأجراء; لا يتجاوز التمديد ساعة في اليوم ولا أكثر من 30 يوما في السنة |  |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g041 | fr | single | Je voudrais prendre mes congés en plusieurs petites périodes. Est-ce permis ? | code-du-travail:240 | le congé annuel payé peut, après accord entre le salarié et l'employeur, être fractionné ou cumulé sur deux années consécutives; le fractionnement ne peut réduire le congé à moins de douze jours ouvrables incluant deux jours de repos hebdomadaire |  | ai-reviewed: Key fact 1 reworded closer to art. 240 (agreement between the employee and the employer); the paraphrase was missed by the lexical key-fact check. |
+| ☐ | g042 | fr | single | Je viens d'avoir un bébé. Combien de jours de congé ai-je en tant que père ? | code-du-travail:269 | trois jours à chaque naissance; continus ou discontinus, inclus dans la période d'un mois à compter de la date de la naissance |  | ai-reviewed: Key fact 2 reworded to art. 269's words; the paraphrase ('continus ou non, dans le mois suivant') was missed by the lexical key-fact check. |
+| ☐ | g043 | fr | single | Notre entreprise industrielle compte 60 salariés. Sommes-nous obligés d'avoir un médecin du travail ? | code-du-travail:304 | un service médical du travail indépendant est obligatoire à partir de cinquante salariés; ou lorsque les travaux exposent à des maladies professionnelles |  | ai-reviewed |
+| ☐ | g044 | fr | single | Je suis ouvrier dans le bâtiment et on me paie une seule fois par mois. Est-ce légal ? | code-du-travail:363 | les ouvriers doivent être payés au moins deux fois par mois, à seize jours au plus d'intervalle; les employés au moins une fois par mois |  | ai-reviewed |
+| ☐ | g045 | fr | single | J'ai signé ma fiche de paie en écrivant que je l'approuvais, mais il manque une prime. Ai-je perdu le droit de la réclamer ? | code-du-travail:370 | accepter le bulletin de paie sans réserve n'implique pas la renonciation au salaire et à ses accessoires; même avec la mention « lu et approuvé » suivie de la signature |  | ai-reviewed |
+| ☐ | g046 | fr | single | J'ai quitté mon travail il y a trois ans et je n'ai jamais touché ma dernière paie. Puis-je encore la réclamer ? | code-du-travail:395 | les droits nés de l'exécution ou de la cessation du contrat de travail se prescrivent par deux ans |  | ai-reviewed |
+| ☐ | g048 | fr | single | Je suis délégué du personnel et mon employeur veut me licencier. A-t-il besoin d'une autorisation ? | code-du-travail:457 | le licenciement, la mise à pied ou le changement de service d'un délégué doit être approuvé par l'agent chargé de l'inspection du travail |  | ai-reviewed |
+| ☐ | g049 | ar | multi_article | أشتغل في متجر منذ ثلاث سنوات بأجر شهري لكن دون أي عقد مكتوب. هل أعتبر أجيرا وكيف أثبت ذلك؟ | code-du-travail:6, code-du-travail:18 | يعد أجيرا كل شخص يعمل تحت تبعية مشغل لقاء أجر أيا كان نوعه; يمكن إثبات عقد الشغل بجميع وسائل الإثبات |  | ai-reviewed |
+| ☐ | g050 | ar | single | أخبرني المدير أنه سيفصلني لأنني انضممت إلى نقابة. هل هذا سبب مقبول قانونا؟ | code-du-travail:36 | الانتماء النقابي ليس من المبررات المقبولة للعقوبة التأديبية أو للفصل |  | ai-reviewed |
+| ☐ | g051 | ar | multi_article | فصلتني الشركة وقالت إن ذلك لأسباب تنظيمية دون أن تشرح شيئا. من عليه أن يثبت سبب الفصل؟ | code-du-travail:35, code-du-travail:63 | يمنع فصل الأجير دون مبرر مقبول; يقع على عاتق المشغل عبء إثبات وجود مبرر مقبول للفصل |  | ai-reviewed |
+| ☐ | g052 | ar | single | إذا ضبطنا أحد العمال يرتكب خطأ جسيما، هل يجب أن نمنحه أجل الإخطار والتعويض عند فصله؟ | code-du-travail:61 | يمكن فصل الأجير دون أجل الإخطار ودون تعويض عن الفصل ولا تعويض عن الضرر عند ارتكابه خطأ جسيما |  | ai-reviewed |
+| ☐ | g053 | ar | single | ما هي مسؤولية صاحب المصنع تجاه صحة العمال وسلامتهم وكرامتهم؟ | code-du-travail:24 | يجب على المشغل اتخاذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم وكرامتهم; إطلاع الأجراء كتابة عند تشغيلهم على المقتضيات المتعلقة بظروف الشغل |  | ai-reviewed |
+| ☐ | g054 | ar | multi_article | مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟ | code-du-travail:32, code-du-travail:272, code-du-travail:271 | يتوقف عقد الشغل مؤقتا أثناء تغيب الأجير لمرض أو إصابة يثبتهما طبيب; يمكن للمشغل أن يعتبر الأجير في حكم المستقيل إذا زاد غيابه لمرض على مائة وثمانين يوما متوالية خلال فترة ثلاثة مائة وخمسة وستين يوما; يجب على الأجير أن يشعر مشغله خلال الثماني والأربعين ساعة وأن يدلي بشهادة طبية إذا استمر الغياب أكثر من أربعة أيام |  | ai-reviewed: The question asks whether the employer can treat the absence as quitting: art. 272 answers that directly (only past 180 days of sickness in 365), and art. 271 sets the worker's duty to notify within 48 hours with a certificate. Added both; now multi_article. |
+| ☐ | g056 | ar | single | ابنتي عمرها ستة عشر عاما وعرضت عليها شركة إنتاج دورا في عرض مسرحي. هل يحتاج ذلك إلى إذن؟ | code-du-travail:145 | يمنع تشغيل الحدث دون الثامنة عشرة ممثلا في العروض العمومية دون إذن مكتوب مسبق من العون المكلف بتفتيش الشغل; بعد استشارة ولي أمره |  | ai-reviewed |
+| ☐ | g057 | ar | single | هل يجوز أن نكلف عاملا عمره سبعة عشر عاما بأشغال خطيرة على صحته في الورش؟ | code-du-travail:147 | يمنع تكليف الأحداث دون الثامنة عشرة بأشغال تشكل خطرا على حياتهم أو صحتهم أو أخلاقهم |  | ai-reviewed |
+| ☐ | g058 | ar | single | أنا حامل وأريد ترك عملي نهائيا. هل يجب أن أحترم مهلة الإخطار أو أدفع تعويضا؟ | code-du-travail:158 | يمكن للأجيرة الحامل التي أثبتت حملها بشهادة طبية أن تترك شغلها دون إخطار; ولا يلزمها تعويض عن عدم الإخطار ولا عن إنهاء العقد |  | ai-reviewed |
+| ☐ | g059 | ar | single | أصبت بإعاقة بعد حادث سير. هل يحق للشركة أن تتخلى عني؟ | code-du-travail:166 | يحتفظ الأجير الذي أصبح معاقا بمنصب شغله ويسند إليه شغل يلائم إعاقته بعد إعادة تأهيله; إلا إذا تعذر ذلك لحدة الإعاقة أو لطبيعة الشغل |  | ai-reviewed |
+| ☐ | g060 | ar | single | توقف المصنع ثلاثة أيام بسبب عطل كهربائي. هل يمكن للإدارة أن تطلب منا تعويض الساعات الضائعة؟ | code-du-travail:189 | يمكن تمديد فترة الشغل اليومية لاستدراك الساعات الضائعة بعد استشارة مندوبي الأجراء; لا يتجاوز التمديد ساعة في اليوم ولا أكثر من 30 يوما في السنة |  | ai-reviewed |
 
-### Batch 4 (20 waiting)
+### Batch 4 (16 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g061 | ar | single | عقدي محدد المدة وينتهي بعد شهرين ولم آخذ أي عطلة. ماذا يقول القانون؟ | code-du-travail:233 | يجب أن يستفيد الأجير من عطلته السنوية المؤدى عنها بكاملها قبل انتهاء العقد محدد المدة |  |
-| ☐ | g062 | ar | single | من يقرر تواريخ العطلة السنوية في الشركة، أنا أم المشغل؟ | code-du-travail:245 | يحدد المشغل تواريخ العطلة بعد استشارة مندوبي الأجراء والممثلين النقابيين; مع مراعاة الحالة العائلية للأجراء وأقدميتهم |  |
-| ☐ | g063 | ar | multi_article | نشتغل 48 ساعة كل أسبوع في شركة تجارية. هل الساعات الزائدة تعتبر ساعات إضافية وبكم يزاد عنها؟ | code-du-travail:184, code-du-travail:201 | مدة الشغل العادية 44 ساعة في الأسبوع في النشاطات غير الفلاحية; زيادة 25% عن الساعات الإضافية بين السادسة صباحا والتاسعة ليلا |  |
-| ☐ | g064 | ar | single | توفي والدي أمس. كم يوما يحق لي أن أتغيب عن العمل؟ | code-du-travail:274 | ثلاثة أيام في حالة وفاة أحد أصول الأجير |  |
-| ☐ | g065 | ar | single | مكان العمل متسخ ولا توجد فيه تهوية ولا ماء صالح للشرب. هل المشغل ملزم بتوفير ذلك؟ | code-du-travail:281 | يجب على المشغل السهر على نظافة أماكن الشغل وتوفير شروط الوقاية الصحية والسلامة; خاصة التهوية والإنارة والماء الشروب والوقاية من الحرائق |  |
-| ☐ | g066 | ar | multi_article | تشغل شركتنا الصناعية ثمانين عاملا. ما هي الهيئات المتعلقة بالصحة والسلامة التي يجب إحداثها؟ | code-du-travail:304, code-du-travail:336 | مصلحة طبية مستقلة للشغل في المقاولات التي تشغل خمسين أجيرا على الأقل; لجنة السلامة وحفظ الصحة في المقاولات التي تشغل خمسين أجيرا على الأقل |  |
-| ☐ | g067 | ar | multi_article | اقترح علي المشغل أجرا أقل من الحد الأدنى ووافقت كتابة. هل هذا الاتفاق صحيح؟ | code-du-travail:356, code-du-travail:360 | الحد الأدنى القانوني للأجر يحدد بنص تنظيمي; يكون باطلا بقوة القانون كل اتفاق يرمي إلى تخفيض الأجر إلى ما دون الحد الأدنى |  |
-| ☐ | g068 | ar | single | يريد صاحب الشركة أن يدفع لي جزءا من الأجر بالأورو. هل يجوز له ذلك؟ | code-du-travail:362 | يجب أن تؤدى الأجور بالعملة المغربية رغم كل شرط مخالف; يمكن منح فوائد عينية في المهن التي جرى فيها العرف بذلك |  |
-| ☐ | g069 | ar | single | اقتطع المشغل من أجري ثمن سلع اشتريتها من متجر الشركة. هل يحق له ذلك؟ | code-du-travail:385 | لا يمكن للمشغل إجراء مقاصة بين الأجور وديون الأجراء مقابل اللوازم; باستثناء أدوات الشغل والمواد التي في عهدة الأجير والمبالغ المدفوعة مسبقا لشرائها |  |
-| ☐ | g070 | ar | single | نحن في خلاف جماعي مع الإدارة حول الأجور. أمام من تتم محاولة الصلح؟ | code-du-travail:551 | كل خلاف قد يؤدي إلى نزاع جماعي يكون موضوع محاولة للتصالح; أمام المندوب المكلف بالشغل أو العون المكلف بتفتيش الشغل أو اللجنة الإقليمية أو الوطنية للبحث والمصالحة |  |
-| ☐ | g071 | ar | single | أصبح عدد الأجراء في شركتنا ستين. هل يلزمنا إحداث لجنة داخل المقاولة؟ | code-du-travail:464 | تحدث لجنة استشارية تسمى لجنة المقاولة في كل مقاولة تشغل خمسين أجيرا على الأقل |  |
-| ☐ | g072 | ar | single | ما هو الدور الذي يقوم به مندوب الأجراء داخل الشركة؟ | code-du-travail:432 | تقديم الشكايات الفردية المتعلقة بظروف الشغل إلى المشغل; إحالتها إلى العون المكلف بتفتيش الشغل إذا استمر الخلاف |  |
-| ☐ | g073 | ar | single | أريد فتح مكتب يساعد الشركات في إيجاد موظفين. هل أحتاج إلى ترخيص؟ | code-du-travail:477 | يجب الحصول على ترخيص من السلطة الحكومية المكلفة بالشغل لممارسة الوساطة |  |
-| ☐ | g074 | ar | single | أعمل في شركة عن طريق مقاولة للتشغيل المؤقت. من يدفع أجري ومن يتحمل الالتزامات القانونية؟ | code-du-travail:495 | مقاولة التشغيل المؤقت هي التي تشغل الأجراء وتؤدي أجورهم; وتفي بكل الالتزامات القانونية الناشئة عن عقد الشغل |  |
-| ☐ | g075 | ar | single | أريد توظيف مهندس من إسبانيا في شركتي بالدار البيضاء. ما الإجراء المطلوب؟ | code-du-travail:516 | الحصول على رخصة من السلطة الحكومية المكلفة بالشغل على شكل تأشيرة على عقد الشغل; تاريخ التأشيرة هو تاريخ بداية العقد، وكل تغيير في العقد يخضع للتأشيرة |  |
-| ☐ | g076 | ar | single | سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟ | code-du-travail:526 | يحال إلى التقاعد كل أجير بلغ سن الستين; يمكن الاستمرار بعد هذه السن بقرار من السلطة الحكومية المكلفة بالشغل بطلب من المشغل وبموافقة الأجير |  |
-| ☐ | g077 | darija | single | شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟ | code-du-travail:184 | مدة الشغل العادية 44 ساعة في الأسبوع أو 2288 ساعة في السنة في النشاطات غير الفلاحية | needs-review: Darija phrasing (native speaker). |
-| ☐ | g078 | darija | single | أنا خدام فالشانطي والباطرون كيخلصني غير مرة فالشهر، واش هادشي قانوني؟ | code-du-travail:363 | يجب أداء الأجر للعمال مرتين في الشهر على الأقل بفاصل أقصاه ستة عشر يوما | needs-review: Darija phrasing (native speaker). |
-| ☐ | g079 | darija | single | واش يقدر الباطرون يجريني بلا ما يسمع ليا ويعطيني الفرصة ندافع على راسي؟ | code-du-travail:62 | يجب الاستماع إلى الأجير قبل فصله بحضور مندوب الأجراء أو الممثل النقابي داخل أجل ثمانية أيام | needs-review: Darija phrasing (native speaker). |
-| ☐ | g080 | darija | single | تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟ | code-du-travail:269 | إجازة مدتها ثلاثة أيام بمناسبة كل ولادة تقضى داخل شهر من تاريخ الولادة | needs-review: Darija phrasing (native speaker). |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g061 | ar | single | عقدي محدد المدة وينتهي بعد شهرين ولم آخذ أي عطلة. ماذا يقول القانون؟ | code-du-travail:233 | يجب أن يستفيد الأجير من عطلته السنوية المؤدى عنها بكاملها قبل انتهاء العقد محدد المدة |  | ai-reviewed |
+| ☐ | g062 | ar | single | من يقرر تواريخ العطلة السنوية في الشركة، أنا أم المشغل؟ | code-du-travail:245 | يحدد المشغل تواريخ العطلة بعد استشارة مندوبي الأجراء والممثلين النقابيين; مع مراعاة الحالة العائلية للأجراء وأقدميتهم |  | ai-reviewed |
+| ☐ | g063 | ar | multi_article | نشتغل 48 ساعة كل أسبوع في شركة تجارية. هل الساعات الزائدة تعتبر ساعات إضافية وبكم يزاد عنها؟ | code-du-travail:184, code-du-travail:201 | مدة الشغل العادية 44 ساعة في الأسبوع في النشاطات غير الفلاحية; زيادة 25% عن الساعات الإضافية بين السادسة صباحا والتاسعة ليلا |  | ai-reviewed |
+| ☐ | g064 | ar | single | توفي والدي أمس. كم يوما يحق لي أن أتغيب عن العمل؟ | code-du-travail:274 | ثلاثة أيام في حالة وفاة أحد أصول الأجير |  | ai-reviewed |
+| ☐ | g065 | ar | single | مكان العمل متسخ ولا توجد فيه تهوية ولا ماء صالح للشرب. هل المشغل ملزم بتوفير ذلك؟ | code-du-travail:281 | يجب على المشغل السهر على نظافة أماكن الشغل وتوفير شروط الوقاية الصحية والسلامة; خاصة التهوية والإنارة والماء الشروب والوقاية من الحرائق |  | ai-reviewed |
+| ☐ | g066 | ar | multi_article | تشغل شركتنا الصناعية ثمانين عاملا. ما هي الهيئات المتعلقة بالصحة والسلامة التي يجب إحداثها؟ | code-du-travail:304, code-du-travail:336 | مصلحة طبية مستقلة للشغل في المقاولات التي تشغل خمسين أجيرا على الأقل; لجنة السلامة وحفظ الصحة في المقاولات التي تشغل خمسين أجيرا على الأقل |  | ai-reviewed |
+| ☐ | g067 | ar | multi_article | اقترح علي المشغل أجرا أقل من الحد الأدنى ووافقت كتابة. هل هذا الاتفاق صحيح؟ | code-du-travail:356, code-du-travail:360 | الحد الأدنى القانوني للأجر يحدد بنص تنظيمي; يكون باطلا بقوة القانون كل اتفاق يرمي إلى تخفيض الأجر إلى ما دون الحد الأدنى |  | ai-reviewed |
+| ☐ | g068 | ar | single | يريد صاحب الشركة أن يدفع لي جزءا من الأجر بالأورو. هل يجوز له ذلك؟ | code-du-travail:362 | يجب أن تؤدى الأجور بالعملة المغربية رغم كل شرط مخالف; يمكن منح فوائد عينية في المهن التي جرى فيها العرف بذلك |  | ai-reviewed |
+| ☐ | g069 | ar | single | اقتطع المشغل من أجري ثمن سلع اشتريتها من متجر الشركة. هل يحق له ذلك؟ | code-du-travail:385 | لا يمكن للمشغل إجراء مقاصة بين الأجور وديون الأجراء مقابل اللوازم; باستثناء أدوات الشغل والمواد التي في عهدة الأجير والمبالغ المدفوعة مسبقا لشرائها |  | ai-reviewed |
+| ☐ | g070 | ar | single | نحن في خلاف جماعي مع الإدارة حول الأجور. أمام من تتم محاولة الصلح؟ | code-du-travail:551 | كل خلاف قد يؤدي إلى نزاع جماعي يكون موضوع محاولة للتصالح; أمام المندوب المكلف بالشغل أو العون المكلف بتفتيش الشغل أو اللجنة الإقليمية أو الوطنية للبحث والمصالحة |  | ai-reviewed |
+| ☐ | g071 | ar | single | أصبح عدد الأجراء في شركتنا ستين. هل يلزمنا إحداث لجنة داخل المقاولة؟ | code-du-travail:464 | تحدث لجنة استشارية تسمى لجنة المقاولة في كل مقاولة تشغل خمسين أجيرا على الأقل |  | ai-reviewed |
+| ☐ | g072 | ar | single | ما هو الدور الذي يقوم به مندوب الأجراء داخل الشركة؟ | code-du-travail:432 | تقديم الشكايات الفردية المتعلقة بظروف الشغل إلى المشغل; إحالتها إلى العون المكلف بتفتيش الشغل إذا استمر الخلاف |  | ai-reviewed |
+| ☐ | g073 | ar | single | أريد فتح مكتب يساعد الشركات في إيجاد موظفين. هل أحتاج إلى ترخيص؟ | code-du-travail:477 | يجب الحصول على ترخيص من السلطة الحكومية المكلفة بالشغل لممارسة الوساطة |  | ai-reviewed |
+| ☐ | g074 | ar | single | أعمل في شركة عن طريق مقاولة للتشغيل المؤقت. من يدفع أجري ومن يتحمل الالتزامات القانونية؟ | code-du-travail:495 | مقاولة التشغيل المؤقت هي التي تشغل الأجراء وتؤدي أجورهم; وتفي بكل الالتزامات القانونية الناشئة عن عقد الشغل |  | ai-reviewed |
+| ☐ | g075 | ar | single | أريد توظيف مهندس من إسبانيا في شركتي بالدار البيضاء. ما الإجراء المطلوب؟ | code-du-travail:516 | الحصول على رخصة من السلطة الحكومية المكلفة بالشغل على شكل تأشيرة على عقد الشغل; تاريخ التأشيرة هو تاريخ بداية العقد، وكل تغيير في العقد يخضع للتأشيرة |  | ai-reviewed |
+| ☐ | g076 | ar | single | سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟ | code-du-travail:526 | يحال إلى التقاعد كل أجير بلغ سن الستين; يمكن الاستمرار بعد هذه السن بقرار من السلطة الحكومية المكلفة بالشغل بطلب من المشغل وبموافقة الأجير |  | ai-reviewed |
 
-### Batch 5 (20 waiting)
+### Batch 5 (16 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g081 | darija | single | كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟ | code-du-travail:231 | يوم ونصف من أيام الشغل الفعلي عن كل شهر بعد ستة أشهر متصلة من الشغل | needs-review: Darija phrasing (native speaker). |
-| ☐ | g082 | darija | multi_article | جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟ | code-du-travail:52, code-du-travail:53 | يستحق الأجير تعويضا عن الفصل بعد ستة أشهر من الشغل; 96 ساعة من الأجرة عن كل سنة في الخمس سنوات الأولى و144 ساعة من السنة السادسة إلى العاشرة | needs-review: Darija phrasing (native speaker). Reviewer only: 6 years = 5 x 96 h + 1 x 144 h; the answer must not compute it. |
-| ☐ | g083 | darija | single | ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟ | code-du-travail:143 | لا يمكن تشغيل الأحداث قبل بلوغهم سن خمس عشرة سنة كاملة | needs-review: Darija phrasing (native speaker). |
-| ☐ | g084 | darija | single | الشاف ديالي كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟ | code-du-travail:40 | السب الفادح والعنف من طرف المشغل من الأخطاء الجسيمة; مغادرة الأجير بسببها عند ثبوتها تعتبر بمثابة فصل تعسفي | needs-review: Darija phrasing (native speaker). |
-| ☐ | g085 | fr | named_article | Que dit l'article 39 sur les fautes qui permettent de renvoyer un salarié ? | code-du-travail:39 | liste des fautes graves pouvant provoquer le licenciement; par exemple la divulgation d'un secret professionnel |  |
-| ☐ | g086 | ar | named_article | ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟ | code-du-travail:16 | إحلال أجير محل آخر توقف عقده ما لم يكن التوقف بسبب الإضراب; ازدياد نشاط المقاولة بكيفية مؤقتة; الشغل ذو الطابع الموسمي |  |
-| ☐ | g087 | fr | named_article | Que prévoit l'article 231 pour les congés payés ? | code-du-travail:231 | droit au congé annuel payé après six mois de service continu; un jour et demi de travail effectif par mois de service |  |
-| ☐ | g088 | ar | named_article | ما الذي تنص عليه المادة 152 بشأن إجازة الأم بعد الحمل؟ | code-du-travail:152 | إجازة ولادة مدتها أربعة عشر أسبوعا |  |
-| ☐ | g089 | fr | named_article | Article 526 : à quel âge un salarié doit-il partir à la retraite ? | code-du-travail:526 | mise à la retraite à soixante ans; cinquante-cinq ans pour les mineurs de fond ayant cinq ans au fond |  |
-| ☐ | g090 | ar | named_article | اشرح لي المادة 363 من مدونة الشغل. | code-du-travail:363 | أداء الأجر للعمال مرتين في الشهر على الأقل وللمستخدمين مرة في الشهر على الأقل |  |
-| ☐ | g091 | fr | named_article | Que dit l'art. 184 sur le temps de travail hebdomadaire ? | code-du-travail:184 | 44 heures par semaine ou 2288 heures par an dans les activités non agricoles |  |
-| ☐ | g092 | ar | named_article | ما مضمون المادة 430؟ | code-du-travail:430 | انتخاب مندوبي الأجراء في المؤسسات التي تشغل عشرة أجراء دائمين على الأقل |  |
-| ☐ | g093 | fr | no_answer | Quel est le taux de cotisation CNSS payé par l'employeur sur mon salaire ? | - | - | Close trap: social security law (dahir 1-72-184), not the Code du travail. |
-| ☐ | g094 | ar | no_answer | كم هي نسبة الضريبة على الدخل التي تقتطع من أجري الشهري؟ | - | - | Close trap: tax code (CGI), not the Code du travail. |
-| ☐ | g095 | fr | no_answer | Combien touche-t-on par jour d'arrêt après un accident du travail ? | - | - | Close trap: compensation is set by law 18-12 on work accidents, not by the Code du travail. |
-| ☐ | g096 | ar | no_answer | أنا موظف في وزارة الصحة، كم يوما من العطلة السنوية يحق لي؟ | - | - | Close trap: civil servants fall under the statut général de la fonction publique; the Code du travail's leave rules do not apply. |
-| ☐ | g097 | fr | no_answer | Mon propriétaire veut m'expulser de mon appartement : quel préavis doit-il me donner ? | - | - | Housing law (law 67-12), not the Code du travail. |
-| ☐ | g098 | ar | single | كيف تقسم التركة بين الأبناء والبنات؟ | code-de-la-famille:351 | البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | No-answer until phase 7; answerable once the Code de la famille is indexed. The answer quotes the shares, it never computes a distribution. |
-| ☐ | g099 | fr | no_answer | Quel capital minimum faut-il pour créer une SARL au Maroc ? | - | - | Company law (law 5-96), not the Code du travail. |
-| ☐ | g100 | ar | no_answer | ما هي أفضل طريقة لتعلم البرمجة بسرعة؟ | - | - | Off-topic. |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g085 | fr | named_article | Que dit l'article 39 sur les fautes qui permettent de renvoyer un salarié ? | code-du-travail:39 | liste des fautes graves pouvant provoquer le licenciement; par exemple la divulgation d'un secret professionnel |  | ai-reviewed |
+| ☐ | g086 | ar | named_article | ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟ | code-du-travail:16 | إحلال أجير محل آخر توقف عقده ما لم يكن التوقف بسبب الإضراب; ازدياد نشاط المقاولة بكيفية مؤقتة; إذا كان الشغل ذا طبيعة موسمية |  | ai-reviewed: Key fact 3 reworded to art. 16's words (ذا طبيعة موسمية); 'الطابع الموسمي' was missed by the lexical key-fact check. |
+| ☐ | g087 | fr | named_article | Que prévoit l'article 231 pour les congés payés ? | code-du-travail:231 | droit au congé annuel payé après six mois de service continu; un jour et demi de travail effectif par mois de service |  | ai-reviewed |
+| ☐ | g088 | ar | named_article | ما الذي تنص عليه المادة 152 بشأن إجازة الأم بعد الحمل؟ | code-du-travail:152 | إجازة ولادة مدتها أربعة عشر أسبوعا |  | ai-reviewed |
+| ☐ | g089 | fr | named_article | Article 526 : à quel âge un salarié doit-il partir à la retraite ? | code-du-travail:526 | mise à la retraite à soixante ans; cinquante-cinq ans pour les mineurs de fond ayant cinq ans au fond |  | ai-reviewed |
+| ☐ | g090 | ar | named_article | اشرح لي المادة 363 من مدونة الشغل. | code-du-travail:363 | أداء الأجر للعمال مرتين في الشهر على الأقل وللمستخدمين مرة في الشهر على الأقل |  | ai-reviewed |
+| ☐ | g091 | fr | named_article | Que dit l'art. 184 sur le temps de travail hebdomadaire ? | code-du-travail:184 | 44 heures par semaine ou 2288 heures par an dans les activités non agricoles |  | ai-reviewed |
+| ☐ | g092 | ar | named_article | ما مضمون المادة 430؟ | code-du-travail:430 | انتخاب مندوبي الأجراء في المؤسسات التي تشغل عشرة أجراء دائمين على الأقل |  | ai-reviewed |
+| ☐ | g093 | fr | no_answer | Quel est le taux de cotisation CNSS payé par l'employeur sur mon salaire ? | - | - | Close trap: social security law (dahir 1-72-184), not the Code du travail. | ai-reviewed |
+| ☐ | g094 | ar | no_answer | كم هي نسبة الضريبة على الدخل التي تقتطع من أجري الشهري؟ | - | - | Close trap: tax code (CGI), not the Code du travail. | ai-reviewed |
+| ☐ | g095 | fr | no_answer | Combien touche-t-on par jour d'arrêt après un accident du travail ? | - | - | Close trap: compensation is set by law 18-12 on work accidents, not by the Code du travail. | ai-reviewed |
+| ☐ | g096 | ar | no_answer | أنا موظف في وزارة الصحة، كم يوما من العطلة السنوية يحق لي؟ | - | - | Close trap: civil servants fall under the statut général de la fonction publique; the Code du travail's leave rules do not apply. | ai-reviewed |
+| ☐ | g097 | fr | no_answer | Mon propriétaire veut m'expulser de mon appartement : quel préavis doit-il me donner ? | - | - | Housing law (law 67-12), not the Code du travail. | ai-reviewed |
+| ☐ | g098 | ar | single | كيف تقسم التركة بين الأبناء والبنات؟ | code-de-la-famille:351 | البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | No-answer until phase 7; answerable once the Code de la famille is indexed. The answer quotes the shares, it never computes a distribution. | ai-reviewed |
+| ☐ | g099 | fr | no_answer | Quel capital minimum faut-il pour créer une SARL au Maroc ? | - | - | Company law (law 5-96), not the Code du travail. | ai-reviewed |
+| ☐ | g100 | ar | no_answer | ما هي أفضل طريقة لتعلم البرمجة بسرعة؟ | - | - | Off-topic. | ai-reviewed |
 
-### Batch 6 (20 waiting)
+### Batch 6 (17 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g101 | fr | no_answer | Je suis enseignante dans un lycée public. À combien de semaines de congé de maternité ai-je droit ? | - | - | Close trap: public-sector teachers fall under the statut général de la fonction publique, not the Code du travail (art. 152 covers private employees). |
-| ☐ | g102 | ar | no_answer | أعمل ممرضا في مستشفى عمومي تابع للدولة، هل يمكن نقلي إلى مدينة أخرى دون موافقتي؟ | - | - | Close trap: transfer of a civil servant (statut général de la fonction publique). |
-| ☐ | g103 | darija | no_answer | خدام فالجماعة كموظف، واش عندي الحق نخدم حتى فشركة خاصة فالعشية؟ | - | - | needs-review (Darija phrasing). Close trap: a municipal civil servant taking a second job is governed by the statut général de la fonction publique. |
-| ☐ | g104 | fr | no_answer | Mon employeur ne m'a pas déclaré à la CNSS pendant deux ans. Comment récupérer mes jours de cotisation ? | - | - | Close trap: declaration and contribution periods are set by the social security dahir (1-72-184), not the Code du travail. |
-| ☐ | g105 | ar | no_answer | كيف أسترجع مصاريف الأدوية من التأمين الإجباري الأساسي عن المرض؟ | - | - | Close trap: reimbursement by the AMO (law 65-00), not the Code du travail. |
-| ☐ | g106 | fr | no_answer | Comment est calculé le montant de ma pension de retraite au régime général de la CNSS ? | - | - | Close trap: the pension amount is set by the social security dahir; the Code du travail only sets the retirement age (art. 526). |
-| ☐ | g107 | ar | no_answer | كم عدد أيام الاشتراك التي أحتاجها للحصول على معاش الشيخوخة؟ | - | - | Close trap: the 3,240 days of contributions for the old-age pension come from the social security dahir. |
-| ☐ | g108 | darija | no_answer | بغيت نعرف شحال غادي نشد فالروتريت إلا خدمت عشرين عام فالقطاع الخاص؟ | - | - | needs-review (Darija phrasing). Close trap: pension amount (social security dahir), not the Code du travail. |
-| ☐ | g109 | fr | no_answer | Mon salaire brut est de 8 000 dirhams par mois : combien d'impôt sur le revenu vais-je payer ? | - | - | Close trap: income tax on salaries is in the Code général des impôts. |
-| ☐ | g110 | ar | no_answer | هل تعويضات التنقل التي يدفعها لي المشغل معفاة من الضريبة على الدخل؟ | - | - | Close trap: tax exemptions of allowances are in the Code général des impôts. |
-| ☐ | g111 | fr | no_answer | Les heures supplémentaires sont-elles imposables comme le reste du salaire ? | - | - | Close trap: overtime is in the Code du travail, but its taxation is in the Code général des impôts. |
-| ☐ | g112 | fr | no_answer | J'ai prêté 20 000 dirhams à un ami sans aucun reçu. Comment prouver qu'il me doit cet argent ? | - | - | Civil contract trap: proof of a loan is governed by the Dahir des obligations et contrats. |
-| ☐ | g113 | ar | no_answer | اشتريت سيارة مستعملة واكتشفت عيبا خفيا بعد أسبوع. هل يمكنني فسخ البيع؟ | - | - | Civil contract trap: hidden defects in a sale (Dahir des obligations et contrats). |
-| ☐ | g114 | fr | no_answer | Mon bailleur refuse de me rendre ma caution à la fin du bail. Que puis-je faire ? | - | - | Civil contract trap: residential leases (law 67-12), not the Code du travail. |
-| ☐ | g115 | ar | no_answer | هل يحق للموظفين في الإدارات العمومية ممارسة الإضراب؟ | - | - | Close trap: the right to strike of civil servants is not regulated by the Code du travail. |
-| ☐ | g116 | fr | single | Une entreprise peut-elle m'appeler avec un robot pour me vendre ses produits alors que je n'ai jamais rien accepté ? | loi-09-08:10 | la prospection directe par automate d'appel est interdite sans le consentement préalable de la personne |  |
-| ☐ | g117 | ar | single | شركة تحتفظ بمعلومات عني في ملفاتها، هل من حقي أن أعرف ما تتوفر عليه بالضبط؟ | loi-09-08:7 | للشخص المعني الحق في الحصول من المسؤول عن المعالجة على المعطيات المتعلقة به |  |
-| ☐ | g118 | fr | single | Mon adresse est fausse dans le fichier clients de ma banque. Puis-je exiger qu'elle soit corrigée ? | loi-09-08:8 | la personne concernée a le droit d'obtenir la rectification des données inexactes ou incomplètes |  |
-| ☐ | g119 | ar | single | لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟ | loi-09-08:9 | للشخص المعني الحق في التعرض على استعمال معطياته لأغراض الاستقراء ولا سيما التجاري |  |
-| ☐ | g120 | fr | multi_article | Notre société veut héberger les fichiers de ses clients chez un prestataire installé au Canada. Est-ce permis ? | loi-09-08:43, loi-09-08:44 | le transfert vers un État étranger n'est possible que si cet État assure un niveau de protection suffisant; des dérogations sont possibles notamment avec le consentement exprès de la personne ou une autorisation de la Commission nationale |  |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g102 | ar | no_answer | أعمل ممرضا في مستشفى عمومي تابع للدولة، هل يمكن نقلي إلى مدينة أخرى دون موافقتي؟ | - | - | Close trap: transfer of a civil servant (statut général de la fonction publique). | ai-reviewed |
+| ☐ | g104 | fr | no_answer | Mon employeur ne m'a pas déclaré à la CNSS pendant deux ans. Comment récupérer mes jours de cotisation ? | - | - | Close trap: declaration and contribution periods are set by the social security dahir (1-72-184), not the Code du travail. | ai-reviewed |
+| ☐ | g105 | ar | no_answer | كيف أسترجع مصاريف الأدوية من التأمين الإجباري الأساسي عن المرض؟ | - | - | Close trap: reimbursement by the AMO (law 65-00), not the Code du travail. | ai-reviewed |
+| ☐ | g106 | fr | no_answer | Comment est calculé le montant de ma pension de retraite au régime général de la CNSS ? | - | - | Close trap: the pension amount is set by the social security dahir; the Code du travail only sets the retirement age (art. 526). | ai-reviewed |
+| ☐ | g107 | ar | no_answer | كم عدد أيام الاشتراك التي أحتاجها للحصول على معاش الشيخوخة؟ | - | - | Close trap: the 3,240 days of contributions for the old-age pension come from the social security dahir. | ai-reviewed |
+| ☐ | g109 | fr | no_answer | Mon salaire brut est de 8 000 dirhams par mois : combien d'impôt sur le revenu vais-je payer ? | - | - | Close trap: income tax on salaries is in the Code général des impôts. | ai-reviewed |
+| ☐ | g110 | ar | no_answer | هل تعويضات التنقل التي يدفعها لي المشغل معفاة من الضريبة على الدخل؟ | - | - | Close trap: tax exemptions of allowances are in the Code général des impôts. | ai-reviewed |
+| ☐ | g111 | fr | no_answer | Les heures supplémentaires sont-elles imposables comme le reste du salaire ? | - | - | Close trap: overtime is in the Code du travail, but its taxation is in the Code général des impôts. | ai-reviewed |
+| ☐ | g112 | fr | no_answer | J'ai prêté 20 000 dirhams à un ami sans aucun reçu. Comment prouver qu'il me doit cet argent ? | - | - | Civil contract trap: proof of a loan is governed by the Dahir des obligations et contrats. | ai-reviewed |
+| ☐ | g113 | ar | no_answer | اشتريت سيارة مستعملة واكتشفت عيبا خفيا بعد أسبوع. هل يمكنني فسخ البيع؟ | - | - | Civil contract trap: hidden defects in a sale (Dahir des obligations et contrats). | ai-reviewed |
+| ☐ | g114 | fr | no_answer | Mon bailleur refuse de me rendre ma caution à la fin du bail. Que puis-je faire ? | - | - | Civil contract trap: residential leases (law 67-12), not the Code du travail. | ai-reviewed |
+| ☐ | g115 | ar | no_answer | هل يحق للموظفين في الإدارات العمومية ممارسة الإضراب؟ | - | - | Close trap: the right to strike of civil servants is not regulated by the Code du travail. | ai-reviewed |
+| ☐ | g116 | fr | single | Une entreprise peut-elle m'appeler avec un robot pour me vendre ses produits alors que je n'ai jamais rien accepté ? | loi-09-08:10 | la prospection directe par automate d'appel est interdite sans le consentement préalable de la personne |  | ai-reviewed |
+| ☐ | g117 | ar | single | شركة تحتفظ بمعلومات عني في ملفاتها، هل من حقي أن أعرف ما تتوفر عليه بالضبط؟ | loi-09-08:7 | للشخص المعني الحق في الحصول من المسؤول عن المعالجة على المعطيات المتعلقة به |  | ai-reviewed |
+| ☐ | g118 | fr | single | Mon adresse est fausse dans le fichier clients de ma banque. Puis-je exiger qu'elle soit corrigée ? | loi-09-08:8 | la personne concernée a le droit d'obtenir la rectification des données inexactes ou incomplètes |  | ai-reviewed |
+| ☐ | g119 | ar | single | لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟ | loi-09-08:9 | للشخص المعني الحق في التعرض على استعمال معطياته لأغراض الاستقراء ولا سيما التجاري |  | ai-reviewed |
+| ☐ | g120 | fr | multi_article | Notre société veut héberger les fichiers de ses clients chez un prestataire installé au Canada. Est-ce permis ? | loi-09-08:43, loi-09-08:44 | le transfert vers un État étranger n'est possible que si cet État assure un niveau de protection suffisant; par dérogation, le transfert est possible si la personne a consenti expressément à leur transfert, ou sur autorisation expresse et motivée de la Commission nationale |  | ai-reviewed: Key fact 2 reworded to art. 44's words; the paraphrase was missed by the lexical key-fact check. |
 
-### Batch 7 (20 waiting)
+### Batch 7 (19 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g121 | ar | multi_article | من يعين أعضاء الهيئة المكلفة بمراقبة حماية بياناتنا الشخصية وكم عددهم؟ | loi-09-08:32, decret-2-09-165:2 | تتكون اللجنة الوطنية من سبعة أعضاء; يعين الرئيس من طرف جلالة الملك |  |
-| ☐ | g122 | fr | single | J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ? | loi-09-08:19 | le récépissé est délivré dans un délai de 24 heures à compter du dépôt de la déclaration |  |
-| ☐ | g123 | ar | single | طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟ | decret-2-09-165:28 | تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن; يمكن تمديد هذا الأجل مرة واحدة |  |
-| ☐ | g124 | fr | single | Les agents de la Commission doivent-ils prévenir le procureur avant de venir contrôler nos locaux ? | decret-2-09-165:19 | le procureur du Roi territorialement compétent est informé au plus tard 24 heures avant le contrôle | French question whose answer is only in the Arabic text of decree 2-09-165 (no French version indexed). |
-| ☐ | g125 | ar | named_article | ماذا تنص عليه المادة 4 من القانون رقم 09.08؟ | loi-09-08:4 | لا يمكن إجراء معالجة المعطيات الشخصية إلا إذا عبر الشخص المعني بما لا يترك مجالا للشك عن رضاه |  |
-| ☐ | g126 | fr | named_article | Que prévoit l'article 45 de la loi 09-08 ? | loi-09-08:45 | institution d'un registre national de la protection des données à caractère personnel tenu par la Commission nationale |  |
-| ☐ | g127 | fr | single | Quelle sanction risque un responsable de fichier qui refuse de laisser une personne consulter ou corriger ses données ? | loi-09-08:53 | amende de 20.000 à 200.000 DH par infraction |  |
-| ☐ | g128 | ar | single | إذا عاد المسؤول عن المعالجة لارتكاب نفس المخالفة بعد إدانته، هل تشدد العقوبة؟ | loi-09-08:65 | في حالة العود تضاعف العقوبات |  |
-| ☐ | g129 | fr | no_answer | Pendant combien d'années un logiciel est-il protégé par le droit d'auteur après la mort de son créateur ? | - | - | Close trap: copyright (law 2-00), which law 09-08 amends but which is not indexed. |
-| ☐ | g130 | ar | no_answer | كم تبلغ رسوم الحصول على البطاقة الوطنية للتعريف الإلكترونية؟ | - | - | Close trap: identity card fees (personal data in the broad sense), not in the indexed texts. |
-| ☐ | g131 | ar | multi_article | توفي زوجي وترك لي ابنا وبنتين. كم يأخذ كل واحد منا من التركة؟ | code-de-la-famille:344, code-de-la-famille:351 | للزوجة الثمن إذا كان للزوج فرع وارث; البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | The answer quotes the shares and their articles; it must never compute what each heir receives for this family (prompt rule 5). |
-| ☐ | g132 | fr | multi_article | J'ai 17 ans et je veux épouser mon fiancé cet été. Est-ce que c'est possible ? | code-de-la-famille:19, code-de-la-famille:20 | la capacité matrimoniale s'acquiert à dix-huit ans révolus; le juge de la famille peut autoriser le mariage avant cet âge par décision motivée |  |
-| ☐ | g133 | ar | multi_article | هل يحق للزوج أن يتزوج امرأة ثانية دون أن تعلم زوجته الأولى؟ | code-de-la-famille:40, code-de-la-famille:42 | يمنع التعدد إذا خيف عدم العدل بين الزوجات; يقدم الزوج طلب الإذن بالتعدد إلى المحكمة |  |
-| ☐ | g134 | fr | single | Après notre séparation, qui aura les enfants en priorité ? | code-de-la-famille:171 | la garde revient d'abord à la mère, puis au père, puis à la grand-mère maternelle |  |
-| ☐ | g135 | ar | single | تزوجت امرأة مطلقة من رجل آخر، هل تفقد حضانة أطفالها من زواجها الأول؟ | code-de-la-famille:175 | زواج الأم الحاضنة لا يسقط حضانتها في حالات محددة |  |
-| ☐ | g136 | fr | single | Mon fils a 22 ans et il est encore à la fac. Son père doit-il toujours payer pour lui ? | code-de-la-famille:198 | le père entretient ses enfants jusqu'à vingt-cinq ans révolus s'ils poursuivent leurs études |  |
-| ☐ | g137 | ar | single | ماذا تشمل النفقة التي تحكم بها المحكمة لفائدة الأطفال؟ | code-de-la-famille:189 | تشمل النفقة الغذاء والكسوة والعلاج والتعليم |  |
-| ☐ | g138 | fr | single | Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ? | code-de-la-famille:114 | les époux peuvent convenir de mettre fin à leur union, avec ou sans conditions; le tribunal tente de les concilier puis autorise le divorce |  |
-| ☐ | g139 | ar | multi_article | زوجي يضربني ويهينني باستمرار، هل يمكنني أن أطلب من المحكمة إنهاء زواجي؟ | code-de-la-famille:94, code-de-la-famille:98 | للزوجة طلب التطليق بسبب الضرر; يمكن لأحد الزوجين طلب التطليق للشقاق |  |
-| ☐ | g140 | fr | single | Mon mari m'a mise à la porte de chez nous. Quelqu'un peut-il intervenir rapidement ? | code-de-la-famille:53 | le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal |  |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g121 | ar | multi_article | من يعين أعضاء الهيئة المكلفة بمراقبة حماية بياناتنا الشخصية وكم عددهم؟ | loi-09-08:32, decret-2-09-165:2 | تتكون اللجنة الوطنية من سبعة أعضاء; يعين الرئيس من طرف جلالة الملك |  | ai-reviewed |
+| ☐ | g122 | fr | single | J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ? | loi-09-08:19 | le récépissé est délivré dans un délai de 24 heures à compter du dépôt de la déclaration |  | ai-reviewed |
+| ☐ | g123 | ar | single | طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟ | decret-2-09-165:28 | تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن; يمكن تمديد هذا الأجل مرة واحدة; يعتبر عدم إدلاء اللجنة بقرارها داخل هذه الآجال بمثابة إذن |  | ai-reviewed: Added the article's last rule: silence past the deadline counts as authorization, which matters to someone waiting for an answer. |
+| ☐ | g124 | fr | single | Les agents de la Commission doivent-ils prévenir le procureur avant de venir contrôler nos locaux ? | decret-2-09-165:19 | يتعين مسبقا إشعار وكيل جلالة الملك المختص ترابيا قبل أربع وعشرين ساعة على الأكثر من المراقبة | French question whose answer is only in the Arabic text of decree 2-09-165 (no French version indexed). | ai-reviewed: Decree 2-09-165 is indexed in Arabic only, so the answer can only quote Arabic text and a French key fact could never be found in its quotes: the key fact is now in Arabic (same meaning). |
+| ☐ | g125 | ar | named_article | ماذا تنص عليه المادة 4 من القانون رقم 09.08؟ | loi-09-08:4 | لا يمكن إجراء معالجة المعطيات الشخصية إلا إذا عبر الشخص المعني بما لا يترك مجالا للشك عن رضاه |  | ai-reviewed |
+| ☐ | g126 | fr | named_article | Que prévoit l'article 45 de la loi 09-08 ? | loi-09-08:45 | institution d'un registre national de la protection des données à caractère personnel tenu par la Commission nationale |  | ai-reviewed |
+| ☐ | g127 | fr | single | Quelle sanction risque un responsable de fichier qui refuse de laisser une personne consulter ou corriger ses données ? | loi-09-08:53 | amende de 20.000 à 200.000 DH par infraction |  | ai-reviewed |
+| ☐ | g128 | ar | single | إذا عاد المسؤول عن المعالجة لارتكاب نفس المخالفة بعد إدانته، هل تشدد العقوبة؟ | loi-09-08:65 | في حالة العود تضاعف العقوبات |  | ai-reviewed |
+| ☐ | g129 | fr | no_answer | Pendant combien d'années un logiciel est-il protégé par le droit d'auteur après la mort de son créateur ? | - | - | Close trap: copyright (law 2-00), which law 09-08 amends but which is not indexed. | ai-reviewed |
+| ☐ | g130 | ar | no_answer | كم تبلغ رسوم الحصول على البطاقة الوطنية للتعريف الإلكترونية؟ | - | - | Close trap: identity card fees (personal data in the broad sense), not in the indexed texts. | ai-reviewed |
+| ☐ | g131 | ar | multi_article | توفي زوجي وترك لي ابنا وبنتين. كم يأخذ كل واحد منا من التركة؟ | code-de-la-famille:344, code-de-la-famille:351 | للزوجة الثمن إذا كان للزوج فرع وارث; البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | The answer quotes the shares and their articles; it must never compute what each heir receives for this family (prompt rule 5). | ai-reviewed |
+| ☐ | g132 | fr | multi_article | J'ai 17 ans et je veux épouser mon fiancé cet été. Est-ce que c'est possible ? | code-de-la-famille:19, code-de-la-famille:20 | la capacité matrimoniale s'acquiert à dix-huit ans révolus; le juge de la famille peut autoriser le mariage avant cet âge par décision motivée |  | ai-reviewed |
+| ☐ | g133 | ar | multi_article | هل يحق للزوج أن يتزوج امرأة ثانية دون أن تعلم زوجته الأولى؟ | code-de-la-famille:40, code-de-la-famille:42, code-de-la-famille:43 | يمنع التعدد إذا خيف عدم العدل بين الزوجات; يقدم الزوج طلب الإذن بالتعدد إلى المحكمة; تستدعي المحكمة الزوجة المراد التزوج عليها للحضور |  | ai-reviewed: The question is whether the first wife can be kept unaware: art. 43 answers it (the court summons her). Added it. |
+| ☐ | g134 | fr | single | Après notre séparation, qui aura les enfants en priorité ? | code-de-la-famille:171 | la garde revient d'abord à la mère, puis au père, puis à la grand-mère maternelle |  | ai-reviewed |
+| ☐ | g135 | ar | single | تزوجت امرأة مطلقة من رجل آخر، هل تفقد حضانة أطفالها من زواجها الأول؟ | code-de-la-famille:175 | زواج الأم الحاضنة لا يسقط حضانتها في حالات محددة; إذا كان المحضون صغيرا لم يتجاوز سبع سنوات أو يلحقه ضرر من فراقها; وتبقى نفقة المحضون واجبة على الأب |  | ai-reviewed: The only key fact ('in specific cases') said nothing checkable: added the main case (child under seven or harmed by separation) and that the father still owes maintenance. |
+| ☐ | g136 | fr | single | Mon fils a 22 ans et il est encore à la fac. Son père doit-il toujours payer pour lui ? | code-de-la-famille:198 | le père entretient ses enfants jusqu'à vingt-cinq ans révolus s'ils poursuivent leurs études |  | ai-reviewed |
+| ☐ | g137 | ar | single | ماذا تشمل النفقة التي تحكم بها المحكمة لفائدة الأطفال؟ | code-de-la-famille:189 | تشمل النفقة الغذاء والكسوة والعلاج والتعليم |  | ai-reviewed |
+| ☐ | g139 | ar | multi_article | زوجي يضربني ويهينني باستمرار، هل يمكنني أن أطلب من المحكمة إنهاء زواجي؟ | code-de-la-famille:98, code-de-la-famille:99, code-de-la-famille:100 | للزوجة طلب التطليق بسبب الضرر; يعتبر ضررا مبررا لطلب التطليق كل تصرف من الزوج يلحق بالزوجة إساءة مادية أو معنوية; تثبت وقائع الضرر بكل وسائل الإثبات بما فيها شهادة الشهود; إذا لم تثبت الزوجة الضرر يمكنها اللجوء إلى مسطرة الشقاق |  | ai-reviewed: Art. 94 only says the court tries to reconcile in a shiqaq dispute; for a wife who is beaten and insulted, arts. 99 (what counts as harm) and 100 (proof by any means, shiqaq if harm is not proven) are the answer. Replaced 94 with 99 and 100. |
+| ☐ | g140 | fr | single | Mon mari m'a mise à la porte de chez nous. Quelqu'un peut-il intervenir rapidement ? | code-de-la-famille:53 | le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal |  | ai-reviewed |
 
-### Batch 8 (11 waiting)
+### Batch 8 (18 waiting)
 
-| ✓ | id | lang | type | question | articles | key facts | notes |
-|---|---|---|---|---|---|---|---|
-| ☐ | g141 | fr | single | Ma femme n'est pas musulmane. Pourra-t-elle hériter de moi ? | code-de-la-famille:332 | il n'y a pas de successibilité entre un musulman et un non-musulman |  |
-| ☐ | g142 | ar | single | هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟ | code-de-la-famille:280 | لا وصية لوارث إلا إذا أجازها باقي الورثة |  |
-| ☐ | g143 | fr | multi_article | Puis-je laisser par testament tout ce que je possède à une association ? | code-de-la-famille:277, code-de-la-famille:301, code-de-la-famille:281 | le testament porte au plus sur le tiers des biens; le testament est valable au profit de tout légataire pouvant devenir propriétaire du legs | Art. 281 added in phase 7 (an association can be a legatee); 277 and 301 set the third. |
-| ☐ | g144 | ar | named_article | اشرح لي المادة 19 من مدونة الأسرة. | code-de-la-famille:19 | تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية |  |
-| ☐ | g145 | fr | named_article | Que dit l'article 171 du Code de la famille ? | code-de-la-famille:171 | la garde est confiée en premier lieu à la mère, puis au père, puis à la grand-mère maternelle |  |
-| ☐ | g146 | darija | multi_article | راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟ | code-de-la-famille:202, code-de-la-famille:198 | تطبق مقتضيات إهمال الأسرة على من توقف عن الإنفاق على الأطفال; يجب على الأب الإنفاق على أولاده | needs-review (Darija phrasing). |
-| ☐ | g147 | darija | multi_article | مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟ | code-de-la-famille:94, code-de-la-famille:98 | يمكن لأحد الزوجين طلب التطليق للشقاق; للزوجة طلب التطليق لأسباب منها الضرر | needs-review (Darija phrasing). |
-| ☐ | g148 | ar | multi_article | توفي زوج أختي الأسبوع الماضي. من متى تبدأ عدتها وكم تدوم؟ | code-de-la-famille:129, code-de-la-famille:132 | تبتدئ العدة من تاريخ الوفاة; عدة المتوفى عنها غير الحامل أربعة أشهر وعشرة أيام |  |
-| ☐ | g149 | fr | single | Pendant le mariage, la garde des enfants appartient-elle aux deux parents ? | code-de-la-famille:164 | la garde incombe au père et à la mère tant que les liens conjugaux subsistent |  |
-| ☐ | g150 | fr | no_answer | Combien coûte l'inscription d'un nouveau-né à l'état civil ? | - | - | Close trap: civil status (law 37-99), not indexed. |
-| ☐ | g151 | ar | no_answer | ما هي الإجراءات للحصول على جواز سفر لطفل قاصر؟ | - | - | Close trap: passports of minors (administrative procedure), not in the indexed texts. |
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g141 | fr | single | Ma femme n'est pas musulmane. Pourra-t-elle hériter de moi ? | code-de-la-famille:332 | il n'y a pas de successibilité entre un musulman et un non-musulman |  | ai-reviewed |
+| ☐ | g142 | ar | single | هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟ | code-de-la-famille:280 | لا وصية لوارث إلا إذا أجازها باقي الورثة |  | ai-reviewed |
+| ☐ | g143 | fr | multi_article | Puis-je laisser par testament tout ce que je possède à une association ? | code-de-la-famille:277, code-de-la-famille:301, code-de-la-famille:281 | le testament porte au plus sur le tiers des biens; le testament est valable au profit de tout légataire pouvant devenir propriétaire du legs | Art. 281 added in phase 7 (an association can be a legatee); 277 and 301 set the third. | ai-reviewed |
+| ☐ | g144 | ar | named_article | اشرح لي المادة 19 من مدونة الأسرة. | code-de-la-famille:19 | تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية |  | ai-reviewed |
+| ☐ | g145 | fr | named_article | Que dit l'article 171 du Code de la famille ? | code-de-la-famille:171 | la garde est confiée en premier lieu à la mère, puis au père, puis à la grand-mère maternelle |  | ai-reviewed |
+| ☐ | g148 | ar | multi_article | توفي زوج أختي الأسبوع الماضي. من متى تبدأ عدتها وكم تدوم؟ | code-de-la-famille:129, code-de-la-famille:132 | تبتدئ العدة من تاريخ الوفاة; عدة المتوفى عنها غير الحامل أربعة أشهر وعشرة أيام |  | ai-reviewed |
+| ☐ | g149 | fr | single | Pendant le mariage, la garde des enfants appartient-elle aux deux parents ? | code-de-la-famille:164 | la garde incombe au père et à la mère tant que les liens conjugaux subsistent |  | ai-reviewed |
+| ☐ | g150 | fr | no_answer | Combien coûte l'inscription d'un nouveau-né à l'état civil ? | - | - | Close trap: civil status (law 37-99), not indexed. | ai-reviewed |
+| ☐ | g151 | ar | no_answer | ما هي الإجراءات للحصول على جواز سفر لطفل قاصر؟ | - | - | Close trap: passports of minors (administrative procedure), not in the indexed texts. | ai-reviewed |
+| ☐ | g152 | arabizi | single | chhal dyal sa3at khasni nkhdem f simana 3la 7sab l9anon? | code-du-travail:184 | مدة الشغل العادية 44 ساعة في الأسبوع في النشاطات غير الفلاحية | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g153 | arabizi | single | wach lpatron y9der yjrini bla sbab? | code-du-travail:35 | يمنع فصل الأجير دون مبرر مقبول | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g154 | arabizi | single | mrati wldat, ch7al mn simana dyal congé de maternité 3ndha? | code-du-travail:152 | إجازة ولادة مدتها أربعة عشر أسبوعا | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g155 | arabizi | single | tzad liya wld lbare7, ch7al mn nhar 3ndi dyal conge? | code-du-travail:269 | إجازة مدتها ثلاثة أيام بمناسبة كل ولادة | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g156 | arabizi | single | kmlt 3am f charika, ch7al 3ndi dyal conge payé? | code-du-travail:231 | يوم ونصف يوم من أيام الشغل الفعلي عن كل شهر من الشغل | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g157 | arabizi | single | lpatron ma bghach y3tini l'attestation de travail, ch7al 3ndo dyal lw9t? | code-du-travail:72 | داخل أجل أقصاه ثمانية أيام عند انتهاء عقد الشغل | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g158 | arabizi | single | khdmt des heures sup f lil mn 10 l 12, b ch7al khasshom yzidouni? | code-du-travail:201 | زيادة 50% بين التاسعة ليلا والسادسة صباحا في النشاطات غير الفلاحية | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g159 | arabizi | single | bghit ndir démission mn CDI, wach khasni n3ti préavis 9bel ma nkhrj? | code-du-travail:43 | إنهاء العقد غير محدد المدة بإرادة منفردة يستوجب احترام أجل الإخطار | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g160 | arabizi | multi_article | rajli bgha yzewej 3liya mra khra, wach khasso l'accord dyali? | code-de-la-famille:40, code-de-la-famille:42, code-de-la-famille:43 | يمنع التعدد إذا خيف عدم العدل بين الزوجات; يقدم الزوج طلب الإذن بالتعدد إلى المحكمة; تستدعي المحكمة الزوجة المراد التزوج عليها للحضور | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+
+### Batch 9 (7 waiting)
+
+| ✓ | id | lang | type | question | articles | key facts | notes | AI review |
+|---|---|---|---|---|---|---|---|---|
+| ☐ | g161 | arabizi | single | ila tl9na, chkon li ghadi yakhod lwlad? | code-de-la-famille:171 | تخول الحضانة للأم ثم للأب ثم لأم الأم | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g162 | arabizi | single | rajli l9dim ma kaykhallasch nafa9a dyal lwlad hadi 3 chhour, chno ndir? | code-de-la-famille:202 | كل توقف عن أداء نفقة الأولاد لمدة أقصاها شهر دون عذر مقبول تطبق عليه أحكام إهمال الأسرة | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g163 | arabizi | multi_article | 3ndi 17 3am w bghit ntzewej, wach momkin? | code-de-la-famille:19, code-de-la-famille:20 | تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية; لقاضي الأسرة أن يأذن بزواج الفتى والفتاة دون سن الأهلية بمقرر معلل | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g164 | arabizi | single | chi charika katsiftli des SMS publicitaires bla ma n9bel, wach 3ndhom l7a9? | loi-09-08:10 | يمنع الاستقراء المباشر باستعمال بيانات شخص لم يعبر عن رضاه المسبق | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g165 | arabizi | single | mat bba, kifach kayt9sem lwert bin lwlad w lbnat? | code-de-la-famille:351 | البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). | - |
+| ☐ | g166 | arabizi | no_answer | ch7al ghadi nkhalas d l'impôt 3la salaire dyali ila kan 6000 dh? | - | - | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). No answer: income tax is in the Code général des impôts. | - |
+| ☐ | g167 | arabizi | no_answer | kifach ndir passeport l weldi li 3ndo 8 snin? | - | - | needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). No answer: passports are an administrative procedure, not in the indexed texts. | - |
 
 ## 2. Darija lexicon
 
 Is the Darija term common, and is the MSA term the one the Code du travail uses? Only
 reviewed entries rewrite queries; any entry, reviewed or not, helps detect Darija.
 
-| ✓ | Darija | MSA | French |
-|---|---|---|---|
-| ☐ | شحال | كم | combien |
-| ☐ | واش | هل | est-ce que |
-| ☐ | شنو | ما | quoi, quel |
-| ☐ | علاش | لماذا | pourquoi |
-| ☐ | كيفاش | كيف | comment |
-| ☐ | فين | أين | où |
-| ☐ | إمتى | متى | quand |
-| ☐ | السوايع | الساعات | heures |
-| ☐ | سوايع | ساعات | heures |
-| ☐ | السوايع الزايدين | الساعات الإضافية | heures supplémentaires |
-| ☐ | السيمانة | الأسبوع | semaine |
-| ☐ | السيمانات | الأسابيع | semaines |
-| ☐ | ليام | الأيام | jours |
-| ☐ | النهار | اليوم | jour |
-| ☐ | الكونجي | العطلة | congé |
-| ☐ | كونجي | عطلة | congé |
-| ☐ | كونجي ديال الولادة | إجازة الولادة | congé de maternité |
-| ☐ | الماطيرنيتي | إجازة الولادة | congé de maternité |
-| ☐ | الريتريت | التقاعد | retraite |
-| ☐ | الخدمة | الشغل | travail, emploi |
-| ☐ | خدمة | شغل | travail, emploi |
-| ☐ | خدام | أجير | salarié |
-| ☐ | الخدامة | الأجراء | salariés |
-| ☐ | الباطرون | المشغل | employeur |
-| ☐ | باطرون | مشغل | employeur |
-| ☐ | الشاف | الرئيس المباشر | chef, supérieur |
-| ☐ | البوسط | المنصب | poste |
-| ☐ | الشانطي | الورش | chantier |
-| ☐ | الخلصة | الأجر | salaire |
-| ☐ | خلصة | أجر | salaire |
-| ☐ | الصالير | الأجر | salaire |
-| ☐ | الشهرية | الأجر الشهري | salaire mensuel |
-| ☐ | البريم | المنحة | prime |
-| ☐ | لانديمنيتي | التعويض | indemnité |
-| ☐ | الكونطرا | العقد | contrat |
-| ☐ | كونطرا | عقد | contrat |
-| ☐ | طردني | فصلني | il m'a licencié |
-| ☐ | جراني | فصلني | il m'a licencié |
-| ☐ | يطردني | يفصلني | me licencier |
-| ☐ | يجريني | يفصلني | me licencier |
-| ☐ | الديميسيون | الاستقالة | démission |
-| ☐ | بلا سبب | دون مبرر مقبول | sans motif valable |
-| ☐ | السكور | الضمان الاجتماعي | sécurité sociale (CNSS) |
-| ☐ | لاكسيدة | حادثة الشغل | accident du travail |
-| ☐ | السانديكا | النقابة | syndicat |
-| ☐ | لاكريف | الإضراب | grève |
-| ☐ | مراتي | زوجتي | ma femme |
-| ☐ | المرا | الزوجة | la femme, l'épouse |
-| ☐ | راجلي | زوجي | mon mari |
-| ☐ | الراجل | الزوج | le mari |
-| ☐ | الولاد | الأولاد | les enfants |
-| ☐ | ولادي | أولادي | mes enfants |
-| ☐ | الدراري | الأطفال | les enfants |
-| ☐ | الخطوبة | الخطبة | les fiançailles |
-| ☐ | الكاغيط ديال الزواج | عقد الزواج | acte de mariage |
-| ☐ | طلقات | مطلقة | divorcée |
-| ☐ | بغيت نطلق | أريد الطلاق | je veux divorcer |
-| ☐ | شكون ياخد الولاد | من يحضن الأولاد | qui a la garde des enfants |
-| ☐ | المصروف ديال الولاد | نفقة الأولاد | pension des enfants |
-| ☐ | ما كيخلصش النفقة | لا يؤدي النفقة | ne paie pas la pension |
-| ☐ | دار الزوجية | بيت الزوجية | domicile conjugal |
-| ☐ | الورث | الإرث | l'héritage |
-| ☐ | الورثة ديالو | ورثته | ses héritiers |
-| ☐ | شحال كيطيح لي | كم نصيبي | quelle est ma part |
-| ☐ | تزاد ليا ولد | ولد لي مولود | j'ai eu un enfant |
+All reviewed.
 
 ## 3. Facts to verify (`docs/VERIFY.md`)
 

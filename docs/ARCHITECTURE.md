@@ -39,7 +39,8 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 | `retrieve.smoke` | Retrieval smoke set, with and without the BM25 analyzers | 4 |
 | `generate` | LLM provider interface (`MockLLM`, later `GeminiLLM`), prompts, citation enforcement | 5, 9 |
 | `lang` (rest) | Language detection, Darija → MSA/FR query rewriting | 7 |
-| `api` | FastAPI `/ask`, `/search`, `/health` | 8 |
+| `api` | FastAPI: `/ask`, `/articles`, `/laws`, `/queue`, `/health`, `/ready`; `/search` only with `DEBUG_SEARCH`; per-IP rate limit, one question at a time | 8 |
+| `ui` | Streamlit demo page, a thin client of the API (FR/AR labels, right-to-left Arabic) | 8 |
 
 ## Design decisions
 

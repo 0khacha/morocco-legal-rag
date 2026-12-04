@@ -125,6 +125,25 @@ class Settings(BaseSettings):
         description="CPU threads used by the embedder and reranker (default: physical cores).",
     )
 
+    # API and demo page (phase 8)
+    api_port: int = Field(
+        default=8010, ge=1, le=65535, description="Port of mlrag serve and compose's API."
+    )
+    ui_port: int = Field(
+        default=8510, ge=1, le=65535, description="Port of mlrag ui and compose's page."
+    )
+    debug_search: bool = Field(
+        default=False, description="Serve POST /search (retrieval debugging). Never in public."
+    )
+    rate_limit_per_minute: int = Field(
+        default=10, ge=0, description="Questions per minute and client IP on /ask (0: no limit)."
+    )
+    max_question_chars: int = Field(default=1000, ge=10, description="Longest question accepted.")
+    trust_forwarded_for: bool = Field(
+        default=False,
+        description="Take the client IP from X-Forwarded-For (behind a trusted proxy only).",
+    )
+
     seed: int = Field(default=42, ge=0)
     log_level: LogLevel = "INFO"
 

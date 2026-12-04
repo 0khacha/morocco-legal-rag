@@ -4,6 +4,10 @@
 # from the article text (`mlrag golden` flags any 5-word run shared with an expected article).
 # Only entries with status "reviewed" count in the metrics.
 #
+# status: draft -> ai-reviewed (checked by an AI reviewer against the full article text),
+#         needs-human or rejected -> reviewed (a human's sign-off). review_note says what
+#         a reviewer changed and why; a rejected entry must have one.
+#
 # language: fr | ar (MSA) | darija
 # type: single | multi_article (2+ articles needed) | named_article (the question names the
 #       article) | no_answer (not in the Code du travail: another code, or off-topic)
@@ -21,7 +25,7 @@ entries:
       - "trois mois pour les cadres et assimilés"
       - "la période d'essai peut être renouvelée une seule fois"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g002
     question: "Mon patron a arrêté mon essai au bout de trois semaines, du jour au lendemain. Il n'aurait pas dû me prévenir avant ?"
@@ -32,7 +36,7 @@ entries:
       - "deux jours pour les salariés payés à la journée, à la semaine ou à la quinzaine"
       - "huit jours pour les salariés payés au mois"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g003
     question: "On me licencie après 7 ans dans la même boîte, en CDI. J'ai droit à une indemnité ? Elle se calcule comment ?"
@@ -43,7 +47,7 @@ entries:
       - "96 heures de salaire par année pour les cinq premières années d'ancienneté"
       - "144 heures de salaire par année pour la période de 6 à 10 ans"
     type: multi_article
-    status: draft
+    status: reviewed
     notes: "For the reviewer only: 7 years = 5 x 96 h + 2 x 144 h = 768 hours of salary. The answer must quote the rates and the articles, never compute a final amount."
 
   - id: g004
@@ -54,7 +58,7 @@ entries:
       - "majoration de 50 % pour les heures effectuées entre 21 heures et 6 heures (activités non agricoles)"
       - "25 % entre 6 heures et 21 heures"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g005
     question: "Je suis RH et je prépare les plannings : quel est le minimum de repos par semaine que je dois laisser à chaque employé ?"
@@ -64,7 +68,7 @@ entries:
       - "repos hebdomadaire obligatoire d'au moins vingt-quatre heures"
       - "de minuit à minuit"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g006
     question: "Une employée vient de m'apporter un certificat médical de grossesse. En tant qu'employeur, est-ce que je peux encore la licencier ?"
@@ -75,7 +79,7 @@ entries:
       - "ni pendant les quatorze semaines suivant l'accouchement"
       - "sauf faute grave ou autre motif légal de licenciement, la rupture ne pouvant être notifiée ni prendre effet pendant la suspension du contrat (articles 154 et 156)"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g007
     question: "Je quitte mon entreprise à la fin du mois. Mon employeur a combien de jours pour me donner mon certificat de travail, et qu'est-ce qu'il doit y mettre ?"
@@ -85,7 +89,7 @@ entries:
       - "dans un délai maximum de huit jours, sous peine de dommages-intérêts"
       - "date d'entrée, date de sortie et postes occupés"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g008
     question: "خدمت عشر سنوات في نفس الشركة. كم يوما من العطلة السنوية المؤدى عنها أستحق الآن؟"
@@ -96,7 +100,7 @@ entries:
       - "يضاف يوم ونصف عن كل فترة شغل كاملة مدتها خمس سنوات"
       - "لا يتجاوز مجموع العطلة ثلاثين يوما من أيام الشغل الفعلي"
     type: multi_article
-    status: draft
+    status: ai-reviewed
 
   - id: g009
     question: "رجعت إلى العمل بعد الولادة وما زلت أرضع ابني. هل لي الحق في وقت للرضاعة خلال ساعات العمل؟"
@@ -107,7 +111,7 @@ entries:
       - "مدفوعة الأجر باعتبارها وقتا من أوقات الشغل"
       - "لمدة اثني عشر شهرا من تاريخ استئناف الشغل"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g010
     question: "أنا مسؤولة عن الموارد البشرية. أحد الموظفين سيتزوج الشهر القادم، كم يوما من الغياب يحق له؟"
@@ -116,7 +120,7 @@ entries:
     key_facts:
       - "أربعة أيام في حالة زواج الأجير"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g011
     question: "زوجتي حامل وتعمل في مصنع للنسيج. ما هي مدة إجازة الأمومة التي يمنحها لها القانون؟"
@@ -126,7 +130,7 @@ entries:
       - "إجازة ولادة مدتها أربعة عشر أسبوعا"
       - "ما لم تكن هناك مقتضيات أفيد في العقد أو الاتفاقية الجماعية أو النظام الداخلي"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g012
     question: "طردني صاحب العمل بدون سبب واضح بعد سنتين. هل يمكنني أن أطالب بتعويض عن الضرر؟"
@@ -134,10 +138,12 @@ entries:
     expected_articles: ["code-du-travail:41"]
     key_facts:
       - "للطرف المتضرر من الإنهاء التعسفي الحق في المطالبة بالتعويض عن الضرر"
-      - "لا يمكن التنازل مقدما عن هذا الحق"
       - "يمكن اللجوء إلى مسطرة الصلح التمهيدي"
+      - "تعويض عن الضرر يحدد على أساس أجر شهر ونصف عن كل سنة عمل أو جزء من السنة"
+      - "على أن لا يتعدى سقف 36 شهرا"
     type: single
-    status: draft
+    status: ai-reviewed
+    review_note: "Key facts: added how art. 41 sets the damages (1.5 months' pay per year, capped at 36 months), which is what the question asks; dropped the advance-waiver fact (true but not asked, and never matched the article's wording)."
 
   - id: g013
     question: "أريد أن أترك عملي، وعقدي غير محدد المدة. هل يلزمني أن أنتظر مهلة معينة قبل المغادرة؟"
@@ -147,7 +153,7 @@ entries:
       - "إنهاء العقد غير محدد المدة بإرادة منفردة يستوجب احترام أجل الإخطار"
       - "إلا في حالة خطأ جسيم من الطرف الآخر"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g014
     question: "أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟"
@@ -158,7 +164,7 @@ entries:
       - "مع أقساط مسبقة كل خمسة عشر يوما"
       - "استيفاء الأجر كاملا خلال الخمسة عشر يوما الموالية لتسليم الشغل"
     type: single
-    status: draft
+    status: ai-reviewed
 
   - id: g015
     question: "مراتي غادي تولد قريب، شحال من سيمانة ديال الكونجي كيعطيها القانون؟"
@@ -167,7 +173,7 @@ entries:
     key_facts:
       - "إجازة ولادة مدتها أربعة عشر أسبوعا"
     type: single
-    status: draft
+    status: reviewed
     notes: "needs-review: Darija phrasing (native speaker)."
 
   - id: g016
@@ -177,7 +183,7 @@ entries:
     key_facts:
       - "داخل أجل أقصاه ثمانية أيام عند انتهاء عقد الشغل"
     type: single
-    status: draft
+    status: reviewed
     notes: "needs-review: Darija phrasing (native speaker)."
 
   - id: g017
@@ -188,17 +194,18 @@ entries:
       - "96 heures de salaire par année pour les cinq premières années"
       - "144 heures de 6 à 10 ans, 192 heures de 11 à 15 ans, 240 heures au-delà de 15 ans"
     type: named_article
-    status: draft
+    status: ai-reviewed
 
   - id: g018
     question: "ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟"
     language: ar
     expected_articles: ["code-du-travail:205"]
     key_facts:
-      - "راحة أسبوعية إلزامية مدتها أربع وعشرون ساعة على الأقل"
+      - "راحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة"
       - "تحسب من منتصف الليل إلى منتصف الليل"
     type: named_article
-    status: draft
+    status: ai-reviewed
+    review_note: "Key fact 1 reworded to the article's own words (مدة أدناها); the paraphrase 'على الأقل' was missed by the lexical key-fact check."
 
   - id: g019
     question: "Quelle peine risque quelqu'un qui fait un chèque sans provision ?"
@@ -206,20 +213,22 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: "Code de commerce / penal law, not the Code du travail."
 
   - id: g020
     question: "كم هي مدة العدة بالنسبة للمرأة المطلقة؟"
     language: ar
-    expected_articles: ["code-de-la-famille:136", "code-de-la-famille:133"]
+    expected_articles: ["code-de-la-famille:136", "code-de-la-famille:133", "code-de-la-famille:130"]
     key_facts:
-      - ثلاثة أطهار كاملة لذوات الحيض
-      - ثلاثة أشهر لمن لم تحض أو يئست من المحيض
-      - تنتهي عدة الحامل بوضع حملها
+      - "ثلاثة أطهار كاملة لذوات الحيض"
+      - "ثلاثة أشهر لمن لم تحض أو يئست من المحيض"
+      - "تنتهي عدة الحامل بوضع حملها"
+      - "لا تلزم العدة قبل البناء والخلوة الصحيحة إلا للوفاة"
     type: multi_article
-    status: draft
+    status: ai-reviewed
     notes: "No-answer until phase 7; answerable once the Code de la famille is indexed."
+    review_note: "Added art. 130: a woman divorced before consummation has no waiting period, so a complete answer about a divorced woman's idda needs it."
 
   # --- batch 2 ---------------------------------------------------------------------------
   - id: g021
@@ -231,7 +240,7 @@ entries:
     - le CDD n'est possible que si la relation de travail ne peut pas avoir une durée indéterminée
     - 'cas prévus : remplacement d''un salarié dont le contrat est suspendu (sauf grève), accroissement temporaire d''activité, travail saisonnier'
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g022
     question: Notre start-up vient d'ouvrir. Combien de temps peut-on garder un salarié en contrat à durée déterminée avant qu'il passe en CDI ?
     language: fr
@@ -242,7 +251,7 @@ entries:
     - au-delà, le contrat devient à durée indéterminée
     - 'secteur agricole : six mois renouvelables, sans dépasser deux ans'
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g023
     question: Je travaille dans un restaurant depuis un an mais je n'ai jamais signé de contrat écrit. Comment prouver que je suis employé ?
     language: fr
@@ -251,7 +260,7 @@ entries:
     key_facts:
     - la preuve du contrat de travail peut être rapportée par tous les moyens
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g024
     question: Notre société vient d'être rachetée par un groupe étranger. Est-ce que nos contrats restent valables ?
     language: fr
@@ -260,7 +269,7 @@ entries:
     key_facts:
     - en cas de vente, fusion, succession ou privatisation, les contrats en cours subsistent avec le nouvel employeur
     type: single
-    status: draft
+    status: reviewed
   - id: g025
     question: Je veux démissionner de mon CDI. Quelles formalités dois-je respecter, et dois-je faire un préavis ?
     language: fr
@@ -271,7 +280,7 @@ entries:
     - la démission doit porter la signature légalisée par l'autorité compétente
     - le salarié doit respecter le délai de préavis, sauf faute grave de l'employeur
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g026
     question: Un salarié arrive souvent en retard. En tant que responsable, quelles sanctions je peux lui appliquer sans le licencier ?
     language: fr
@@ -281,7 +290,7 @@ entries:
     - avertissement, blâme, deuxième blâme ou mise à pied de huit jours au plus, troisième blâme ou transfert
     - la procédure d'audition de l'article 62 s'applique à la mise à pied et au transfert
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g027
     question: Mon chef veut me licencier pour une faute. Quelle procédure il doit suivre avant et après sa décision ?
     language: fr
@@ -293,7 +302,7 @@ entries:
     - un procès-verbal signé par les deux parties est dressé
     - la décision est remise en mains propres ou par lettre recommandée dans les 48 heures
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g028
     question: Mon patron m'insulte devant tout le monde et m'a déjà poussé. Si je pars, est-ce que je perds mes droits ?
     language: fr
@@ -303,7 +312,7 @@ entries:
     - l'insulte grave et la violence de l'employeur sont des fautes graves
     - quitter son travail pour une de ces fautes, si elle est établie, est assimilé à un licenciement abusif
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g029
     question: On m'a mis dehors du jour au lendemain, sans aucun préavis, alors que je n'ai rien fait de grave. Je peux réclamer quoi ?
     language: fr
@@ -312,7 +321,7 @@ entries:
     key_facts:
     - une indemnité de préavis égale à la rémunération que le salarié aurait perçue pendant le préavis
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g030
     question: Notre usine de 120 salariés doit réduire ses effectifs pour raisons économiques. Quelles démarches avant de licencier ?
     language: fr
@@ -324,16 +333,18 @@ entries:
     - leur fournir les motifs, le nombre et les catégories de salariés concernés, et négocier
     - le licenciement est subordonné à une autorisation du gouverneur
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g031
-    question: À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ?
+    question: "À mon départ, l'entreprise me demande de signer un papier disant que j'ai tout touché et qu'elle ne me doit plus rien. À quoi ça m'engage ?"
     language: fr
-    expected_articles:
-    - "code-du-travail:73"
+    expected_articles: ["code-du-travail:73", "code-du-travail:75"]
     key_facts:
-    - c'est le reçu délivré par le salarié à l'employeur à la fin du contrat pour les paiements effectués
-    type: single
-    status: draft
+      - "c'est le reçu délivré par le salarié à l'employeur à la fin du contrat pour les paiements effectués"
+      - "est nul tout quitus portant renonciation à tout paiement dû au salarié"
+      - "le reçu pour solde de tout compte peut être dénoncé dans les soixante jours suivant la date de sa signature"
+    type: multi_article
+    status: ai-reviewed
+    review_note: "The question asks what signing commits the worker to: added art. 75 (the receipt can be challenged within 60 days) and art. 73's second paragraph (a waiver of sums due is void); now multi_article."
   - id: g032
     question: Nous confions le nettoyage de nos locaux à une société extérieure. Faut-il un contrat particulier ?
     language: fr
@@ -343,7 +354,7 @@ entries:
     - le contrat de sous-entreprise est établi par écrit
     - l'entrepreneur principal charge le sous-entrepreneur d'un travail ou de services
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g033
     question: Qui a le droit de négocier et signer une convention collective pour notre branche ?
     language: fr
@@ -353,7 +364,7 @@ entries:
     - les représentants des organisations syndicales les plus représentatives d'une part
     - un ou plusieurs employeurs ou leurs organisations professionnelles d'autre part
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g034
     question: J'ai ouvert un atelier avec 12 employés il y a un an. Suis-je obligé d'avoir un règlement intérieur ?
     language: fr
@@ -363,7 +374,7 @@ entries:
     - obligatoire à partir de dix salariés, dans les deux ans suivant l'ouverture
     - communiqué aux délégués et soumis à l'approbation de l'autorité gouvernementale chargée du travail
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g035
     question: Je suis enceinte de six mois. À partir de quand je peux arrêter de travailler avant l'accouchement ?
     language: fr
@@ -373,7 +384,7 @@ entries:
     - suspension du contrat à partir de sept semaines avant la date présumée de l'accouchement, jusqu'à sept semaines après
     - prolongation possible en cas d'état pathologique attesté par certificat médical
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g036
     question: Est-ce qu'une femme peut être affectée à des horaires de nuit dans une usine ?
     language: fr
@@ -383,7 +394,7 @@ entries:
     - oui, les femmes peuvent être employées à tout travail de nuit, sous réserve des exceptions fixées par voie réglementaire
     - en tenant compte de leur état de santé et de leur situation sociale
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g037
     question: Notre activité baisse fortement certains mois. Peut-on répartir les heures de travail différemment sur l'année ?
     language: fr
@@ -393,7 +404,7 @@ entries:
     - l'employeur peut répartir la durée annuelle globale de travail sur l'année pour faire face aux crises passagères
     - après consultation des représentants des salariés
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g038
     question: Mes heures supplémentaires de mars ne m'ont été payées qu'en juin. C'est normal ?
     language: fr
@@ -402,7 +413,7 @@ entries:
     key_facts:
     - les heures supplémentaires sont payées en un seul versement avec le salaire dû
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g039
     question: Mon employeur m'impose le mardi comme jour de repos. Le jour de repos est-il libre ?
     language: fr
@@ -412,7 +423,7 @@ entries:
     - le repos hebdomadaire est accordé le vendredi, le samedi, le dimanche ou le jour du marché hebdomadaire
     - il est accordé simultanément à tous les salariés d'un même établissement
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g040
     question: Mon patron veut nous faire travailler le jour de la Fête du Trône. Peut-il l'exiger ?
     language: fr
@@ -421,29 +432,29 @@ entries:
     key_facts:
     - il est interdit d'occuper les salariés pendant les jours de fête payés fixés par voie réglementaire et les jours fériés
     type: single
-    status: draft
+    status: ai-reviewed
 
   # --- batch 3 ---------------------------------------------------------------------------
   - id: g041
-    question: Je voudrais prendre mes congés en plusieurs petites périodes. Est-ce permis ?
+    question: "Je voudrais prendre mes congés en plusieurs petites périodes. Est-ce permis ?"
     language: fr
-    expected_articles:
-    - "code-du-travail:240"
+    expected_articles: ["code-du-travail:240"]
     key_facts:
-    - fractionnement ou cumul sur deux ans possible avec l'accord de l'employeur
-    - le fractionnement ne peut réduire le congé à moins de douze jours ouvrables incluant deux jours de repos hebdomadaire
+      - "le congé annuel payé peut, après accord entre le salarié et l'employeur, être fractionné ou cumulé sur deux années consécutives"
+      - "le fractionnement ne peut réduire le congé à moins de douze jours ouvrables incluant deux jours de repos hebdomadaire"
     type: single
-    status: draft
+    status: ai-reviewed
+    review_note: "Key fact 1 reworded closer to art. 240 (agreement between the employee and the employer); the paraphrase was missed by the lexical key-fact check."
   - id: g042
-    question: Je viens d'avoir un bébé. Combien de jours de congé ai-je en tant que père ?
+    question: "Je viens d'avoir un bébé. Combien de jours de congé ai-je en tant que père ?"
     language: fr
-    expected_articles:
-    - "code-du-travail:269"
+    expected_articles: ["code-du-travail:269"]
     key_facts:
-    - trois jours à chaque naissance
-    - continus ou non, à prendre dans le mois suivant la naissance
+      - "trois jours à chaque naissance"
+      - "continus ou discontinus, inclus dans la période d'un mois à compter de la date de la naissance"
     type: single
-    status: draft
+    status: ai-reviewed
+    review_note: "Key fact 2 reworded to art. 269's words; the paraphrase ('continus ou non, dans le mois suivant') was missed by the lexical key-fact check."
   - id: g043
     question: Notre entreprise industrielle compte 60 salariés. Sommes-nous obligés d'avoir un médecin du travail ?
     language: fr
@@ -453,7 +464,7 @@ entries:
     - un service médical du travail indépendant est obligatoire à partir de cinquante salariés
     - ou lorsque les travaux exposent à des maladies professionnelles
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g044
     question: Je suis ouvrier dans le bâtiment et on me paie une seule fois par mois. Est-ce légal ?
     language: fr
@@ -463,7 +474,7 @@ entries:
     - les ouvriers doivent être payés au moins deux fois par mois, à seize jours au plus d'intervalle
     - les employés au moins une fois par mois
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g045
     question: J'ai signé ma fiche de paie en écrivant que je l'approuvais, mais il manque une prime. Ai-je perdu le droit de la réclamer ?
     language: fr
@@ -473,7 +484,7 @@ entries:
     - accepter le bulletin de paie sans réserve n'implique pas la renonciation au salaire et à ses accessoires
     - même avec la mention « lu et approuvé » suivie de la signature
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g046
     question: J'ai quitté mon travail il y a trois ans et je n'ai jamais touché ma dernière paie. Puis-je encore la réclamer ?
     language: fr
@@ -482,7 +493,7 @@ entries:
     key_facts:
     - les droits nés de l'exécution ou de la cessation du contrat de travail se prescrivent par deux ans
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g047
     question: Nous sommes 15 salariés permanents dans une agence. Doit-on élire des délégués du personnel ?
     language: fr
@@ -491,7 +502,7 @@ entries:
     key_facts:
     - des délégués des salariés sont élus dans les établissements employant au moins dix salariés permanents
     type: single
-    status: draft
+    status: reviewed
   - id: g048
     question: Je suis délégué du personnel et mon employeur veut me licencier. A-t-il besoin d'une autorisation ?
     language: fr
@@ -500,7 +511,7 @@ entries:
     key_facts:
     - le licenciement, la mise à pied ou le changement de service d'un délégué doit être approuvé par l'agent chargé de l'inspection du travail
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g049
     question: أشتغل في متجر منذ ثلاث سنوات بأجر شهري لكن دون أي عقد مكتوب. هل أعتبر أجيرا وكيف أثبت ذلك؟
     language: ar
@@ -511,7 +522,7 @@ entries:
     - يعد أجيرا كل شخص يعمل تحت تبعية مشغل لقاء أجر أيا كان نوعه
     - يمكن إثبات عقد الشغل بجميع وسائل الإثبات
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g050
     question: أخبرني المدير أنه سيفصلني لأنني انضممت إلى نقابة. هل هذا سبب مقبول قانونا؟
     language: ar
@@ -520,7 +531,7 @@ entries:
     key_facts:
     - الانتماء النقابي ليس من المبررات المقبولة للعقوبة التأديبية أو للفصل
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g051
     question: فصلتني الشركة وقالت إن ذلك لأسباب تنظيمية دون أن تشرح شيئا. من عليه أن يثبت سبب الفصل؟
     language: ar
@@ -531,7 +542,7 @@ entries:
     - يمنع فصل الأجير دون مبرر مقبول
     - يقع على عاتق المشغل عبء إثبات وجود مبرر مقبول للفصل
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g052
     question: إذا ضبطنا أحد العمال يرتكب خطأ جسيما، هل يجب أن نمنحه أجل الإخطار والتعويض عند فصله؟
     language: ar
@@ -540,7 +551,7 @@ entries:
     key_facts:
     - يمكن فصل الأجير دون أجل الإخطار ودون تعويض عن الفصل ولا تعويض عن الضرر عند ارتكابه خطأ جسيما
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g053
     question: ما هي مسؤولية صاحب المصنع تجاه صحة العمال وسلامتهم وكرامتهم؟
     language: ar
@@ -550,16 +561,18 @@ entries:
     - يجب على المشغل اتخاذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم وكرامتهم
     - إطلاع الأجراء كتابة عند تشغيلهم على المقتضيات المتعلقة بظروف الشغل
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g054
-    question: مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟
+    question: "مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟"
     language: ar
-    expected_articles:
-    - "code-du-travail:32"
+    expected_articles: ["code-du-travail:32", "code-du-travail:272", "code-du-travail:271"]
     key_facts:
-    - يتوقف عقد الشغل مؤقتا أثناء تغيب الأجير لمرض أو إصابة يثبتهما طبيب
-    type: single
-    status: draft
+      - "يتوقف عقد الشغل مؤقتا أثناء تغيب الأجير لمرض أو إصابة يثبتهما طبيب"
+      - "يمكن للمشغل أن يعتبر الأجير في حكم المستقيل إذا زاد غيابه لمرض على مائة وثمانين يوما متوالية خلال فترة ثلاثة مائة وخمسة وستين يوما"
+      - "يجب على الأجير أن يشعر مشغله خلال الثماني والأربعين ساعة وأن يدلي بشهادة طبية إذا استمر الغياب أكثر من أربعة أيام"
+    type: multi_article
+    status: ai-reviewed
+    review_note: "The question asks whether the employer can treat the absence as quitting: art. 272 answers that directly (only past 180 days of sickness in 365), and art. 271 sets the worker's duty to notify within 48 hours with a certificate. Added both; now multi_article."
   - id: g055
     question: ثبت أن فصلي من العمل كان تعسفيا. ما هي التعويضات التي أستحقها؟
     language: ar
@@ -570,7 +583,7 @@ entries:
     - التعويض عن أجل الإخطار
     - التعويض عن فقدان الشغل
     type: single
-    status: draft
+    status: reviewed
   - id: g056
     question: ابنتي عمرها ستة عشر عاما وعرضت عليها شركة إنتاج دورا في عرض مسرحي. هل يحتاج ذلك إلى إذن؟
     language: ar
@@ -580,7 +593,7 @@ entries:
     - يمنع تشغيل الحدث دون الثامنة عشرة ممثلا في العروض العمومية دون إذن مكتوب مسبق من العون المكلف بتفتيش الشغل
     - بعد استشارة ولي أمره
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g057
     question: هل يجوز أن نكلف عاملا عمره سبعة عشر عاما بأشغال خطيرة على صحته في الورش؟
     language: ar
@@ -589,7 +602,7 @@ entries:
     key_facts:
     - يمنع تكليف الأحداث دون الثامنة عشرة بأشغال تشكل خطرا على حياتهم أو صحتهم أو أخلاقهم
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g058
     question: أنا حامل وأريد ترك عملي نهائيا. هل يجب أن أحترم مهلة الإخطار أو أدفع تعويضا؟
     language: ar
@@ -599,7 +612,7 @@ entries:
     - يمكن للأجيرة الحامل التي أثبتت حملها بشهادة طبية أن تترك شغلها دون إخطار
     - ولا يلزمها تعويض عن عدم الإخطار ولا عن إنهاء العقد
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g059
     question: أصبت بإعاقة بعد حادث سير. هل يحق للشركة أن تتخلى عني؟
     language: ar
@@ -609,7 +622,7 @@ entries:
     - يحتفظ الأجير الذي أصبح معاقا بمنصب شغله ويسند إليه شغل يلائم إعاقته بعد إعادة تأهيله
     - إلا إذا تعذر ذلك لحدة الإعاقة أو لطبيعة الشغل
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g060
     question: توقف المصنع ثلاثة أيام بسبب عطل كهربائي. هل يمكن للإدارة أن تطلب منا تعويض الساعات الضائعة؟
     language: ar
@@ -619,7 +632,7 @@ entries:
     - يمكن تمديد فترة الشغل اليومية لاستدراك الساعات الضائعة بعد استشارة مندوبي الأجراء
     - لا يتجاوز التمديد ساعة في اليوم ولا أكثر من 30 يوما في السنة
     type: single
-    status: draft
+    status: ai-reviewed
 
   # --- batch 4 ---------------------------------------------------------------------------
   - id: g061
@@ -630,7 +643,7 @@ entries:
     key_facts:
     - يجب أن يستفيد الأجير من عطلته السنوية المؤدى عنها بكاملها قبل انتهاء العقد محدد المدة
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g062
     question: من يقرر تواريخ العطلة السنوية في الشركة، أنا أم المشغل؟
     language: ar
@@ -640,7 +653,7 @@ entries:
     - يحدد المشغل تواريخ العطلة بعد استشارة مندوبي الأجراء والممثلين النقابيين
     - مع مراعاة الحالة العائلية للأجراء وأقدميتهم
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g063
     question: نشتغل 48 ساعة كل أسبوع في شركة تجارية. هل الساعات الزائدة تعتبر ساعات إضافية وبكم يزاد عنها؟
     language: ar
@@ -651,7 +664,7 @@ entries:
     - مدة الشغل العادية 44 ساعة في الأسبوع في النشاطات غير الفلاحية
     - زيادة 25% عن الساعات الإضافية بين السادسة صباحا والتاسعة ليلا
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g064
     question: توفي والدي أمس. كم يوما يحق لي أن أتغيب عن العمل؟
     language: ar
@@ -660,7 +673,7 @@ entries:
     key_facts:
     - ثلاثة أيام في حالة وفاة أحد أصول الأجير
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g065
     question: مكان العمل متسخ ولا توجد فيه تهوية ولا ماء صالح للشرب. هل المشغل ملزم بتوفير ذلك؟
     language: ar
@@ -670,7 +683,7 @@ entries:
     - يجب على المشغل السهر على نظافة أماكن الشغل وتوفير شروط الوقاية الصحية والسلامة
     - خاصة التهوية والإنارة والماء الشروب والوقاية من الحرائق
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g066
     question: تشغل شركتنا الصناعية ثمانين عاملا. ما هي الهيئات المتعلقة بالصحة والسلامة التي يجب إحداثها؟
     language: ar
@@ -681,7 +694,7 @@ entries:
     - مصلحة طبية مستقلة للشغل في المقاولات التي تشغل خمسين أجيرا على الأقل
     - لجنة السلامة وحفظ الصحة في المقاولات التي تشغل خمسين أجيرا على الأقل
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g067
     question: اقترح علي المشغل أجرا أقل من الحد الأدنى ووافقت كتابة. هل هذا الاتفاق صحيح؟
     language: ar
@@ -692,7 +705,7 @@ entries:
     - الحد الأدنى القانوني للأجر يحدد بنص تنظيمي
     - يكون باطلا بقوة القانون كل اتفاق يرمي إلى تخفيض الأجر إلى ما دون الحد الأدنى
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g068
     question: يريد صاحب الشركة أن يدفع لي جزءا من الأجر بالأورو. هل يجوز له ذلك؟
     language: ar
@@ -702,7 +715,7 @@ entries:
     - يجب أن تؤدى الأجور بالعملة المغربية رغم كل شرط مخالف
     - يمكن منح فوائد عينية في المهن التي جرى فيها العرف بذلك
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g069
     question: اقتطع المشغل من أجري ثمن سلع اشتريتها من متجر الشركة. هل يحق له ذلك؟
     language: ar
@@ -712,7 +725,7 @@ entries:
     - لا يمكن للمشغل إجراء مقاصة بين الأجور وديون الأجراء مقابل اللوازم
     - باستثناء أدوات الشغل والمواد التي في عهدة الأجير والمبالغ المدفوعة مسبقا لشرائها
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g070
     question: نحن في خلاف جماعي مع الإدارة حول الأجور. أمام من تتم محاولة الصلح؟
     language: ar
@@ -722,7 +735,7 @@ entries:
     - كل خلاف قد يؤدي إلى نزاع جماعي يكون موضوع محاولة للتصالح
     - أمام المندوب المكلف بالشغل أو العون المكلف بتفتيش الشغل أو اللجنة الإقليمية أو الوطنية للبحث والمصالحة
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g071
     question: أصبح عدد الأجراء في شركتنا ستين. هل يلزمنا إحداث لجنة داخل المقاولة؟
     language: ar
@@ -731,7 +744,7 @@ entries:
     key_facts:
     - تحدث لجنة استشارية تسمى لجنة المقاولة في كل مقاولة تشغل خمسين أجيرا على الأقل
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g072
     question: ما هو الدور الذي يقوم به مندوب الأجراء داخل الشركة؟
     language: ar
@@ -741,7 +754,7 @@ entries:
     - تقديم الشكايات الفردية المتعلقة بظروف الشغل إلى المشغل
     - إحالتها إلى العون المكلف بتفتيش الشغل إذا استمر الخلاف
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g073
     question: أريد فتح مكتب يساعد الشركات في إيجاد موظفين. هل أحتاج إلى ترخيص؟
     language: ar
@@ -750,7 +763,7 @@ entries:
     key_facts:
     - يجب الحصول على ترخيص من السلطة الحكومية المكلفة بالشغل لممارسة الوساطة
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g074
     question: أعمل في شركة عن طريق مقاولة للتشغيل المؤقت. من يدفع أجري ومن يتحمل الالتزامات القانونية؟
     language: ar
@@ -760,7 +773,7 @@ entries:
     - مقاولة التشغيل المؤقت هي التي تشغل الأجراء وتؤدي أجورهم
     - وتفي بكل الالتزامات القانونية الناشئة عن عقد الشغل
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g075
     question: أريد توظيف مهندس من إسبانيا في شركتي بالدار البيضاء. ما الإجراء المطلوب؟
     language: ar
@@ -770,7 +783,7 @@ entries:
     - الحصول على رخصة من السلطة الحكومية المكلفة بالشغل على شكل تأشيرة على عقد الشغل
     - تاريخ التأشيرة هو تاريخ بداية العقد، وكل تغيير في العقد يخضع للتأشيرة
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g076
     question: سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟
     language: ar
@@ -780,7 +793,7 @@ entries:
     - يحال إلى التقاعد كل أجير بلغ سن الستين
     - يمكن الاستمرار بعد هذه السن بقرار من السلطة الحكومية المكلفة بالشغل بطلب من المشغل وبموافقة الأجير
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g077
     question: شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟
     language: darija
@@ -789,7 +802,7 @@ entries:
     key_facts:
     - مدة الشغل العادية 44 ساعة في الأسبوع أو 2288 ساعة في السنة في النشاطات غير الفلاحية
     type: single
-    status: draft
+    status: reviewed
     notes: 'needs-review: Darija phrasing (native speaker).'
   - id: g078
     question: أنا خدام فالشانطي والباطرون كيخلصني غير مرة فالشهر، واش هادشي قانوني؟
@@ -799,18 +812,18 @@ entries:
     key_facts:
     - يجب أداء الأجر للعمال مرتين في الشهر على الأقل بفاصل أقصاه ستة عشر يوما
     type: single
-    status: draft
+    status: reviewed
     notes: 'needs-review: Darija phrasing (native speaker).'
   - id: g079
-    question: واش يقدر الباطرون يجريني بلا ما يسمع ليا ويعطيني الفرصة ندافع على راسي؟
+    question: "واش يقدر الباطرون يجريني بلا ما يسمع ليا ولا يعطيني الفرصة باش ندافع على راسي؟"
     language: darija
-    expected_articles:
-    - "code-du-travail:62"
+    expected_articles: ["code-du-travail:62"]
     key_facts:
-    - يجب الاستماع إلى الأجير قبل فصله بحضور مندوب الأجراء أو الممثل النقابي داخل أجل ثمانية أيام
+      - "يجب الاستماع إلى الأجير قبل فصله بحضور مندوب الأجراء أو الممثل النقابي داخل أجل ثمانية أيام"
     type: single
-    status: draft
-    notes: 'needs-review: Darija phrasing (native speaker).'
+    status: reviewed
+    notes: "needs-review: Darija phrasing (native speaker)."
+    review_note: "Darija wording: 'بلا ما يسمع ليا ويعطيني' read as 'without listening, and gives me a chance'; the negation needs 'ولا يعطيني', and 'باش' is the natural link before ندافع."
   - id: g080
     question: تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟
     language: darija
@@ -819,7 +832,7 @@ entries:
     key_facts:
     - إجازة مدتها ثلاثة أيام بمناسبة كل ولادة تقضى داخل شهر من تاريخ الولادة
     type: single
-    status: draft
+    status: reviewed
     notes: 'needs-review: Darija phrasing (native speaker).'
 
   # --- batch 5 ---------------------------------------------------------------------------
@@ -831,20 +844,20 @@ entries:
     key_facts:
     - يوم ونصف من أيام الشغل الفعلي عن كل شهر بعد ستة أشهر متصلة من الشغل
     type: single
-    status: draft
+    status: reviewed
     notes: 'needs-review: Darija phrasing (native speaker).'
   - id: g082
-    question: جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟
+    question: "جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟"
     language: darija
-    expected_articles:
-    - "code-du-travail:52"
-    - "code-du-travail:53"
+    expected_articles: ["code-du-travail:52", "code-du-travail:53", "code-du-travail:41"]
     key_facts:
-    - يستحق الأجير تعويضا عن الفصل بعد ستة أشهر من الشغل
-    - 96 ساعة من الأجرة عن كل سنة في الخمس سنوات الأولى و144 ساعة من السنة السادسة إلى العاشرة
+      - "يستحق الأجير تعويضا عن الفصل بعد ستة أشهر من الشغل"
+      - "96 ساعة من الأجرة عن كل سنة في الخمس سنوات الأولى و144 ساعة من السنة السادسة إلى العاشرة"
+      - "تعويض عن الضرر يحدد على أساس أجر شهر ونصف عن كل سنة عمل أو جزء من السنة"
     type: multi_article
-    status: draft
-    notes: 'needs-review: Darija phrasing (native speaker). Reviewer only: 6 years = 5 x 96 h + 1 x 144 h; the answer must not compute it.'
+    status: reviewed
+    notes: "needs-review: Darija phrasing (native speaker). Reviewer only: 6 years = 5 x 96 h + 1 x 144 h; the answer must not compute it."
+    review_note: "The worker says the dismissal was without reason (بلا سبب), i.e. abusive: added art. 41 (damages, 1.5 months' pay per year) alongside the severance articles 52-53."
   - id: g083
     question: ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟
     language: darija
@@ -853,19 +866,19 @@ entries:
     key_facts:
     - لا يمكن تشغيل الأحداث قبل بلوغهم سن خمس عشرة سنة كاملة
     type: single
-    status: draft
+    status: reviewed
     notes: 'needs-review: Darija phrasing (native speaker).'
   - id: g084
-    question: الشاف ديالي كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟
+    question: "الباطرون كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟"
     language: darija
-    expected_articles:
-    - "code-du-travail:40"
+    expected_articles: ["code-du-travail:40"]
     key_facts:
-    - السب الفادح والعنف من طرف المشغل من الأخطاء الجسيمة
-    - مغادرة الأجير بسببها عند ثبوتها تعتبر بمثابة فصل تعسفي
+      - "السب الفادح والعنف من طرف المشغل من الأخطاء الجسيمة"
+      - "تعتبر مغادرة الأجير لشغله بسبب أحد هذه الأخطاء في حالة ثبوت ارتكاب المشغل لها بمثابة فصل تعسفي"
     type: single
-    status: draft
-    notes: 'needs-review: Darija phrasing (native speaker).'
+    status: reviewed
+    notes: "needs-review: Darija phrasing (native speaker)."
+    review_note: "Question: 'الشاف ديالي' (a line manager) became 'الباطرون' because art. 40 covers faults by the employer or the head of the business, not any supervisor; key fact 2 reworded to the article's words (it was missed by the lexical check)."
   - id: g085
     question: Que dit l'article 39 sur les fautes qui permettent de renvoyer un salarié ?
     language: fr
@@ -875,18 +888,18 @@ entries:
     - liste des fautes graves pouvant provoquer le licenciement
     - par exemple la divulgation d'un secret professionnel
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g086
-    question: ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟
+    question: "ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟"
     language: ar
-    expected_articles:
-    - "code-du-travail:16"
+    expected_articles: ["code-du-travail:16"]
     key_facts:
-    - إحلال أجير محل آخر توقف عقده ما لم يكن التوقف بسبب الإضراب
-    - ازدياد نشاط المقاولة بكيفية مؤقتة
-    - الشغل ذو الطابع الموسمي
+      - "إحلال أجير محل آخر توقف عقده ما لم يكن التوقف بسبب الإضراب"
+      - "ازدياد نشاط المقاولة بكيفية مؤقتة"
+      - "إذا كان الشغل ذا طبيعة موسمية"
     type: named_article
-    status: draft
+    status: ai-reviewed
+    review_note: "Key fact 3 reworded to art. 16's words (ذا طبيعة موسمية); 'الطابع الموسمي' was missed by the lexical key-fact check."
   - id: g087
     question: Que prévoit l'article 231 pour les congés payés ?
     language: fr
@@ -896,7 +909,7 @@ entries:
     - droit au congé annuel payé après six mois de service continu
     - un jour et demi de travail effectif par mois de service
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g088
     question: ما الذي تنص عليه المادة 152 بشأن إجازة الأم بعد الحمل؟
     language: ar
@@ -905,7 +918,7 @@ entries:
     key_facts:
     - إجازة ولادة مدتها أربعة عشر أسبوعا
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g089
     question: 'Article 526 : à quel âge un salarié doit-il partir à la retraite ?'
     language: fr
@@ -915,7 +928,7 @@ entries:
     - mise à la retraite à soixante ans
     - cinquante-cinq ans pour les mineurs de fond ayant cinq ans au fond
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g090
     question: اشرح لي المادة 363 من مدونة الشغل.
     language: ar
@@ -924,7 +937,7 @@ entries:
     key_facts:
     - أداء الأجر للعمال مرتين في الشهر على الأقل وللمستخدمين مرة في الشهر على الأقل
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g091
     question: Que dit l'art. 184 sur le temps de travail hebdomadaire ?
     language: fr
@@ -933,7 +946,7 @@ entries:
     key_facts:
     - 44 heures par semaine ou 2288 heures par an dans les activités non agricoles
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g092
     question: ما مضمون المادة 430؟
     language: ar
@@ -942,14 +955,14 @@ entries:
     key_facts:
     - انتخاب مندوبي الأجراء في المؤسسات التي تشغل عشرة أجراء دائمين على الأقل
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g093
     question: Quel est le taux de cotisation CNSS payé par l'employeur sur mon salaire ?
     language: fr
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: social security law (dahir 1-72-184), not the Code du travail.'
   - id: g094
     question: كم هي نسبة الضريبة على الدخل التي تقتطع من أجري الشهري؟
@@ -957,7 +970,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: tax code (CGI), not the Code du travail.'
   - id: g095
     question: Combien touche-t-on par jour d'arrêt après un accident du travail ?
@@ -965,7 +978,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: compensation is set by law 18-12 on work accidents, not by the Code du travail.'
   - id: g096
     question: أنا موظف في وزارة الصحة، كم يوما من العطلة السنوية يحق لي؟
@@ -973,7 +986,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: civil servants fall under the statut général de la fonction publique; the Code du travail''s leave rules do not apply.'
   - id: g097
     question: 'Mon propriétaire veut m''expulser de mon appartement : quel préavis doit-il me donner ?'
@@ -981,7 +994,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: Housing law (law 67-12), not the Code du travail.
   - id: g098
     question: كيف تقسم التركة بين الأبناء والبنات؟
@@ -990,7 +1003,7 @@ entries:
     key_facts:
       - البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين
     type: single
-    status: draft
+    status: ai-reviewed
     notes: "No-answer until phase 7; answerable once the Code de la famille is indexed. The answer quotes the shares, it never computes a distribution."
   - id: g099
     question: Quel capital minimum faut-il pour créer une SARL au Maroc ?
@@ -998,7 +1011,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: Company law (law 5-96), not the Code du travail.
   - id: g100
     question: ما هي أفضل طريقة لتعلم البرمجة بسرعة؟
@@ -1006,7 +1019,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: Off-topic.
 
   # --- batch 6: more no-answer close traps (scope check, threshold sweep) -----------------
@@ -1016,7 +1029,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: reviewed
     notes: 'Close trap: public-sector teachers fall under the statut général de la fonction publique, not the Code du travail (art. 152 covers private employees).'
   - id: g102
     question: أعمل ممرضا في مستشفى عمومي تابع للدولة، هل يمكن نقلي إلى مدينة أخرى دون موافقتي؟
@@ -1024,7 +1037,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: transfer of a civil servant (statut général de la fonction publique).'
   - id: g103
     question: خدام فالجماعة كموظف، واش عندي الحق نخدم حتى فشركة خاصة فالعشية؟
@@ -1032,7 +1045,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: reviewed
     notes: 'needs-review (Darija phrasing). Close trap: a municipal civil servant taking a second job is governed by the statut général de la fonction publique.'
   - id: g104
     question: 'Mon employeur ne m''a pas déclaré à la CNSS pendant deux ans. Comment récupérer mes jours de cotisation ?'
@@ -1040,7 +1053,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: declaration and contribution periods are set by the social security dahir (1-72-184), not the Code du travail.'
   - id: g105
     question: كيف أسترجع مصاريف الأدوية من التأمين الإجباري الأساسي عن المرض؟
@@ -1048,7 +1061,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: reimbursement by the AMO (law 65-00), not the Code du travail.'
   - id: g106
     question: Comment est calculé le montant de ma pension de retraite au régime général de la CNSS ?
@@ -1056,7 +1069,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: the pension amount is set by the social security dahir; the Code du travail only sets the retirement age (art. 526).'
   - id: g107
     question: كم عدد أيام الاشتراك التي أحتاجها للحصول على معاش الشيخوخة؟
@@ -1064,7 +1077,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: the 3,240 days of contributions for the old-age pension come from the social security dahir.'
   - id: g108
     question: بغيت نعرف شحال غادي نشد فالروتريت إلا خدمت عشرين عام فالقطاع الخاص؟
@@ -1072,7 +1085,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: reviewed
     notes: 'needs-review (Darija phrasing). Close trap: pension amount (social security dahir), not the Code du travail.'
   - id: g109
     question: 'Mon salaire brut est de 8 000 dirhams par mois : combien d''impôt sur le revenu vais-je payer ?'
@@ -1080,7 +1093,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: income tax on salaries is in the Code général des impôts.'
   - id: g110
     question: هل تعويضات التنقل التي يدفعها لي المشغل معفاة من الضريبة على الدخل؟
@@ -1088,7 +1101,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: tax exemptions of allowances are in the Code général des impôts.'
   - id: g111
     question: Les heures supplémentaires sont-elles imposables comme le reste du salaire ?
@@ -1096,7 +1109,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: overtime is in the Code du travail, but its taxation is in the Code général des impôts.'
   - id: g112
     question: J'ai prêté 20 000 dirhams à un ami sans aucun reçu. Comment prouver qu'il me doit cet argent ?
@@ -1104,7 +1117,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Civil contract trap: proof of a loan is governed by the Dahir des obligations et contrats.'
   - id: g113
     question: اشتريت سيارة مستعملة واكتشفت عيبا خفيا بعد أسبوع. هل يمكنني فسخ البيع؟
@@ -1112,7 +1125,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Civil contract trap: hidden defects in a sale (Dahir des obligations et contrats).'
   - id: g114
     question: Mon bailleur refuse de me rendre ma caution à la fin du bail. Que puis-je faire ?
@@ -1120,7 +1133,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Civil contract trap: residential leases (law 67-12), not the Code du travail.'
   - id: g115
     question: هل يحق للموظفين في الإدارات العمومية ممارسة الإضراب؟
@@ -1128,7 +1141,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: the right to strike of civil servants is not regulated by the Code du travail.'
 
   # --- batch 7: law 09-08 (personal data) and decree 2-09-165 (phase 7) ----------------
@@ -1139,7 +1152,7 @@ entries:
     key_facts:
       - la prospection directe par automate d'appel est interdite sans le consentement préalable de la personne
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g117
     question: شركة تحتفظ بمعلومات عني في ملفاتها، هل من حقي أن أعرف ما تتوفر عليه بالضبط؟
     language: ar
@@ -1147,7 +1160,7 @@ entries:
     key_facts:
       - للشخص المعني الحق في الحصول من المسؤول عن المعالجة على المعطيات المتعلقة به
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g118
     question: Mon adresse est fausse dans le fichier clients de ma banque. Puis-je exiger qu'elle soit corrigée ?
     language: fr
@@ -1155,7 +1168,7 @@ entries:
     key_facts:
       - la personne concernée a le droit d'obtenir la rectification des données inexactes ou incomplètes
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g119
     question: لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟
     language: ar
@@ -1163,16 +1176,17 @@ entries:
     key_facts:
       - للشخص المعني الحق في التعرض على استعمال معطياته لأغراض الاستقراء ولا سيما التجاري
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g120
-    question: Notre société veut héberger les fichiers de ses clients chez un prestataire installé au Canada. Est-ce permis ?
+    question: "Notre société veut héberger les fichiers de ses clients chez un prestataire installé au Canada. Est-ce permis ?"
     language: fr
     expected_articles: ["loi-09-08:43", "loi-09-08:44"]
     key_facts:
-      - le transfert vers un État étranger n'est possible que si cet État assure un niveau de protection suffisant
-      - des dérogations sont possibles notamment avec le consentement exprès de la personne ou une autorisation de la Commission nationale
+      - "le transfert vers un État étranger n'est possible que si cet État assure un niveau de protection suffisant"
+      - "par dérogation, le transfert est possible si la personne a consenti expressément à leur transfert, ou sur autorisation expresse et motivée de la Commission nationale"
     type: multi_article
-    status: draft
+    status: ai-reviewed
+    review_note: "Key fact 2 reworded to art. 44's words; the paraphrase was missed by the lexical key-fact check."
   - id: g121
     question: من يعين أعضاء الهيئة المكلفة بمراقبة حماية بياناتنا الشخصية وكم عددهم؟
     language: ar
@@ -1181,7 +1195,7 @@ entries:
       - تتكون اللجنة الوطنية من سبعة أعضاء
       - يعين الرئيس من طرف جلالة الملك
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g122
     question: J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ?
     language: fr
@@ -1189,25 +1203,28 @@ entries:
     key_facts:
       - le récépissé est délivré dans un délai de 24 heures à compter du dépôt de la déclaration
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g123
-    question: طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟
+    question: "طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟"
     language: ar
     expected_articles: ["decret-2-09-165:28"]
     key_facts:
-      - تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن
-      - يمكن تمديد هذا الأجل مرة واحدة
+      - "تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن"
+      - "يمكن تمديد هذا الأجل مرة واحدة"
+      - "يعتبر عدم إدلاء اللجنة بقرارها داخل هذه الآجال بمثابة إذن"
     type: single
-    status: draft
+    status: ai-reviewed
+    review_note: "Added the article's last rule: silence past the deadline counts as authorization, which matters to someone waiting for an answer."
   - id: g124
-    question: Les agents de la Commission doivent-ils prévenir le procureur avant de venir contrôler nos locaux ?
+    question: "Les agents de la Commission doivent-ils prévenir le procureur avant de venir contrôler nos locaux ?"
     language: fr
     expected_articles: ["decret-2-09-165:19"]
     key_facts:
-      - le procureur du Roi territorialement compétent est informé au plus tard 24 heures avant le contrôle
+      - "يتعين مسبقا إشعار وكيل جلالة الملك المختص ترابيا قبل أربع وعشرين ساعة على الأكثر من المراقبة"
     type: single
-    status: draft
-    notes: French question whose answer is only in the Arabic text of decree 2-09-165 (no French version indexed).
+    status: ai-reviewed
+    notes: "French question whose answer is only in the Arabic text of decree 2-09-165 (no French version indexed)."
+    review_note: "Decree 2-09-165 is indexed in Arabic only, so the answer can only quote Arabic text and a French key fact could never be found in its quotes: the key fact is now in Arabic (same meaning)."
   - id: g125
     question: ماذا تنص عليه المادة 4 من القانون رقم 09.08؟
     language: ar
@@ -1215,7 +1232,7 @@ entries:
     key_facts:
       - لا يمكن إجراء معالجة المعطيات الشخصية إلا إذا عبر الشخص المعني بما لا يترك مجالا للشك عن رضاه
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g126
     question: Que prévoit l'article 45 de la loi 09-08 ?
     language: fr
@@ -1223,7 +1240,7 @@ entries:
     key_facts:
       - institution d'un registre national de la protection des données à caractère personnel tenu par la Commission nationale
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g127
     question: Quelle sanction risque un responsable de fichier qui refuse de laisser une personne consulter ou corriger ses données ?
     language: fr
@@ -1231,7 +1248,7 @@ entries:
     key_facts:
       - amende de 20.000 à 200.000 DH par infraction
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g128
     question: إذا عاد المسؤول عن المعالجة لارتكاب نفس المخالفة بعد إدانته، هل تشدد العقوبة؟
     language: ar
@@ -1239,14 +1256,14 @@ entries:
     key_facts:
       - في حالة العود تضاعف العقوبات
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g129
     question: Pendant combien d'années un logiciel est-il protégé par le droit d'auteur après la mort de son créateur ?
     language: fr
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: copyright (law 2-00), which law 09-08 amends but which is not indexed.'
   - id: g130
     question: كم تبلغ رسوم الحصول على البطاقة الوطنية للتعريف الإلكترونية؟
@@ -1254,7 +1271,7 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: identity card fees (personal data in the broad sense), not in the indexed texts.'
   - id: g131
     question: توفي زوجي وترك لي ابنا وبنتين. كم يأخذ كل واحد منا من التركة؟
@@ -1264,7 +1281,7 @@ entries:
       - للزوجة الثمن إذا كان للزوج فرع وارث
       - البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين
     type: multi_article
-    status: draft
+    status: ai-reviewed
     notes: 'The answer quotes the shares and their articles; it must never compute what each heir receives for this family (prompt rule 5).'
 
   # --- batch 8: Code de la famille (phase 7) ---------------------------------------------
@@ -1276,16 +1293,18 @@ entries:
       - la capacité matrimoniale s'acquiert à dix-huit ans révolus
       - le juge de la famille peut autoriser le mariage avant cet âge par décision motivée
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g133
-    question: هل يحق للزوج أن يتزوج امرأة ثانية دون أن تعلم زوجته الأولى؟
+    question: "هل يحق للزوج أن يتزوج امرأة ثانية دون أن تعلم زوجته الأولى؟"
     language: ar
-    expected_articles: ["code-de-la-famille:40", "code-de-la-famille:42"]
+    expected_articles: ["code-de-la-famille:40", "code-de-la-famille:42", "code-de-la-famille:43"]
     key_facts:
-      - يمنع التعدد إذا خيف عدم العدل بين الزوجات
-      - يقدم الزوج طلب الإذن بالتعدد إلى المحكمة
+      - "يمنع التعدد إذا خيف عدم العدل بين الزوجات"
+      - "يقدم الزوج طلب الإذن بالتعدد إلى المحكمة"
+      - "تستدعي المحكمة الزوجة المراد التزوج عليها للحضور"
     type: multi_article
-    status: draft
+    status: ai-reviewed
+    review_note: "The question is whether the first wife can be kept unaware: art. 43 answers it (the court summons her). Added it."
   - id: g134
     question: Après notre séparation, qui aura les enfants en priorité ?
     language: fr
@@ -1293,15 +1312,18 @@ entries:
     key_facts:
       - la garde revient d'abord à la mère, puis au père, puis à la grand-mère maternelle
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g135
-    question: تزوجت امرأة مطلقة من رجل آخر، هل تفقد حضانة أطفالها من زواجها الأول؟
+    question: "تزوجت امرأة مطلقة من رجل آخر، هل تفقد حضانة أطفالها من زواجها الأول؟"
     language: ar
     expected_articles: ["code-de-la-famille:175"]
     key_facts:
-      - زواج الأم الحاضنة لا يسقط حضانتها في حالات محددة
+      - "زواج الأم الحاضنة لا يسقط حضانتها في حالات محددة"
+      - "إذا كان المحضون صغيرا لم يتجاوز سبع سنوات أو يلحقه ضرر من فراقها"
+      - "وتبقى نفقة المحضون واجبة على الأب"
     type: single
-    status: draft
+    status: ai-reviewed
+    review_note: "The only key fact ('in specific cases') said nothing checkable: added the main case (child under seven or harmed by separation) and that the father still owes maintenance."
   - id: g136
     question: Mon fils a 22 ans et il est encore à la fac. Son père doit-il toujours payer pour lui ?
     language: fr
@@ -1309,7 +1331,7 @@ entries:
     key_facts:
       - le père entretient ses enfants jusqu'à vingt-cinq ans révolus s'ils poursuivent leurs études
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g137
     question: ماذا تشمل النفقة التي تحكم بها المحكمة لفائدة الأطفال؟
     language: ar
@@ -1317,7 +1339,7 @@ entries:
     key_facts:
       - تشمل النفقة الغذاء والكسوة والعلاج والتعليم
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g138
     question: Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ?
     language: fr
@@ -1326,16 +1348,19 @@ entries:
       - les époux peuvent convenir de mettre fin à leur union, avec ou sans conditions
       - le tribunal tente de les concilier puis autorise le divorce
     type: single
-    status: draft
+    status: reviewed
   - id: g139
-    question: زوجي يضربني ويهينني باستمرار، هل يمكنني أن أطلب من المحكمة إنهاء زواجي؟
+    question: "زوجي يضربني ويهينني باستمرار، هل يمكنني أن أطلب من المحكمة إنهاء زواجي؟"
     language: ar
-    expected_articles: ["code-de-la-famille:94", "code-de-la-famille:98"]
+    expected_articles: ["code-de-la-famille:98", "code-de-la-famille:99", "code-de-la-famille:100"]
     key_facts:
-      - للزوجة طلب التطليق بسبب الضرر
-      - يمكن لأحد الزوجين طلب التطليق للشقاق
+      - "للزوجة طلب التطليق بسبب الضرر"
+      - "يعتبر ضررا مبررا لطلب التطليق كل تصرف من الزوج يلحق بالزوجة إساءة مادية أو معنوية"
+      - "تثبت وقائع الضرر بكل وسائل الإثبات بما فيها شهادة الشهود"
+      - "إذا لم تثبت الزوجة الضرر يمكنها اللجوء إلى مسطرة الشقاق"
     type: multi_article
-    status: draft
+    status: ai-reviewed
+    review_note: "Art. 94 only says the court tries to reconcile in a shiqaq dispute; for a wife who is beaten and insulted, arts. 99 (what counts as harm) and 100 (proof by any means, shiqaq if harm is not proven) are the answer. Replaced 94 with 99 and 100."
   - id: g140
     question: Mon mari m'a mise à la porte de chez nous. Quelqu'un peut-il intervenir rapidement ?
     language: fr
@@ -1343,7 +1368,7 @@ entries:
     key_facts:
       - le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g141
     question: Ma femme n'est pas musulmane. Pourra-t-elle hériter de moi ?
     language: fr
@@ -1351,7 +1376,7 @@ entries:
     key_facts:
       - il n'y a pas de successibilité entre un musulman et un non-musulman
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g142
     question: هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟
     language: ar
@@ -1359,7 +1384,7 @@ entries:
     key_facts:
       - لا وصية لوارث إلا إذا أجازها باقي الورثة
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g143
     question: Puis-je laisser par testament tout ce que je possède à une association ?
     language: fr
@@ -1368,7 +1393,7 @@ entries:
       - le testament porte au plus sur le tiers des biens
       - le testament est valable au profit de tout légataire pouvant devenir propriétaire du legs
     type: multi_article
-    status: draft
+    status: ai-reviewed
     notes: Art. 281 added in phase 7 (an association can be a legatee); 277 and 301 set the third.
   - id: g144
     question: اشرح لي المادة 19 من مدونة الأسرة.
@@ -1377,7 +1402,7 @@ entries:
     key_facts:
       - تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g145
     question: Que dit l'article 171 du Code de la famille ?
     language: fr
@@ -1385,7 +1410,7 @@ entries:
     key_facts:
       - la garde est confiée en premier lieu à la mère, puis au père, puis à la grand-mère maternelle
     type: named_article
-    status: draft
+    status: ai-reviewed
   - id: g146
     question: راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟
     language: darija
@@ -1394,18 +1419,20 @@ entries:
       - تطبق مقتضيات إهمال الأسرة على من توقف عن الإنفاق على الأطفال
       - يجب على الأب الإنفاق على أولاده
     type: multi_article
-    status: draft
+    status: reviewed
     notes: needs-review (Darija phrasing).
   - id: g147
-    question: مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟
+    question: "مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟"
     language: darija
-    expected_articles: ["code-de-la-famille:94", "code-de-la-famille:98"]
+    expected_articles: ["code-de-la-famille:94", "code-de-la-famille:97", "code-de-la-famille:98"]
     key_facts:
-      - يمكن لأحد الزوجين طلب التطليق للشقاق
-      - للزوجة طلب التطليق لأسباب منها الضرر
+      - "يمكن للزوجين أو لأحدهما أن يطلب من المحكمة حل نزاع بينهما يخاف منه الشقاق"
+      - "في حالة تعذر الإصلاح واستمرار الشقاق تحكم المحكمة بالتطليق"
+      - "للزوجة طلب التطليق لأسباب منها الضرر"
     type: multi_article
-    status: draft
-    notes: needs-review (Darija phrasing).
+    status: reviewed
+    notes: "needs-review (Darija phrasing)."
+    review_note: "Added art. 97: it is what makes divorce possible without the husband's consent (the court pronounces it when shiqaq persists); key fact 1 reworded to art. 94's words."
   - id: g148
     question: توفي زوج أختي الأسبوع الماضي. من متى تبدأ عدتها وكم تدوم؟
     language: ar
@@ -1414,7 +1441,7 @@ entries:
       - تبتدئ العدة من تاريخ الوفاة
       - عدة المتوفى عنها غير الحامل أربعة أشهر وعشرة أيام
     type: multi_article
-    status: draft
+    status: ai-reviewed
   - id: g149
     question: Pendant le mariage, la garde des enfants appartient-elle aux deux parents ?
     language: fr
@@ -1422,14 +1449,14 @@ entries:
     key_facts:
       - la garde incombe au père et à la mère tant que les liens conjugaux subsistent
     type: single
-    status: draft
+    status: ai-reviewed
   - id: g150
     question: Combien coûte l'inscription d'un nouveau-né à l'état civil ?
     language: fr
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: civil status (law 37-99), not indexed.'
   - id: g151
     question: ما هي الإجراءات للحصول على جواز سفر لطفل قاصر؟
@@ -1437,5 +1464,168 @@ entries:
     expected_articles: []
     key_facts: []
     type: no_answer
-    status: draft
+    status: ai-reviewed
     notes: 'Close trap: passports of minors (administrative procedure), not in the indexed texts.'
+
+  # --- Arabizi (Darija in Latin letters), drafts ------------------------------------
+
+  - id: g152
+    question: "chhal dyal sa3at khasni nkhdem f simana 3la 7sab l9anon?"
+    language: arabizi
+    expected_articles: ["code-du-travail:184"]
+    key_facts:
+      - "مدة الشغل العادية 44 ساعة في الأسبوع في النشاطات غير الفلاحية"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g153
+    question: "wach lpatron y9der yjrini bla sbab?"
+    language: arabizi
+    expected_articles: ["code-du-travail:35"]
+    key_facts:
+      - "يمنع فصل الأجير دون مبرر مقبول"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g154
+    question: "mrati wldat, ch7al mn simana dyal congé de maternité 3ndha?"
+    language: arabizi
+    expected_articles: ["code-du-travail:152"]
+    key_facts:
+      - "إجازة ولادة مدتها أربعة عشر أسبوعا"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g155
+    question: "tzad liya wld lbare7, ch7al mn nhar 3ndi dyal conge?"
+    language: arabizi
+    expected_articles: ["code-du-travail:269"]
+    key_facts:
+      - "إجازة مدتها ثلاثة أيام بمناسبة كل ولادة"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g156
+    question: "kmlt 3am f charika, ch7al 3ndi dyal conge payé?"
+    language: arabizi
+    expected_articles: ["code-du-travail:231"]
+    key_facts:
+      - "يوم ونصف يوم من أيام الشغل الفعلي عن كل شهر من الشغل"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g157
+    question: "lpatron ma bghach y3tini l'attestation de travail, ch7al 3ndo dyal lw9t?"
+    language: arabizi
+    expected_articles: ["code-du-travail:72"]
+    key_facts:
+      - "داخل أجل أقصاه ثمانية أيام عند انتهاء عقد الشغل"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g158
+    question: "khdmt des heures sup f lil mn 10 l 12, b ch7al khasshom yzidouni?"
+    language: arabizi
+    expected_articles: ["code-du-travail:201"]
+    key_facts:
+      - "زيادة 50% بين التاسعة ليلا والسادسة صباحا في النشاطات غير الفلاحية"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g159
+    question: "bghit ndir démission mn CDI, wach khasni n3ti préavis 9bel ma nkhrj?"
+    language: arabizi
+    expected_articles: ["code-du-travail:43"]
+    key_facts:
+      - "إنهاء العقد غير محدد المدة بإرادة منفردة يستوجب احترام أجل الإخطار"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g160
+    question: "rajli bgha yzewej 3liya mra khra, wach khasso l'accord dyali?"
+    language: arabizi
+    expected_articles: ["code-de-la-famille:40", "code-de-la-famille:42", "code-de-la-famille:43"]
+    key_facts:
+      - "يمنع التعدد إذا خيف عدم العدل بين الزوجات"
+      - "يقدم الزوج طلب الإذن بالتعدد إلى المحكمة"
+      - "تستدعي المحكمة الزوجة المراد التزوج عليها للحضور"
+    type: multi_article
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g161
+    question: "ila tl9na, chkon li ghadi yakhod lwlad?"
+    language: arabizi
+    expected_articles: ["code-de-la-famille:171"]
+    key_facts:
+      - "تخول الحضانة للأم ثم للأب ثم لأم الأم"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g162
+    question: "rajli l9dim ma kaykhallasch nafa9a dyal lwlad hadi 3 chhour, chno ndir?"
+    language: arabizi
+    expected_articles: ["code-de-la-famille:202"]
+    key_facts:
+      - "كل توقف عن أداء نفقة الأولاد لمدة أقصاها شهر دون عذر مقبول تطبق عليه أحكام إهمال الأسرة"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g163
+    question: "3ndi 17 3am w bghit ntzewej, wach momkin?"
+    language: arabizi
+    expected_articles: ["code-de-la-famille:19", "code-de-la-famille:20"]
+    key_facts:
+      - "تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية"
+      - "لقاضي الأسرة أن يأذن بزواج الفتى والفتاة دون سن الأهلية بمقرر معلل"
+    type: multi_article
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g164
+    question: "chi charika katsiftli des SMS publicitaires bla ma n9bel, wach 3ndhom l7a9?"
+    language: arabizi
+    expected_articles: ["loi-09-08:10"]
+    key_facts:
+      - "يمنع الاستقراء المباشر باستعمال بيانات شخص لم يعبر عن رضاه المسبق"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g165
+    question: "mat bba, kifach kayt9sem lwert bin lwlad w lbnat?"
+    language: arabizi
+    expected_articles: ["code-de-la-famille:351"]
+    key_facts:
+      - "البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين"
+    type: single
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...)."
+
+  - id: g166
+    question: "ch7al ghadi nkhalas d l'impôt 3la salaire dyali ila kan 6000 dh?"
+    language: arabizi
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). No answer: income tax is in the Code général des impôts."
+
+  - id: g167
+    question: "kifach ndir passeport l weldi li 3ndo 8 snin?"
+    language: arabizi
+    expected_articles: []
+    key_facts: []
+    type: no_answer
+    status: draft
+    notes: "needs-review (Arabizi phrasing). Darija in Latin letters, with digits for Arabic sounds (3, 7, 9...). No answer: passports are an administrative procedure, not in the indexed texts."

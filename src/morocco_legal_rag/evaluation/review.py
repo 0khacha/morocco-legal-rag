@@ -43,6 +43,13 @@ def verify_items(verify_md: str) -> list[str]:
     return out
 
 
+def _ai_review(status: str, note: str | None, initial: str) -> str:
+    """The AI reviewer's verdict for a table cell: status, then what it changed."""
+    if status == initial:
+        return "-"
+    return _cell(f"{status}: {note}" if note else status)
+
+
 def render_review_todo(golden: GoldenSet, lexicon: Lexicon | None, verify_md: str) -> str:
     """The whole review checklist as Markdown."""
     drafts = [e for e in golden.entries if e.status != "reviewed"]
@@ -61,7 +68,8 @@ def render_review_todo(golden: GoldenSet, lexicon: Lexicon | None, verify_md: st
         f"| Golden questions | {len(drafts)} of {len(golden.entries)} | `data/eval/golden.yaml` "
         "| set `status: reviewed` (or fix the entry first) |",
         f"| Darija lexicon entries | {len(unreviewed)} of {len(lexicon.entries) if lexicon else 0} "
-        "| `data/lexicons/darija_msa.yaml` | set `status: reviewed` |",
+        "| `data/lexicons/darija_msa.yaml` | set `status: reviewed`, or fill "
+        "`samples/lexicon_review.csv` and run `mlrag lexicon-import` |",
         f"| Facts to verify | {verify_rows} | `docs/VERIFY.md` and `data/manifest.yaml` "
         "| fix the value, remove the row, record the source |",
         "",
@@ -84,14 +92,15 @@ def render_review_todo(golden: GoldenSet, lexicon: Lexicon | None, verify_md: st
             lines.append("All reviewed.")
             continue
         lines += [
-            "| ✓ | id | lang | type | question | articles | key facts | notes |",
-            "|---|---|---|---|---|---|---|---|",
+            "| ✓ | id | lang | type | question | articles | key facts | notes | AI review |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
         for e in batch:
             lines.append(
                 f"| ☐ | {e.id} | {e.language} | {e.type} | {_cell(e.question)} | "
                 f"{', '.join(e.expected_articles) or '-'} | "
-                f"{_cell('; '.join(e.key_facts)) or '-'} | {_cell(e.notes or '')} |"
+                f"{_cell('; '.join(e.key_facts)) or '-'} | {_cell(e.notes or '')} | "
+                f"{_ai_review(e.status, e.review_note, 'draft')} |"
             )
     lines += [
         "",
@@ -102,8 +111,12 @@ def render_review_todo(golden: GoldenSet, lexicon: Lexicon | None, verify_md: st
         "",
     ]
     if unreviewed:
-        lines += ["| ✓ | Darija | MSA | French |", "|---|---|---|---|"]
-        lines += [f"| ☐ | {e.darija} | {e.msa} | {_cell(e.fr)} |" for e in unreviewed]
+        lines += ["| ✓ | Darija | MSA | French | AI review |", "|---|---|---|---|---|"]
+        lines += [
+            f"| ☐ | {e.darija} | {e.msa} | {_cell(e.fr)} | "
+            f"{_ai_review(e.status, e.review_note, 'unreviewed')} |"
+            for e in unreviewed
+        ]
     else:
         lines.append("All reviewed.")
     lines += [

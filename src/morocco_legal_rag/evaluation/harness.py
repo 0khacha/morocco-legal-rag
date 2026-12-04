@@ -33,7 +33,7 @@ from pathlib import Path
 
 from morocco_legal_rag.article_ref import chunk_article_key
 from morocco_legal_rag.config import Settings
-from morocco_legal_rag.evaluation.golden import GoldenEntry, GoldenSet
+from morocco_legal_rag.evaluation.golden import GoldenEntry, GoldenSet, MinStatus
 from morocco_legal_rag.generate.answer import Answer, Answerer
 from morocco_legal_rag.generate.llm import MockLLM
 from morocco_legal_rag.index.analyzers import tokens_for
@@ -46,6 +46,8 @@ K = 5
 KEY_FACT_SHARE = 0.6
 THRESHOLDS = (0.0, 0.005, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5)
 PROVISIONAL = "PROVISIONAL — unreviewed golden set"
+# Darija in Arabic script and in Latin letters (Arabizi): grouped in refusal breakdowns.
+DARIJA_LANGUAGES = frozenset({"darija", "arabizi"})
 STAGES_COMPARED = (
     ("bm25", "BM25 only"),
     ("dense", "Dense only"),
@@ -361,10 +363,10 @@ def threshold_sweep(
                 ),
                 "false_refusal_rate": _share([refused_at(r, t) for r in answerable]),
                 "false_refusal_rate_non_darija": _share(
-                    [refused_at(r, t) for r in answerable if r.language != "darija"]
+                    [refused_at(r, t) for r in answerable if r.language not in DARIJA_LANGUAGES]
                 ),
                 "darija_refused": _share(
-                    [refused_at(r, t) for r in answerable if r.language == "darija"]
+                    [refused_at(r, t) for r in answerable if r.language in DARIJA_LANGUAGES]
                 ),
                 "by_language": {
                     lang: {
@@ -406,7 +408,7 @@ def candidate_recall(rows: list[EvalRow], candidates: int) -> float | None:
 
 
 FALSE_REFUSAL_CAUSES = {
-    "darija": "Darija question",
+    "darija": "Darija question (Arabic script or Arabizi)",
     "out_of_scope": "refused by the scope check above the threshold (strong out-of-scope match)",
     "wrong_article": "expected article not in the top 5 (wrong article retrieved)",
     "low_score_correct": "expected article in the top 5, top rerank score below the threshold",
@@ -418,7 +420,7 @@ def false_refusal_cause(row: EvalRow) -> str:
     """Why an answerable question was refused (the first cause that applies)."""
     if row.scope_refused:
         return "out_of_scope"
-    if row.language == "darija":
+    if row.language in DARIJA_LANGUAGES:
         return "darija"
     if not row.recall("final"):
         return "wrong_article"
@@ -466,7 +468,7 @@ def false_refusals(rows: list[EvalRow], worst: int = 5) -> dict[str, object]:
         return (-1.0 if best is None else best, row.top_score or 0.0, row.id)
 
     ranked = sorted(refused, key=score_key)
-    non_darija = [r for r in ranked if r.language != "darija"]
+    non_darija = [r for r in ranked if r.language not in DARIJA_LANGUAGES]
     return {
         "count": len(refused),
         "answerable": sum(r.answerable for r in rows),
@@ -512,6 +514,8 @@ class EvalReport:
     peak_ram_mib: float | None = None
     label: str | None = None
     cache: dict[str, int] | None = None
+    min_status: str = "reviewed"
+    golden_ai_reviewed: int = 0
 
     def summary(self) -> dict[str, object]:
         """Every aggregate in the report."""
@@ -553,7 +557,7 @@ def run_eval(
     settings: Settings,
     retriever: Retriever,
     *,
-    include_drafts: bool,
+    min_status: MinStatus = "reviewed",
     include_unreviewed_lexicon: bool,
     lexicon: str,
     limit: int | None = None,
@@ -567,7 +571,8 @@ def run_eval(
     With ``rows_path``, each finished row is appended there, and a run with the same
     settings resumes after the rows already saved (a timeout or crash loses nothing).
     """
-    entries = golden.entries if include_drafts else golden.reviewed
+    include_drafts = min_status == "draft"
+    entries = golden.at_least(min_status)
     entries = entries[:limit] if limit else entries
     answerer = Answerer(settings, retriever, MockLLM())
     ungated = Answerer(
@@ -588,13 +593,21 @@ def run_eval(
         "torch_threads": settings.torch_threads,
         "bm25_ar_prefixes": settings.bm25_ar_prefixes,
         "bm25_fr_analyzer": settings.bm25_fr_analyzer,
-        "llm": "mock",
+        # list-v1: a quote ending with a colon runs through the list it announces (rows from
+        # before quoted the lead sentence only, so their key facts are stale).
+        "llm": "mock-quotes-list-v1",
         # v2: cited articles are law-qualified too (v1 rows compared bare cited numbers with
         # law-qualified expected articles, so citation accuracy read 0).
         "article_ids": "law-qualified-v2",
         "rewriter": retriever.rewriter.name if retriever.rewriter else "off",
     }
-    fingerprint = {"settings": run_settings, "lexicon": lexicon, "drafts": include_drafts}
+    fingerprint: dict[str, object] = {
+        "settings": run_settings,
+        "lexicon": lexicon,
+        "drafts": include_drafts,
+    }
+    if min_status == "ai-reviewed":
+        fingerprint["min_status"] = min_status
     saved = _load_rows(rows_path, fingerprint) if rows_path else {}
     rows = []
     for index, entry in enumerate(entries, start=1):
@@ -614,9 +627,11 @@ def run_eval(
         provisional=include_drafts or include_unreviewed_lexicon,
         golden_total=len(golden.entries),
         golden_reviewed=len(golden.reviewed),
-        golden_draft=len(golden.entries) - len(golden.reviewed),
+        golden_draft=len(golden.entries) - len(golden.at_least("ai-reviewed")),
         used=len(rows),
         include_drafts=include_drafts,
+        min_status=min_status,
+        golden_ai_reviewed=sum(e.status == "ai-reviewed" for e in golden.entries),
         include_unreviewed_lexicon=include_unreviewed_lexicon,
         lexicon=lexicon,
         settings=run_settings,
@@ -698,6 +713,14 @@ def _render_false_refusals(data: object) -> list[str]:
     return lines
 
 
+def _used_statuses(report: EvalReport) -> str:
+    """Which golden statuses the run used, in words."""
+    return {
+        "reviewed": "human-reviewed only",
+        "ai-reviewed": "AI-reviewed and human-reviewed",
+    }.get(report.min_status, "every entry but the rejected")
+
+
 def render(report: EvalReport) -> str:
     """The Markdown report."""
     s = report.summary()
@@ -719,7 +742,8 @@ def render(report: EvalReport) -> str:
         f"# {title}",
         "",
         f"{report.created_at}. Golden set: {report.golden_reviewed} reviewed, "
-        f"{report.golden_draft} draft; {report.used} used ({overall['answerable']} answerable, "
+        f"{report.golden_ai_reviewed} AI-reviewed, {report.golden_draft} other; "
+        f"{report.used} used ({_used_statuses(report)}; {overall['answerable']} answerable, "
         f"{overall['no_answer']} no-answer).",
         f"Embedder `{st['embedder']}`, reranker `{st['reranker']}` ({st['rerank_candidates']} "
         f"candidates, {st['rerank_max_tokens']} tokens, {st['torch_threads']} threads), top "

@@ -23,8 +23,14 @@ from morocco_legal_rag.article_ref import find_article_refs, split_article_key
 from morocco_legal_rag.ingest.normalize import search_text
 from morocco_legal_rag.schemas import Article, Language
 
-GoldenLanguage = Literal["fr", "ar", "darija"]
+# arabizi: Darija written in Latin letters ("wach lpatron y9der yjrini?").
+GoldenLanguage = Literal["fr", "ar", "darija", "arabizi"]
 GoldenType = Literal["single", "multi_article", "named_article", "no_answer"]
+# draft -> ai-reviewed (checked by an AI reviewer) or needs-human or rejected -> reviewed.
+# Only "reviewed" (a human's sign-off) counts in the metrics; "rejected" never runs.
+GoldenStatus = Literal["draft", "ai-reviewed", "needs-human", "rejected", "reviewed"]
+# The least-reviewed status an evaluation accepts ("draft": every entry but the rejected).
+MinStatus = Literal["reviewed", "ai-reviewed", "draft"]
 LEAK_RUN = 5
 BATCH_SIZE = 20
 
@@ -42,8 +48,9 @@ class GoldenEntry(BaseModel):
     expected_articles: list[str]
     key_facts: list[str]
     type: GoldenType
-    status: Literal["draft", "reviewed"] = "draft"
+    status: GoldenStatus = "draft"
     notes: str | None = None
+    review_note: str | None = None
 
     @field_validator("expected_articles")
     @classmethod
@@ -53,6 +60,9 @@ class GoldenEntry(BaseModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.status == "rejected" and not self.review_note:
+            msg = f"{self.id}: a rejected entry needs a review_note saying why"
+            raise ValueError(msg)
         if self.type == "no_answer":
             if self.expected_articles or self.key_facts:
                 msg = f"{self.id}: a no_answer entry has no expected articles or key facts"
@@ -93,6 +103,18 @@ class GoldenSet(BaseModel):
     def reviewed(self) -> list[GoldenEntry]:
         """The entries that count in the metrics."""
         return [e for e in self.entries if e.status == "reviewed"]
+
+    def at_least(self, min_status: MinStatus) -> list[GoldenEntry]:
+        """The entries an evaluation with ``--min-status min_status`` uses."""
+        if min_status == "draft":
+            return self.runnable
+        allowed = {"reviewed"} if min_status == "reviewed" else {"reviewed", "ai-reviewed"}
+        return [e for e in self.entries if e.status in allowed]
+
+    @property
+    def runnable(self) -> list[GoldenEntry]:
+        """The entries ``--include-drafts`` runs: all but the rejected ones."""
+        return [e for e in self.entries if e.status != "rejected"]
 
     def batch(self, number: int) -> list[GoldenEntry]:
         """Entries of review batch ``number`` (1-based, 20 per batch, in file order)."""

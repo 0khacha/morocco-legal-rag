@@ -1,0 +1,35 @@
+# docker compose up: the API on http://localhost:8010, the page on http://localhost:8510
+# (host ports API_PORT and UI_PORT from .env; inside the containers 8000 and 8501).
+# ./data holds the index, the Qdrant store and the processed chunks (mlrag index); the
+# models download once into the hf-cache volume (or build with BAKE_MODELS=1).
+services:
+  api:
+    build: .
+    image: morocco-legal-rag
+    command: ["api"]
+    ports: ["${API_PORT:-8010}:8000"]
+    volumes:
+      - ./data:/app/data
+      - hf-cache:/home/user/.cache/huggingface
+    environment:
+      LOG_LEVEL: INFO
+    mem_limit: 4g
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 600s
+      retries: 3
+
+  ui:
+    image: morocco-legal-rag
+    command: ["ui"]
+    ports: ["${UI_PORT:-8510}:8501"]
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  hf-cache:

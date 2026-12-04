@@ -1,0 +1,17 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+data/raw
+data/cache
+data/index
+data/qdrant
+data/processed
+data/models
+data/index-fake
+data/qdrant-fake
+samples
+docs/results
+tests

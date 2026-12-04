@@ -187,7 +187,24 @@ def test_provisional_report_is_labelled_at_the_top() -> None:
 
 
 def test_reviewed_report_has_no_provisional_label() -> None:
-    assert PROVISIONAL not in render(report(provisional=False))
+    text = render(report(provisional=False))
+    assert PROVISIONAL not in text
+    assert "2 used (human-reviewed only;" in text
+
+
+def test_ai_reviewed_report_is_not_provisional_and_says_what_it_used() -> None:
+    from dataclasses import replace
+
+    ai = replace(
+        report(provisional=False),
+        min_status="ai-reviewed",
+        golden_reviewed=0,
+        golden_ai_reviewed=100,
+    )
+    text = render(ai)
+    assert PROVISIONAL not in text
+    assert "Golden set: 0 reviewed, 100 AI-reviewed, 0 other;" in text
+    assert "(AI-reviewed and human-reviewed;" in text
 
 
 def test_false_refusal_causes_and_worst_list() -> None:

@@ -60,6 +60,17 @@ def test_unreviewed_entries_detect_but_never_rewrite() -> None:
     assert result.rewritten is None
 
 
+@pytest.mark.parametrize("status", ["ai-reviewed", "needs-human"])
+def test_ai_reviewed_and_flagged_entries_detect_but_never_rewrite(status: str) -> None:
+    result = analyze("شحال السوايع ديال الخدمة؟", lexicon(status))
+    assert result.terms == ["السوايع", "الخدمة"]
+    assert result.rewritten is None
+
+
+def test_rejected_entries_are_ignored() -> None:
+    assert analyze("طردني من الخدمة", lexicon("rejected")).terms == []
+
+
 def test_msa_query_is_not_rewritten_even_with_reviewed_terms() -> None:
     assert analyze("طردني صاحب العمل", lexicon()).rewritten is None
 

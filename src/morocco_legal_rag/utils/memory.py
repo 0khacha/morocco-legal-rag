@@ -25,6 +25,8 @@ def peak_rss_mb() -> float | None:
 
 
 def _windows_peak() -> float | None:  # pragma: no cover - Windows only
+    if sys.platform != "win32":  # also tells mypy the rest is Windows-only (ctypes.WinDLL)
+        return None
     from ctypes import wintypes
 
     class Counters(ctypes.Structure):
@@ -72,6 +74,8 @@ def available_mb() -> float | None:
 
 
 def _windows_available() -> float | None:  # pragma: no cover - Windows only
+    if sys.platform != "win32":  # also tells mypy the rest is Windows-only (ctypes.WinDLL)
+        return None
     from ctypes import wintypes
 
     class Status(ctypes.Structure):

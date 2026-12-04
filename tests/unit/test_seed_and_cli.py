@@ -10,7 +10,7 @@ import pytest
 from typer.testing import CliRunner
 
 from morocco_legal_rag import __version__
-from morocco_legal_rag.cli import NOT_IMPLEMENTED_EXIT_CODE, app
+from morocco_legal_rag.cli import app
 from morocco_legal_rag.utils.seed import set_seed
 
 pytestmark = pytest.mark.unit
@@ -58,11 +58,16 @@ def test_cli_version() -> None:
     assert result.stdout.strip() == __version__
 
 
-@pytest.mark.parametrize("command", ["serve"])
-def test_unimplemented_commands_fail_loudly(command: str) -> None:
-    result = CliRunner().invoke(app, [command])
-    assert result.exit_code == NOT_IMPLEMENTED_EXIT_CODE
-    assert "Not implemented" in result.output
+def test_serve_runs_one_uvicorn_worker(monkeypatch: pytest.MonkeyPatch) -> None:
+    import uvicorn
+
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: calls.append({"app": app, **kw}))
+    result = CliRunner().invoke(app, ["serve", "--fake", "--host", "0.0.0.0", "--port", "7860"])
+    assert result.exit_code == 0, result.output
+    (call,) = calls
+    assert (call["host"], call["port"], call["workers"]) == ("0.0.0.0", 7860, 1)
+    assert call["app"].title == "Moroccan law RAG"
 
 
 def test_the_cli_module_defines_everything_before_running() -> None:
@@ -80,3 +85,36 @@ def test_the_cli_module_defines_everything_before_running() -> None:
         if isinstance(node, ast.If) and "__main__" in ast.dump(node)
     ]
     assert main_blocks == [len(tree.body) - 1]
+
+
+def test_warmup_loads_the_models_once() -> None:
+    result = CliRunner().invoke(app, ["warmup", "--fake"])
+    assert result.exit_code == 0, result.output
+    assert result.output.startswith("models ready in ")
+
+
+def test_serve_and_ui_ports_default_to_api_port_and_ui_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import subprocess
+
+    import uvicorn
+
+    served: list[int] = []
+    commands: list[tuple[list[str], dict[str, str]]] = []
+    monkeypatch.setattr(uvicorn, "run", lambda app, **kw: served.append(kw["port"]))
+    monkeypatch.setattr(subprocess, "call", lambda cmd, env: commands.append((cmd, env)) or 0)
+
+    assert CliRunner().invoke(app, ["serve", "--fake"]).exit_code == 0
+    assert CliRunner().invoke(app, ["ui"]).exit_code == 0
+    monkeypatch.setenv("API_PORT", "9001")
+    monkeypatch.setenv("UI_PORT", "9002")
+    assert CliRunner().invoke(app, ["serve", "--fake"]).exit_code == 0
+    assert CliRunner().invoke(app, ["ui"]).exit_code == 0
+
+    assert served == [8010, 9001]
+    (default_cmd, default_env), (env_cmd, env_env) = commands
+    assert default_cmd[default_cmd.index("--server.port") + 1] == "8510"
+    assert default_env["API_URL"] == "http://127.0.0.1:8010"
+    assert env_cmd[env_cmd.index("--server.port") + 1] == "9002"
+    assert env_env["API_URL"] == "http://127.0.0.1:9001"

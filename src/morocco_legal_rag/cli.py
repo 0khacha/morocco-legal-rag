@@ -385,7 +385,7 @@ def ask(
 
     settings = Settings().for_models(fake=fake)
     if settings.llm_provider != "mock":  # pragma: no cover - phase 10
-        _not_implemented(phase=9)
+        _not_implemented(phase=10)
     if fault is not None and fault not in FAULTS:
         typer.echo(f"--fault must be one of {', '.join(FAULTS)}", err=True)
         raise typer.Exit(code=1)
@@ -521,6 +521,50 @@ def golden(
     typer.echo("no leaks (5-word runs) and every expected article exists")
 
 
+@app.command("lexicon-import")
+def lexicon_import(
+    sheet: Annotated[Path, typer.Argument(help="Filled review sheet (CSV, UTF-8).")],
+    lexicon_path: Annotated[
+        Path | None, typer.Option("--lexicon", help="Lexicon YAML (default DARIJA_LEXICON).")
+    ] = None,
+    yes: Annotated[bool, typer.Option("--yes", "-y", help="Write without asking.")] = False,
+    dry_run: Annotated[bool, typer.Option(help="Show the changes, write nothing.")] = False,
+) -> None:
+    """Apply the decisions of a lexicon review sheet: ok, fix (my_fix) or delete.
+
+    ok -> reviewed; fix -> my_fix applied, then reviewed (my_fix is a new MSA term, or
+    field=value pairs separated by ';' among darija, msa, fr); delete -> removed; empty ->
+    unchanged. The changes are shown before anything is written.
+    """
+    from morocco_legal_rag.lang.lexicon_review import (
+        ReviewSheetError,
+        plan_import,
+        read_sheet,
+        summary,
+        write_plan,
+    )
+
+    target = lexicon_path or Settings().darija_lexicon
+    try:
+        plan = plan_import(target, read_sheet(sheet))
+    except (ReviewSheetError, OSError) as error:
+        typer.echo(f"nothing written: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    for line in summary(plan):
+        typer.echo(line)
+    if not plan.changes:
+        typer.echo("no decisions to apply")
+        return
+    if dry_run:
+        typer.echo("dry run: nothing written")
+        return
+    if not yes and not typer.confirm(f"Write these changes to {target}?"):
+        typer.echo("nothing written")
+        raise typer.Exit(code=1)
+    write_plan(plan, target)
+    typer.echo(f"{target} updated; run `mlrag review-todo` to refresh REVIEW_TODO.md")
+
+
 @app.command("review-todo")
 def review_todo(
     out: Annotated[Path, typer.Option(help="Checklist file.")] = Path("REVIEW_TODO.md"),
@@ -548,11 +592,21 @@ def evaluate(
     golden_path: Annotated[Path, typer.Option("--golden", help="Golden set YAML.")] = Path(
         "data/eval/golden.yaml"
     ),
+    min_status: Annotated[
+        str,
+        typer.Option(
+            help="Least-reviewed golden status used: reviewed (human sign-off), ai-reviewed "
+            "(also AI-reviewed entries) or draft (every entry but the rejected; provisional).",
+        ),
+    ] = "reviewed",
     include_drafts: Annotated[
-        bool, typer.Option(help="Also use draft golden entries (provisional metrics).")
+        bool, typer.Option(help="Same as --min-status draft (provisional metrics).")
     ] = False,
     include_unreviewed_lexicon: Annotated[
-        bool, typer.Option(help="Rewrite Darija with every lexicon entry (provisional).")
+        bool,
+        typer.Option(
+            help="Rewrite Darija and Arabizi with every lexicon entry and variant (provisional)."
+        ),
     ] = False,
     candidates: Annotated[
         int | None, typer.Option(min=1, help="Reranked candidates (default RERANK_CANDIDATES).")
@@ -607,7 +661,7 @@ def evaluate(
     comparisons recompute only the reranking; when every query is cached, the embedding
     model is not even loaded.
     """
-    from morocco_legal_rag.evaluation.golden import load_golden
+    from morocco_legal_rag.evaluation.golden import MinStatus, load_golden
     from morocco_legal_rag.evaluation.harness import run_eval, write_report
     from morocco_legal_rag.index.models import CachedOnlyEmbedder
     from morocco_legal_rag.index.store import IndexUnavailableError, read_manifest
@@ -636,11 +690,20 @@ def evaluate(
         overrides["rewrite_condense"] = condense
     settings = Settings().for_models(fake=fake).model_copy(update=overrides)
     golden_set = load_golden(golden_path)
-    selected = golden_set.entries if include_drafts else golden_set.reviewed
+    statuses: dict[str, MinStatus] = {
+        "reviewed": "reviewed",
+        "ai-reviewed": "ai-reviewed",
+        "draft": "draft",
+    }
+    status = statuses.get("draft" if include_drafts else min_status)
+    if status is None:
+        typer.echo("--min-status is reviewed, ai-reviewed or draft", err=True)
+        raise typer.Exit(code=2)
+    selected = golden_set.at_least(status)
     if not selected:
         typer.echo(
-            f"no reviewed golden entries ({len(golden_set.entries)} drafts): review them, or pass "
-            "--include-drafts for provisional metrics",
+            f"no golden entries at --min-status {min_status} ({len(golden_set.entries)} in all): "
+            "review them, or lower --min-status",
             err=True,
         )
         raise typer.Exit(code=1)
@@ -648,7 +711,11 @@ def evaluate(
     lexicon_status = _lexicon_status(settings)
     if include_unreviewed_lexicon and lexicon is not None:
         lexicon = Lexicon(
-            entries=[e.model_copy(update={"status": "reviewed"}) for e in lexicon.entries]
+            entries=[
+                e.model_copy(update={"status": "reviewed", "arabizi_status": "reviewed"})
+                for e in lexicon.entries
+                if e.status != "rejected"
+            ]
         )
         lexicon_status += ", all entries used (--include-unreviewed-lexicon)"
     candidate_cache = None
@@ -709,7 +776,7 @@ def evaluate(
             golden_set,
             settings,
             retriever,
-            include_drafts=include_drafts,
+            min_status=status,
             include_unreviewed_lexicon=include_unreviewed_lexicon,
             lexicon=lexicon_status,
             limit=limit,
@@ -783,9 +850,31 @@ def _fill_cache(
 
 
 @app.command()
-def serve() -> None:
-    """Start the FastAPI server."""
-    _not_implemented(phase=8)
+def serve(
+    host: Annotated[str, typer.Option(help="Interface to listen on.")] = "127.0.0.1",
+    port: Annotated[
+        int | None, typer.Option(min=1, max=65535, help="Port (default API_PORT, 8010).")
+    ] = None,
+    fake: FakeOption = False,
+) -> None:
+    """Start the API (needs the api extra): one process, models loaded once."""
+    try:
+        import uvicorn
+    except ImportError as error:  # pragma: no cover - the api extra is not installed
+        typer.echo("the API needs the api extra: uv sync --extra api", err=True)
+        raise typer.Exit(code=1) from error
+    from morocco_legal_rag.api.app import create_app
+
+    settings = Settings()
+    configure_logging(settings.log_level)
+    # One worker: local Qdrant holds a file lock, and the models fit in memory once.
+    uvicorn.run(
+        create_app(fake=fake),
+        host=host,
+        port=port or settings.api_port,
+        workers=1,
+        log_level="info",
+    )
 
 
 def _rewritten(question: str, settings: Settings, lexicon: Lexicon | None) -> str | None:
@@ -794,6 +883,46 @@ def _rewritten(question: str, settings: Settings, lexicon: Lexicon | None) -> st
 
     rewrite = rewrite_query(question, lexicon, make_rewriter(settings))[1]
     return rewrite.text if rewrite else None
+
+
+@app.command()
+def warmup(fake: FakeOption = False) -> None:
+    """Download the models and build the int8 reranker export once (containers, Spaces)."""
+    settings = Settings().for_models(fake=fake)
+    start = time.perf_counter()
+    embedder, reranker = _models(settings, fake)
+    typer.echo(
+        f"models ready in {time.perf_counter() - start:.1f} s: {embedder.name}, {reranker.name}"
+    )
+    _release(embedder, reranker)
+
+
+@app.command()
+def ui(
+    api_url: Annotated[
+        str | None,
+        typer.Option(help="The API the page calls (default API_URL, else the local API_PORT)."),
+    ] = None,
+    port: Annotated[
+        int | None, typer.Option(min=1, max=65535, help="Port of the page (default UI_PORT, 8510).")
+    ] = None,
+    host: Annotated[str, typer.Option(help="Interface to listen on.")] = "127.0.0.1",
+) -> None:
+    """Start the Streamlit demo page (needs the ui extra); start the API first."""
+    import os
+    import subprocess
+    import sys
+
+    settings = Settings()
+    port = port or settings.ui_port
+    api_url = api_url or os.environ.get("API_URL") or f"http://127.0.0.1:{settings.api_port}"
+
+    page = Path(__file__).parent / "ui" / "app.py"
+    command = [sys.executable, "-m", "streamlit", "run", str(page), "--server.port", str(port)]
+    command += ["--server.address", host, "--server.headless", "true"]
+    command += ["--browser.gatherUsageStats", "false"]  # headless: no first-run email prompt
+    command += ["--client.toolbarMode", "viewer"]  # no Stop / Deploy developer menu
+    raise typer.Exit(subprocess.call(command, env={**os.environ, "API_URL": api_url}))
 
 
 if __name__ == "__main__":

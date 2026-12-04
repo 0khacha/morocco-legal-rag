@@ -57,20 +57,33 @@ def test_checklist_lists_drafts_unreviewed_terms_and_facts() -> None:
             type="single",
             status="reviewed",
         ),
+        GoldenEntry(
+            id="g003",
+            question="Combien d'heures par semaine ?",
+            language="fr",
+            expected_articles=["code-du-travail:184"],
+            key_facts=["44 heures"],
+            type="single",
+            status="ai-reviewed",
+            review_note="fait reformulé",
+        ),
     ]
     lexicon = Lexicon(
         entries=[
             LexiconEntry(darija="الكونجي", msa="العطلة", fr="congé", status="unreviewed"),
+            LexiconEntry(darija="السانديكا", msa="النقابة", fr="syndicat", status="needs-human"),
             LexiconEntry(darija="الخدمة", msa="الشغل", fr="travail", status="reviewed"),
         ]
     )
     text = render_review_todo(GoldenSet(entries=entries), lexicon, VERIFY)
-    assert "| Golden questions | 1 of 2 |" in text
-    assert "| Darija lexicon entries | 1 of 2 |" in text
+    assert "| Golden questions | 2 of 3 |" in text
+    assert "| Darija lexicon entries | 2 of 3 |" in text
     assert "| Facts to verify | 1 |" in text
     assert "| ☐ | g001 | fr | single | Combien de jours de congé ? | code-du-travail:231 |" in text
     assert "g002" not in text
-    assert "| ☐ | الكونجي | العطلة | congé |" in text
+    assert "| ☐ | الكونجي | العطلة | congé | - |" in text
+    assert "| ai-reviewed: fait reformulé |" in text
+    assert "| ☐ | السانديكا | النقابة | syndicat | needs-human |" in text
     assert "الخدمة" not in text
 
 

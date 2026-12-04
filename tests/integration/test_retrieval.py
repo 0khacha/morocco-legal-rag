@@ -634,7 +634,7 @@ def test_cli_eval_needs_reviewed_entries_or_drafts(
     runner = CliRunner()
     result = runner.invoke(app, [*EVAL, "--fake", "--golden", str(golden)])
     assert result.exit_code == 1
-    assert "no reviewed golden entries" in result.output
+    assert "no golden entries at --min-status reviewed" in result.output
 
     out = tmp_path / "results"
     args = [*EVAL, "--fake", "--golden", str(golden), "--include-drafts", "--out-dir", str(out)]
@@ -648,6 +648,22 @@ def test_cli_eval_needs_reviewed_entries_or_drafts(
     assert saved["provisional"] is True
     assert saved["summary"]["by_type"]["named_article"]["recall@5_final"] == 1.0
     assert all(r["generation_refused"] is not None for r in saved["rows"])
+
+    # AI-reviewed entries count with --min-status ai-reviewed, and the run is not provisional.
+    for entry in entries:
+        entry["status"] = "ai-reviewed"
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    ai_out = tmp_path / "results-ai"
+    args = [*EVAL, "--fake", "--golden", str(golden), "--min-status", "ai-reviewed"]
+    result = runner.invoke(app, [*args, "--out-dir", str(ai_out), "--label", "ai"])
+    assert result.exit_code == 0, result.output
+    assert "PROVISIONAL" not in result.output
+    ai_saved = json.loads((ai_out / "eval-ai.json").read_text(encoding="utf-8"))
+    assert ai_saved["provisional"] is False
+    assert ai_saved["min_status"] == "ai-reviewed"
+    assert len(ai_saved["rows"]) == 2
+    result = runner.invoke(app, [*EVAL, "--fake", "--golden", str(golden), "--min-status", "x"])
+    assert result.exit_code == 2
     assert set(saved["summary"]["threshold_sweep"][0]["by_language"]) == {"fr"}
     assert "By language (correct refusal / false refusal" in text
 

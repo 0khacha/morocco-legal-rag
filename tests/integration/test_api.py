@@ -1,0 +1,157 @@
+"""The FastAPI service on the fixture index with fake models (no model download)."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from test_retrieval import data_dir  # noqa: F401  # the fixture chunks and fake index
+
+from morocco_legal_rag.api.app import Service, close_service, create_app, load_service
+from morocco_legal_rag.config import Settings
+
+pytestmark = pytest.mark.integration
+
+
+def base_settings(data: Path, **overrides: object) -> Settings:
+    """Settings on the fixture data (the fake index paths are derived by load_service)."""
+    return Settings(
+        data_dir=data, qdrant_path=data / "qdrant", index_dir=data / "index", **overrides
+    )
+
+
+@pytest.fixture(scope="module")
+def service(data_dir: Path) -> Iterator[Service]:  # noqa: F811 (pytest fixture)
+    loaded = load_service(base_settings(data_dir), fake=True)
+    yield loaded
+    close_service(loaded)
+
+
+@pytest.fixture
+def client(service: Service) -> Iterator[TestClient]:
+    with TestClient(create_app(service=service)) as test_client:
+        yield test_client
+
+
+def test_health_and_ready(client: TestClient) -> None:
+    assert client.get("/health").json() == {"status": "ok"}
+    ready = client.get("/ready").json()
+    assert ready["status"] == "ready"
+    assert ready["laws"] == ["code-du-travail"]
+    assert ready["fake_models"] is True
+    assert ready["chunks"] > 0
+
+
+def test_laws_list_titles_and_user_facing_version_labels(client: TestClient) -> None:
+    (law,) = client.get("/laws").json()
+    assert law["law_id"] == "code-du-travail"
+    assert law["title_fr"] == "Code du travail" and law["title_ar"] == "مدونة الشغل"
+    assert law["languages"] == ["ar", "fr"]
+    assert law["versions"]["ar"]["fr"] == "version du 2026-07-16"
+    assert "TODO" not in str(law)
+
+
+def test_without_an_index_the_app_starts_and_says_why(tmp_path: Path) -> None:
+    broken = load_service(base_settings(tmp_path), fake=True)
+    with TestClient(create_app(service=broken)) as test_client:
+        assert test_client.get("/health").status_code == 200
+        response = test_client.get("/ready")
+        assert response.status_code == 503
+        assert "no index" in response.json()["detail"]
+        assert test_client.get("/laws").status_code == 503
+    close_service(broken)
+
+
+# --- /ask, /articles, /queue, /search ---------------------------------------------------------
+
+import dataclasses  # noqa: E402
+
+from morocco_legal_rag.api.ratelimit import RateLimiter  # noqa: E402
+
+
+def test_ask_returns_an_answer_with_its_sources(client: TestClient) -> None:
+    response = client.post(
+        "/ask", json={"question": "Quelle est la durée normale du travail par semaine ?"}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["answer_language"] == "fr" and body["direction"] == "ltr"
+    assert body["refused"] is False, body["message"]
+    assert body["paragraphs"] and body["sources"]
+    cited = body["sources"][0]
+    assert cited["law_id"] == "code-du-travail" and cited["quote"]
+    assert cited["version_label"] == "version du 2011-10-26"  # the French text's version
+    assert body["disclaimer"]
+    assert "TODO" not in response.text
+
+
+def test_ask_refuses_with_a_reason(client: TestClient) -> None:
+    body = client.post("/ask", json={"question": "Comment renouveler mon passeport ?"}).json()
+    assert body["refused"] is True
+    assert body["refusal_kind"] in {"not_found", "out_of_scope"}
+    assert body["message"]
+    assert body["sources"] == [] or all(s["quote"] is None for s in body["sources"])
+
+
+def test_arabic_answers_are_marked_right_to_left(client: TestClient) -> None:
+    body = client.post("/ask", json={"question": "ما هي مدة الشغل العادية في الأسبوع؟"}).json()
+    assert body["answer_language"] == "ar" and body["direction"] == "rtl"
+    assert all(
+        s["direction"] == ("rtl" if s["language"] == "ar" else "ltr") for s in body["sources"]
+    )
+
+
+def test_ask_validates_the_question(client: TestClient) -> None:
+    assert client.post("/ask", json={"question": ""}).status_code == 422
+    assert client.post("/ask", json={"question": "x" * 1001}).status_code == 422
+    assert client.post("/ask", json={}).status_code == 422
+
+
+def test_ask_is_rate_limited_per_client(client: TestClient) -> None:
+    client.app.state.limiter = RateLimiter(2)  # type: ignore[attr-defined]
+    question = {"question": "durée du travail"}
+    assert client.post("/ask", json=question).status_code == 200
+    assert client.post("/ask", json=question).status_code == 200
+    limited = client.post("/ask", json=question)
+    assert limited.status_code == 429
+    assert int(limited.headers["Retry-After"]) >= 1
+
+
+def test_open_an_article_in_both_languages(client: TestClient) -> None:
+    body = client.get("/articles/code-du-travail/39").json()
+    assert body["article_number"] == "39" and body["title_fr"] == "Code du travail"
+    languages = {v["language"]: v for v in body["versions"]}
+    assert set(languages) == {"ar", "fr"}
+    assert languages["ar"]["direction"] == "rtl" and languages["ar"]["text"]
+    assert languages["fr"]["version_label_fr"] == "version du 2011-10-26"
+    assert client.get("/articles/code-du-travail/99999").status_code == 404
+    assert client.get("/articles/code-du-travail/abc").status_code == 404
+
+
+def test_queue_is_idle_between_questions(client: TestClient) -> None:
+    assert client.get("/queue").json() == {"busy": False, "waiting": 0}
+
+
+def test_search_is_only_served_when_debugging(service: Service) -> None:
+    with TestClient(create_app(service=service)) as off:
+        assert off.post("/search", json={"query": "durée du travail"}).status_code == 404
+    debug = dataclasses.replace(
+        service, settings=service.settings.model_copy(update={"debug_search": True})
+    )
+    with TestClient(create_app(service=debug)) as on:
+        hits = on.post("/search", json={"query": "durée du travail", "top_k": 3}).json()
+        assert 1 <= len(hits) <= 3 + 3  # top 3, plus Arabic texts of outdated French hits
+        assert {"chunk_id", "law_id", "article_number", "score", "snippet"} <= set(hits[0])
+
+
+def test_search_is_never_served_on_a_space(
+    service: Service, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SPACE_ID", "someone/demo")
+    debug = dataclasses.replace(
+        service, settings=service.settings.model_copy(update={"debug_search": True})
+    )
+    with TestClient(create_app(service=debug)) as on_space:
+        assert on_space.post("/search", json={"query": "durée du travail"}).status_code == 404

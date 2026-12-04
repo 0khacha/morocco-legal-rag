@@ -1,4 +1,4 @@
-"""FastAPI service exposing /ask, /search and /health.
+"""FastAPI service: /health, /ready, /laws, /ask, /articles (and /search when debugging).
 
-Implemented in phase 8.
+Run it with ``mlrag serve`` (needs the ``api`` extra). See :mod:`.app`.
 """

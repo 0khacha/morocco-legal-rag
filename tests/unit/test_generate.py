@@ -76,7 +76,7 @@ def test_first_sentence_skips_list_markers() -> None:
     text = "La période d'essai est fixée comme suit :\n1. trois mois pour les cadres ;"
     marker = "1.\nTrois mois pour les cadres."
     assert first_sentence("1. trois mois pour les cadres ;") == "trois mois pour les cadres ;"
-    assert first_sentence(text) == "La période d'essai est fixée comme suit :"
+    assert first_sentence(text) == text  # the lead sentence comes with its list
     assert first_sentence(marker) == "Trois mois pour les cadres."
     assert first_sentence("Oui.") == "Oui."  # nothing longer: the first fragment
     for sample in (text, marker):

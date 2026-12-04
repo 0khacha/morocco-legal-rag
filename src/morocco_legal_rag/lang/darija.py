@@ -79,7 +79,14 @@ class LexiconEntry(BaseModel):
     darija: str = Field(min_length=1)
     msa: str = Field(min_length=1)
     fr: str = Field(min_length=1)
-    status: Literal["reviewed", "unreviewed"]
+    # unreviewed -> ai-reviewed (checked by an AI reviewer) or needs-human or rejected ->
+    # reviewed. Only "reviewed" (a human's sign-off) rewrites queries.
+    status: Literal["unreviewed", "ai-reviewed", "needs-human", "rejected", "reviewed"]
+    review_note: str | None = None
+    # Arabizi (Latin-letter) spellings of the Darija term, reviewed on their own: unreviewed
+    # variants detect Arabizi, only reviewed ones rewrite queries (see lang/arabizi.py).
+    arabizi: list[str] = Field(default_factory=list)
+    arabizi_status: Literal["unreviewed", "ai-reviewed", "needs-human", "reviewed"] = "unreviewed"
 
 
 class Lexicon(BaseModel):
@@ -94,6 +101,10 @@ class Lexicon(BaseModel):
     def load(cls, path: Path) -> Lexicon:
         """Read and validate a lexicon file."""
         return cls.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+    def rewrites_arabizi(self, entry: LexiconEntry) -> bool:
+        """Whether the entry's Arabizi variants rewrite queries (reviewed term and variants)."""
+        return entry.status == "reviewed" and entry.arabizi_status == "reviewed"
 
     @property
     def reviewed(self) -> list[LexiconEntry]:
@@ -158,6 +169,7 @@ def analyze(query: str, lexicon: Lexicon | None) -> DarijaAnalysis:
         (
             _Pattern(tuple(_core(w) for w in e.darija.split()), e)
             for e in (lexicon.entries if lexicon else [])
+            if e.status != "rejected"
         ),
         key=lambda p: -len(p.cores),
     )

@@ -6,7 +6,9 @@ Rules, checked on the model's JSON output:
 2. Every paragraph has at least one citation.
 3. Every cited chunk_id is one of the excerpts.
 4. Every quote has at least 3 words and is found in the cited excerpt's text after
-   normalisation (search folding + whitespace); the printed span is kept for display.
+   normalisation (search folding + whitespace); the printed span is kept for display. A
+   quote that stops at the colon announcing a list is shown with the list (the printed
+   span is extended through its items, see :func:`~.quotes.through_list`).
 5. A cited stale French excerpt comes with a citation of the Arabic excerpt of the same
    article.
 6. The paragraphs are written in the answer language (Arabic or Latin script).
@@ -19,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from morocco_legal_rag.generate.llm import MIN_QUOTE_WORDS, Excerpt
-from morocco_legal_rag.generate.quotes import find_quote
+from morocco_legal_rag.generate.quotes import find_quote_span, through_list
 from morocco_legal_rag.lang.script import detect_script
 from morocco_legal_rag.schemas import Language
 
@@ -106,13 +108,15 @@ def _check_citation(
             f"paragraph {index}: the quote from {chunk_id} is under {MIN_QUOTE_WORDS} words",
             None,
         )
-    printed = find_quote(quote, excerpt.text, excerpt.language)
-    if printed is None:
+    span = find_quote_span(quote, excerpt.text, excerpt.language)
+    if span is None:
         return (
             f"paragraph {index}: the quote {quote[:60]!r} is not in the text of {chunk_id}",
             None,
         )
-    return None, CheckedCitation(excerpt, quote, printed)
+    start, end = span
+    end, _ = through_list(excerpt.text, end, start)
+    return None, CheckedCitation(excerpt, quote, excerpt.text[start:end])
 
 
 def _check_language(

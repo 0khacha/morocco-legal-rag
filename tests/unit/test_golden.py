@@ -59,6 +59,7 @@ def test_entry_defaults_to_draft() -> None:
         ({"id": "q1"}, "pattern"),
         ({"language": "en"}, "language"),
         ({"status": "done"}, "status"),
+        ({"status": "rejected"}, "needs a review_note"),
     ],
 )
 def test_invalid_entries(overrides: dict[str, Any], message: str) -> None:
@@ -165,3 +166,19 @@ def test_committed_golden_batch_one_is_balanced() -> None:
     assert types.count("no_answer") >= 1
     assert types.count("named_article") >= 2
     assert sum(e.language == "darija" for e in batch) >= 2
+
+
+def test_review_statuses() -> None:
+    entries = [
+        entry(id="g001", status="reviewed"),
+        entry(id="g002", status="ai-reviewed", review_note="fixed a key fact"),
+        entry(id="g003", status="needs-human"),
+        entry(id="g004", status="rejected", review_note="duplicate of g001"),
+        entry(id="g005"),
+    ]
+    golden = GoldenSet(entries=entries)
+    assert [e.id for e in golden.reviewed] == ["g001"]
+    assert [e.id for e in golden.runnable] == ["g001", "g002", "g003", "g005"]
+    assert [e.id for e in golden.at_least("reviewed")] == ["g001"]
+    assert [e.id for e in golden.at_least("ai-reviewed")] == ["g001", "g002"]
+    assert golden.at_least("draft") == golden.runnable

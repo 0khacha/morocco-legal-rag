@@ -1,6 +1,8 @@
 # Recommendations after the phase 6 evaluation
 
-3 December 2026. **Provisional:** every number below comes from the 100 draft golden
+3 December 2026. **Provisional** up to "Quotes through lists": those numbers come from the
+draft golden questions; the last section, "Reviewed golden set", is the first run on the
+AI-reviewed set. Below, the first sections use the 100 draft golden
 questions (0 reviewed; 90 answerable, 10 no-answer) and the MockLLM. With 10 no-answer
 questions, each one moves the correct-refusal rate by 10 points (20 points within a
 language). Re-run on the reviewed set before quoting any of it.
@@ -238,3 +240,45 @@ at rank 2-5 and 11 answer from a wrong top 5.
 "se séparer à l'amiable" for divorce by consent; g142 أوصي read as guardianship), the
 reranker preferring a neighbouring article (g131), g098 (dense rank 13, too deep for the
 pool), and the two Darija questions (lexicon unreviewed).
+
+## Quotes through lists (4 December 2026)
+
+A quote whose lead sentence ends with a colon now runs through the list it announces
+(article 14 used to stop at "est fixée à :", with no duration). Same settings and cached
+candidates as `eval-pool3`; report `eval-quotes-list`. Only key-fact coverage moves:
+41% -> 47% (ar 43% -> 49%, fr 38% -> 44%), on 7 questions (g001, g017, g020, g026, g072,
+g085, g121). Recall@5, refusals and citation accuracy are unchanged, as expected: the
+change is in what is quoted, not in what is retrieved or cited.
+
+## Reviewed golden set (4 December 2026)
+
+The golden set was AI-reviewed against the full text of every expected article (18 of 151
+entries fixed, none rejected), and a human spot-checked 20 sampled entries (all 14 Darija
+questions and 6 at random): 20/20 agreement, so those 20 are `reviewed` and the other 131
+`ai-reviewed`. Details: `samples/review_report.md`. In the lexicon, a human decided the 7
+uncertain terms (5 kept as reviewed, 2 deleted) and added الروتريت, the spelling of g108.
+
+Run: `mlrag eval --min-status ai-reviewed`, same settings and cached candidates as
+`eval-quotes-list`; report `docs/results/eval-ai-reviewed.md`, not provisional.
+
+| | eval-quotes-list (drafts) | eval-ai-reviewed |
+|---|---|---|
+| Recall@5, hybrid + rerank | 82.3% (Darija 25%) | 83.1% (Darija 33%) |
+| MRR | 0.731 | 0.745 |
+| Multi-article questions, all articles in the top 5 | 41% of 22 | 42% of 24 |
+| Correct refusals (fit / leave-one-out / 50-50 splits) | 93% / 89% / 82% | 93% / 89% / 82% |
+| False refusals | 25% | 25% |
+| Citation accuracy | 74.2% | 75.3% |
+| Key-fact coverage | 47.2% | 46.8% |
+
+Only one question retrieves differently: g084, whose Darija wording now names the employer
+(الباطرون) instead of a line manager, finds article 40 (recall +1 question). The rest comes
+from the corrected labels: 7 entries gained articles (g031 and g054 became multi-article),
+so a few citations that were "wrong" now count as expected, and 17 entries have new or
+reworded key facts (some now covered, such as g018 and g054; the new facts on g012, g020,
+g031 and g139 are not yet quoted, hence the flat coverage). The refusal threshold (0.05)
+and its held-out range are unchanged.
+
+Next steps: human review of the remaining 131 golden entries and 58 lexicon terms (Darija
+recall stays at 33% until more terms rewrite queries), and more no-answer questions to
+narrow the 82-89% estimate.

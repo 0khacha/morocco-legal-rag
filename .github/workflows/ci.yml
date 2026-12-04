@@ -24,10 +24,12 @@ jobs:
         with:
           enable-cache: true
 
+      # The api and ui extras are light and typed: mypy checks the API and the page, and
+      # their tests run. The ml and onnx extras (torch, models) stay out of CI.
       - name: Install Python and dependencies (from uv.lock)
         run: |
           uv python install
-          uv sync --frozen
+          uv sync --frozen --extra api --extra ui
 
       - name: Pre-commit hooks (format, lint, types, secrets)
         run: uv run pre-commit run --all-files --show-diff-on-failure

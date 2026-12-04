@@ -2,90 +2,94 @@
 #
 # Query side only: the corpus and the answers are never rewritten. Only entries with
 # status "reviewed" rewrite queries; every entry (any status) counts as a Darija marker for
-# detection. Entries were drafted for review and are all "unreviewed": set status to
-# "reviewed" once the Darija term, the MSA term and the French gloss are checked.
+# detection (except "rejected" ones). Entries were drafted as "unreviewed", then checked by
+# an AI reviewer: "ai-reviewed" (correct, or fixed with a review_note) or "needs-human"
+# (uncertain, review_note says why). Set status to "reviewed" once a human has checked
+# the Darija term, the MSA term and the French gloss.
 #
 # darija: the term as typed (a phrase of several words is allowed). Prefixes such as و ف ب
 #         ل ك + ال are handled by the matcher, so "السيمانة" also matches "فالسيمانة".
 # msa:    the Modern Standard Arabic term used in the Code du travail where possible.
 # fr:     the French term, for reviewers.
+# arabizi: Latin-letter spellings of the Darija term ("lkhedma", "ch7al"); digits stand for
+#         Arabic sounds. arabizi_status is reviewed separately: unreviewed variants only
+#         detect Arabizi, reviewed ones also rewrite Arabizi queries to MSA.
 schema_version: 1
 entries:
   # Question words
-  - {darija: "شحال", msa: "كم", fr: "combien", status: unreviewed}
-  - {darija: "واش", msa: "هل", fr: "est-ce que", status: unreviewed}
-  - {darija: "شنو", msa: "ما", fr: "quoi, quel", status: unreviewed}
-  - {darija: "علاش", msa: "لماذا", fr: "pourquoi", status: unreviewed}
-  - {darija: "كيفاش", msa: "كيف", fr: "comment", status: unreviewed}
-  - {darija: "فين", msa: "أين", fr: "où", status: unreviewed}
-  - {darija: "إمتى", msa: "متى", fr: "quand", status: unreviewed}
+  - {darija: "شحال", msa: "كم", fr: "combien", status: reviewed, arabizi: ["chhal", "ch7al", "sh7al", "shhal"], arabizi_status: unreviewed}
+  - {darija: "واش", msa: "هل", fr: "est-ce que", status: reviewed, arabizi: ["wach", "wash", "wech"], arabizi_status: unreviewed}
+  - {darija: "شنو", msa: "ما", fr: "quoi, quel", status: reviewed, arabizi: ["chno", "chnou", "chnu", "shno", "achno"], arabizi_status: unreviewed}
+  - {darija: "علاش", msa: "لماذا", fr: "pourquoi", status: reviewed, arabizi: ["3lach", "3lash", "3lech"], arabizi_status: unreviewed}
+  - {darija: "كيفاش", msa: "كيف", fr: "comment", status: reviewed, arabizi: ["kifach", "kifash", "kifech"], arabizi_status: unreviewed}
+  - {darija: "فين", msa: "أين", fr: "où", status: reviewed, arabizi: ["fin", "fayn", "fein"], arabizi_status: unreviewed}
+  - {darija: "إمتى", msa: "متى", fr: "quand", status: reviewed, arabizi: ["imta", "emta"], arabizi_status: unreviewed}
 
   # Working time and leave
-  - {darija: "السوايع", msa: "الساعات", fr: "heures", status: unreviewed}
-  - {darija: "سوايع", msa: "ساعات", fr: "heures", status: unreviewed}
-  - {darija: "السوايع الزايدين", msa: "الساعات الإضافية", fr: "heures supplémentaires", status: unreviewed}
-  - {darija: "السيمانة", msa: "الأسبوع", fr: "semaine", status: unreviewed}
-  - {darija: "السيمانات", msa: "الأسابيع", fr: "semaines", status: unreviewed}
-  - {darija: "ليام", msa: "الأيام", fr: "jours", status: unreviewed}
-  - {darija: "النهار", msa: "اليوم", fr: "jour", status: unreviewed}
-  - {darija: "الكونجي", msa: "العطلة", fr: "congé", status: unreviewed}
-  - {darija: "كونجي", msa: "عطلة", fr: "congé", status: unreviewed}
-  - {darija: "كونجي ديال الولادة", msa: "إجازة الولادة", fr: "congé de maternité", status: unreviewed}
-  - {darija: "الماطيرنيتي", msa: "إجازة الولادة", fr: "congé de maternité", status: unreviewed}
-  - {darija: "الريتريت", msa: "التقاعد", fr: "retraite", status: unreviewed}
+  - {darija: "السوايع", msa: "الساعات", fr: "heures", status: reviewed, arabizi: ["sswaye3", "swaye3", "sswaya3", "sa3at", "ssa3at"], arabizi_status: unreviewed}
+  - {darija: "سوايع", msa: "ساعات", fr: "heures", status: reviewed, arabizi: ["swaya3", "sa3a"], arabizi_status: unreviewed}
+  - {darija: "السوايع الزايدين", msa: "الساعات الإضافية", fr: "heures supplémentaires", status: reviewed, arabizi: ["sswaye3 zaydin", "swaye3 zaydin", "sa3at zaydin", "heures sup", "heures supplementaires"], arabizi_status: unreviewed}
+  - {darija: "السيمانة", msa: "الأسبوع", fr: "semaine", status: reviewed, arabizi: ["simana", "ssimana", "semana", "smana"], arabizi_status: unreviewed}
+  - {darija: "السيمانات", msa: "الأسابيع", fr: "semaines", status: reviewed, arabizi: ["simanat", "ssimanat", "semanat"], arabizi_status: unreviewed}
+  - {darija: "ليام", msa: "الأيام", fr: "jours", status: reviewed, arabizi: ["lyam", "liyam", "layam"], arabizi_status: unreviewed}
+  - {darija: "النهار", msa: "اليوم", fr: "jour", status: reviewed, arabizi: ["nhar", "nnhar", "lnhar"], arabizi_status: unreviewed}
+  - {darija: "الكونجي", msa: "العطلة", fr: "congé", status: reviewed, arabizi: ["conge", "lconge", "konji", "lkonji"], arabizi_status: unreviewed}
+  - {darija: "كونجي", msa: "عطلة", fr: "congé", status: reviewed, arabizi: ["konje", "congi"], arabizi_status: unreviewed}
+  - {darija: "كونجي ديال الولادة", msa: "إجازة الولادة", fr: "congé de maternité", status: reviewed, arabizi: ["conge dyal lwilada", "konji dyal lwilada", "conge dyal lwlada", "conge de maternite"], arabizi_status: unreviewed}
+  - {darija: "الماطيرنيتي", msa: "إجازة الولادة", fr: "congé de maternité", status: reviewed, review_note: "Human decision: keep (الولادة / الأمومة).", arabizi: ["maternite", "lmaternite"], arabizi_status: unreviewed}
+  - {darija: "الريتريت", msa: "التقاعد", fr: "retraite", status: reviewed, arabizi: ["ritrit", "lritrit", "retraite"], arabizi_status: unreviewed}
+  - {darija: "الروتريت", msa: "التقاعد", fr: "retraite", status: reviewed, review_note: "Human decision: the spelling used in golden question g108 (فالروتريت), added next to الريتريت.", arabizi: ["rotrit", "lrotrit", "rtrit"], arabizi_status: unreviewed}
 
   # Work, employer, employee
-  - {darija: "الخدمة", msa: "الشغل", fr: "travail, emploi", status: unreviewed}
-  - {darija: "خدمة", msa: "شغل", fr: "travail, emploi", status: unreviewed}
-  - {darija: "خدام", msa: "أجير", fr: "salarié", status: unreviewed}
-  - {darija: "الخدامة", msa: "الأجراء", fr: "salariés", status: unreviewed}
-  - {darija: "الباطرون", msa: "المشغل", fr: "employeur", status: unreviewed}
-  - {darija: "باطرون", msa: "مشغل", fr: "employeur", status: unreviewed}
-  - {darija: "الشاف", msa: "الرئيس المباشر", fr: "chef, supérieur", status: unreviewed}
-  - {darija: "البوسط", msa: "المنصب", fr: "poste", status: unreviewed}
-  - {darija: "الشانطي", msa: "الورش", fr: "chantier", status: unreviewed}
+  - {darija: "الخدمة", msa: "الشغل", fr: "travail, emploi", status: reviewed, arabizi: ["khedma", "khdma", "lkhedma", "lkhdma", "l5edma"], arabizi_status: unreviewed}
+  - {darija: "خدمة", msa: "شغل", fr: "travail, emploi", status: reviewed, arabizi: ["5dma", "5edma"], arabizi_status: unreviewed}
+  - {darija: "خدام", msa: "أجير", fr: "salarié", status: reviewed, arabizi: ["khdam", "khddam", "5dam", "khedam"], arabizi_status: unreviewed}
+  - {darija: "الخدامة", msa: "الأجيرة", fr: "salariée, travailleuse", status: reviewed, review_note: "Human decision: keep, as the singular female worker (أجيرة / عاملة); the plural reading (الأجراء) was dropped.", arabizi: ["lkhdama", "lkheddama", "khdama"], arabizi_status: unreviewed}
+  - {darija: "الباطرون", msa: "المشغل", fr: "employeur", status: reviewed, arabizi: ["patron", "lpatron", "batron", "lbatron"], arabizi_status: unreviewed}
+  - {darija: "باطرون", msa: "مشغل", fr: "employeur", status: reviewed, arabizi: ["chi patron", "chi batron"], arabizi_status: unreviewed}
+  - {darija: "الشاف", msa: "الرئيس المباشر", fr: "chef, supérieur", status: reviewed, arabizi: ["chef", "lchef", "chaf", "lchaf"], arabizi_status: unreviewed}
+  - {darija: "البوسط", msa: "المنصب", fr: "poste", status: reviewed, arabizi: ["poste", "lposte", "bost", "lbost"], arabizi_status: unreviewed}
+  - {darija: "الشانطي", msa: "الورش", fr: "chantier", status: reviewed, arabizi: ["chantier", "chanti", "lchanti"], arabizi_status: unreviewed}
 
   # Pay
-  - {darija: "الخلصة", msa: "الأجر", fr: "salaire", status: unreviewed}
-  - {darija: "خلصة", msa: "أجر", fr: "salaire", status: unreviewed}
-  - {darija: "الصالير", msa: "الأجر", fr: "salaire", status: unreviewed}
-  - {darija: "الشهرية", msa: "الأجر الشهري", fr: "salaire mensuel", status: unreviewed}
-  - {darija: "البريم", msa: "المنحة", fr: "prime", status: unreviewed}
-  - {darija: "لانديمنيتي", msa: "التعويض", fr: "indemnité", status: unreviewed}
+  - {darija: "الخلصة", msa: "الأجر", fr: "salaire", status: reviewed, arabizi: ["khlsa", "lkhlsa", "5lsa", "khalsa", "lkhalsa"], arabizi_status: unreviewed}
+  - {darija: "خلصة", msa: "أجر", fr: "salaire", status: reviewed, arabizi: ["khelsa", "5elsa"], arabizi_status: unreviewed}
+  - {darija: "الصالير", msa: "الأجر", fr: "salaire", status: reviewed, arabizi: ["salaire", "ssalir", "salir", "lsalaire"], arabizi_status: unreviewed}
+  - {darija: "الشهرية", msa: "الأجر الشهري", fr: "salaire mensuel", status: reviewed, arabizi: ["chehriya", "chhriya", "ch7riya", "chahriya"], arabizi_status: unreviewed}
+  - {darija: "البريم", msa: "المنحة", fr: "prime", status: reviewed, arabizi: ["prime", "lprime", "brim", "lbrim"], arabizi_status: unreviewed}
+  - {darija: "لانديمنيتي", msa: "التعويض", fr: "indemnité", status: reviewed, review_note: "Human decision: keep.", arabizi: ["indemnite", "lindemnite", "landimniti"], arabizi_status: unreviewed}
 
   # Contract and its end
-  - {darija: "الكونطرا", msa: "العقد", fr: "contrat", status: unreviewed}
-  - {darija: "كونطرا", msa: "عقد", fr: "contrat", status: unreviewed}
-  - {darija: "طردني", msa: "فصلني", fr: "il m'a licencié", status: unreviewed}
-  - {darija: "جراني", msa: "فصلني", fr: "il m'a licencié", status: unreviewed}
-  - {darija: "يطردني", msa: "يفصلني", fr: "me licencier", status: unreviewed}
-  - {darija: "يجريني", msa: "يفصلني", fr: "me licencier", status: unreviewed}
-  - {darija: "الديميسيون", msa: "الاستقالة", fr: "démission", status: unreviewed}
-  - {darija: "بلا سبب", msa: "دون مبرر مقبول", fr: "sans motif valable", status: unreviewed}
+  - {darija: "الكونطرا", msa: "العقد", fr: "contrat", status: reviewed, arabizi: ["contrat", "lcontrat", "kontra", "lkontra"], arabizi_status: unreviewed}
+  - {darija: "كونطرا", msa: "عقد", fr: "contrat", status: reviewed, arabizi: ["kontrat"], arabizi_status: unreviewed}
+  - {darija: "طردني", msa: "فصلني", fr: "il m'a licencié", status: reviewed, arabizi: ["tredni", "trdni", "tardni"], arabizi_status: unreviewed}
+  - {darija: "جراني", msa: "فصلني", fr: "il m'a licencié", status: reviewed, arabizi: ["jrani", "jerrani", "jarani"], arabizi_status: unreviewed}
+  - {darija: "يطردني", msa: "يفصلني", fr: "me licencier", status: reviewed, arabizi: ["yatrodni", "ytrodni", "ytredni"], arabizi_status: unreviewed}
+  - {darija: "يجريني", msa: "يفصلني", fr: "me licencier", status: reviewed, arabizi: ["yjrini", "yjerrini", "yjarrini"], arabizi_status: unreviewed}
+  - {darija: "الديميسيون", msa: "الاستقالة", fr: "démission", status: reviewed, arabizi: ["demission", "ldemission", "dimisyon"], arabizi_status: unreviewed}
+  - {darija: "بلا سبب", msa: "دون مبرر مقبول", fr: "sans motif valable", status: reviewed, arabizi: ["bla sbab", "bla sebba", "bla sabab", "bla sbeb"], arabizi_status: unreviewed}
 
   # Social protection, accidents, unions
-  - {darija: "السكور", msa: "الضمان الاجتماعي", fr: "sécurité sociale (CNSS)", status: unreviewed}
-  - {darija: "لاكسيدة", msa: "حادثة الشغل", fr: "accident du travail", status: unreviewed}
-  - {darija: "السانديكا", msa: "النقابة", fr: "syndicat", status: unreviewed}
-  - {darija: "لاكريف", msa: "الإضراب", fr: "grève", status: unreviewed}
+  - {darija: "لاكسيدة", msa: "حادثة", fr: "accident", status: reviewed, review_note: "لاكسيدة (l'accident) is any accident, a road accident as much as a work one; mapping it to حادثة الشغل put 'work' into questions about other accidents. Now حادثة: 'لاكسيدة فالخدمة' still becomes حادثة الشغل through الخدمة -> الشغل.", arabizi: ["laccident", "lakssida", "laksida", "accident"], arabizi_status: unreviewed}
+  - {darija: "السانديكا", msa: "النقابة", fr: "syndicat", status: reviewed, arabizi: ["syndicat", "sindika", "ssindika", "lsyndicat", "sandika"], arabizi_status: unreviewed}
+  - {darija: "لاكريف", msa: "الإضراب", fr: "grève", status: reviewed, arabizi: ["lagrev", "lagriv", "greve"], arabizi_status: unreviewed}
 
   # Family: marriage, divorce, children, maintenance, inheritance (phase 7, Code de la famille)
-  - {darija: "مراتي", msa: "زوجتي", fr: "ma femme", status: unreviewed}
-  - {darija: "المرا", msa: "الزوجة", fr: "la femme, l'épouse", status: unreviewed}
-  - {darija: "راجلي", msa: "زوجي", fr: "mon mari", status: unreviewed}
-  - {darija: "الراجل", msa: "الزوج", fr: "le mari", status: unreviewed}
-  - {darija: "الولاد", msa: "الأولاد", fr: "les enfants", status: unreviewed}
-  - {darija: "ولادي", msa: "أولادي", fr: "mes enfants", status: unreviewed}
-  - {darija: "الدراري", msa: "الأطفال", fr: "les enfants", status: unreviewed}
-  - {darija: "الخطوبة", msa: "الخطبة", fr: "les fiançailles", status: unreviewed}
-  - {darija: "الكاغيط ديال الزواج", msa: "عقد الزواج", fr: "acte de mariage", status: unreviewed}
-  - {darija: "طلقات", msa: "مطلقة", fr: "divorcée", status: unreviewed}
-  - {darija: "بغيت نطلق", msa: "أريد الطلاق", fr: "je veux divorcer", status: unreviewed}
-  - {darija: "شكون ياخد الولاد", msa: "من يحضن الأولاد", fr: "qui a la garde des enfants", status: unreviewed}
-  - {darija: "المصروف ديال الولاد", msa: "نفقة الأولاد", fr: "pension des enfants", status: unreviewed}
-  - {darija: "ما كيخلصش النفقة", msa: "لا يؤدي النفقة", fr: "ne paie pas la pension", status: unreviewed}
-  - {darija: "دار الزوجية", msa: "بيت الزوجية", fr: "domicile conjugal", status: unreviewed}
-  - {darija: "الورث", msa: "الإرث", fr: "l'héritage", status: unreviewed}
-  - {darija: "الورثة ديالو", msa: "ورثته", fr: "ses héritiers", status: unreviewed}
-  - {darija: "شحال كيطيح لي", msa: "كم نصيبي", fr: "quelle est ma part", status: unreviewed}
-  - {darija: "تزاد ليا ولد", msa: "ولد لي مولود", fr: "j'ai eu un enfant", status: unreviewed}
+  - {darija: "مراتي", msa: "زوجتي", fr: "ma femme", status: reviewed, arabizi: ["mrati", "marati"], arabizi_status: unreviewed}
+  - {darija: "المرا", msa: "الزوجة", fr: "l'épouse", status: reviewed, review_note: "Human decision: keep as wife; the lexicon is for legal (family) questions, where المرا means the wife.", arabizi: ["mra", "lmra", "mara", "lmara"], arabizi_status: unreviewed}
+  - {darija: "راجلي", msa: "زوجي", fr: "mon mari", status: reviewed, arabizi: ["rajli", "rajeli"], arabizi_status: unreviewed}
+  - {darija: "الراجل", msa: "الزوج", fr: "le mari", status: reviewed, review_note: "Human decision: keep as husband; the lexicon is for legal (family) questions, where الراجل means the husband.", arabizi: ["rajel", "rajl", "rrajel", "errajel"], arabizi_status: unreviewed}
+  - {darija: "الولاد", msa: "الأولاد", fr: "les enfants", status: reviewed, arabizi: ["lwlad", "wlad", "lowlad"], arabizi_status: unreviewed}
+  - {darija: "ولادي", msa: "أولادي", fr: "mes enfants", status: reviewed, arabizi: ["wladi"], arabizi_status: unreviewed}
+  - {darija: "الدراري", msa: "الأطفال", fr: "les enfants", status: reviewed, arabizi: ["drari", "ddrari", "ldrari"], arabizi_status: unreviewed}
+  - {darija: "الخطوبة", msa: "الخطبة", fr: "les fiançailles", status: reviewed, arabizi: ["khotoba", "lkhotoba", "khtoba", "khotouba"], arabizi_status: unreviewed}
+  - {darija: "الكاغيط ديال الزواج", msa: "عقد الزواج", fr: "acte de mariage", status: reviewed, arabizi: ["kaghit dyal zwaj", "lkaghet dyal zwaj", "kaghet dyal zwaj", "acte de mariage"], arabizi_status: unreviewed}
+  - {darija: "بغيت نطلق", msa: "أريد الطلاق", fr: "je veux divorcer", status: reviewed, arabizi: ["bghit ntla9", "bghit ntle9", "bghit nttla9"], arabizi_status: unreviewed}
+  - {darija: "شكون ياخد الولاد", msa: "من يحضن الأولاد", fr: "qui a la garde des enfants", status: reviewed, arabizi: ["chkon yakhod lwlad", "chkoun yakhod lwlad", "chkon li ghadi yakhod lwlad"], arabizi_status: unreviewed}
+  - {darija: "المصروف ديال الولاد", msa: "نفقة الأولاد", fr: "pension des enfants", status: reviewed, arabizi: ["masrouf dyal lwlad", "lmasrouf dyal lwlad", "msrouf dyal lwlad"], arabizi_status: unreviewed}
+  - {darija: "ما كيخلصش النفقة", msa: "لا يؤدي النفقة", fr: "ne paie pas la pension", status: reviewed, arabizi: ["ma kaykhallasch nafa9a", "ma kaykhallach nafaqa", "ma kaykhlsch nafa9a"], arabizi_status: unreviewed}
+  - {darija: "دار الزوجية", msa: "بيت الزوجية", fr: "domicile conjugal", status: reviewed, arabizi: ["dar zzawjiya", "dar zawjiya", "dar zzawjia"], arabizi_status: unreviewed}
+  - {darija: "الورث", msa: "الإرث", fr: "l'héritage", status: reviewed, arabizi: ["lwert", "wert", "lwrt", "lwart"], arabizi_status: unreviewed}
+  - {darija: "الورثة ديالو", msa: "ورثته", fr: "ses héritiers", status: reviewed, arabizi: ["lwarata dyalo", "lwarata dyalou", "warata dyalo"], arabizi_status: unreviewed}
+  - {darija: "شحال كيطيح ليا", msa: "كم نصيبي", fr: "quelle est ma part", status: reviewed, review_note: "Moroccan Darija writes 'to me' as ليا (as in this lexicon's 'تزاد ليا ولد' and the golden questions); the matcher compares whole words, so 'لي' missed the usual spelling.", arabizi: ["ch7al kaytih liya", "chhal kaytih liya", "ch7al kaytih lia"], arabizi_status: unreviewed}
+  - {darija: "تزاد ليا ولد", msa: "ولد لي مولود", fr: "j'ai eu un enfant", status: reviewed, arabizi: ["tzad liya wld", "tzad lia wld", "tzad liya weld"], arabizi_status: unreviewed}
