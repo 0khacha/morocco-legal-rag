@@ -104,12 +104,19 @@ class GoldenSet(BaseModel):
         """The entries that count in the metrics."""
         return [e for e in self.entries if e.status == "reviewed"]
 
-    def at_least(self, min_status: MinStatus) -> list[GoldenEntry]:
-        """The entries an evaluation with ``--min-status min_status`` uses."""
+    def at_least(
+        self, min_status: MinStatus, languages: list[str] | None = None
+    ) -> list[GoldenEntry]:
+        """The entries an evaluation with ``--min-status min_status`` uses.
+
+        ``languages``: only entries in these golden languages (``--language``).
+        """
         if min_status == "draft":
-            return self.runnable
-        allowed = {"reviewed"} if min_status == "reviewed" else {"reviewed", "ai-reviewed"}
-        return [e for e in self.entries if e.status in allowed]
+            entries = self.runnable
+        else:
+            allowed = {"reviewed"} if min_status == "reviewed" else {"reviewed", "ai-reviewed"}
+            entries = [e for e in self.entries if e.status in allowed]
+        return [e for e in entries if not languages or e.language in languages]
 
     @property
     def runnable(self) -> list[GoldenEntry]:

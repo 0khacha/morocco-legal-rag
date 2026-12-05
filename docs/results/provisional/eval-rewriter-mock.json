@@ -1,0 +1,2712 @@
+{
+ "created_at": "2026-12-04T20:42:05+00:00",
+ "provisional": true,
+ "golden_total": 167,
+ "golden_reviewed": 20,
+ "golden_draft": 16,
+ "used": 30,
+ "include_drafts": true,
+ "include_unreviewed_lexicon": false,
+ "lexicon": "64 of 64 entries reviewed",
+ "settings": {
+  "embedder": "BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+  "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e+onnx-int8",
+  "rerank_candidates": 15,
+  "rerank_pool_extra": 3,
+  "rerank_max_tokens": 256,
+  "top_k": 5,
+  "refusal_threshold": 0.05,
+  "scope": "e45244de1d30@0.5",
+  "torch_threads": 8,
+  "bm25_ar_prefixes": true,
+  "bm25_fr_analyzer": true,
+  "llm": "mock-quotes-list-v1",
+  "article_ids": "law-qualified-v2",
+  "rewriter": "mock(no-condense)"
+ },
+ "peak_ram_mib": 1208.10546875,
+ "label": "rewriter-mock",
+ "cache": {
+  "hits": 30,
+  "misses": 0
+ },
+ "min_status": "draft",
+ "golden_ai_reviewed": 131,
+ "languages": [
+  "arabizi",
+  "darija"
+ ],
+ "summary": {
+  "overall": {
+   "questions": 30,
+   "answerable": 26,
+   "no_answer": 4,
+   "mrr": 0.4532051282051282,
+   "full_recall@5_multi": 0.0,
+   "multi_questions": 5,
+   "correct_refusal_rate": 1.0,
+   "false_refusal_rate": 0.6923076923076923,
+   "citation_accuracy": 0.625,
+   "key_fact_coverage": 0.5555555555555556,
+   "recall@5_bm25": 0.23076923076923078,
+   "recall@5_dense": 0.5384615384615384,
+   "recall@5_fused": 0.23076923076923078,
+   "recall@5_final": 0.6153846153846154
+  },
+  "by_language": {
+   "arabizi": {
+    "questions": 16,
+    "answerable": 14,
+    "no_answer": 2,
+    "mrr": 0.5023809523809524,
+    "full_recall@5_multi": 0.0,
+    "multi_questions": 2,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.7857142857142857,
+    "citation_accuracy": 0.6666666666666666,
+    "key_fact_coverage": 0.6666666666666666,
+    "recall@5_bm25": 0.21428571428571427,
+    "recall@5_dense": 0.5,
+    "recall@5_fused": 0.21428571428571427,
+    "recall@5_final": 0.7142857142857143
+   },
+   "darija": {
+    "questions": 14,
+    "answerable": 12,
+    "no_answer": 2,
+    "mrr": 0.3958333333333333,
+    "full_recall@5_multi": 0.0,
+    "multi_questions": 3,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.5833333333333334,
+    "citation_accuracy": 0.6,
+    "key_fact_coverage": 0.5,
+    "recall@5_bm25": 0.25,
+    "recall@5_dense": 0.5833333333333334,
+    "recall@5_fused": 0.25,
+    "recall@5_final": 0.5
+   }
+  },
+  "by_type": {
+   "multi_article": {
+    "questions": 5,
+    "answerable": 5,
+    "no_answer": 0,
+    "mrr": 0.0,
+    "full_recall@5_multi": 0.0,
+    "multi_questions": 5,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.8,
+    "citation_accuracy": 0.0,
+    "key_fact_coverage": 0.0,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 0.2,
+    "recall@5_fused": 0.0,
+    "recall@5_final": 0.0
+   },
+   "no_answer": {
+    "questions": 4,
+    "answerable": 0,
+    "no_answer": 4,
+    "mrr": null,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": null,
+    "citation_accuracy": null,
+    "key_fact_coverage": null,
+    "recall@5_bm25": null,
+    "recall@5_dense": null,
+    "recall@5_fused": null,
+    "recall@5_final": null
+   },
+   "single": {
+    "questions": 21,
+    "answerable": 21,
+    "no_answer": 0,
+    "mrr": 0.5611111111111111,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.6666666666666666,
+    "citation_accuracy": 0.7142857142857143,
+    "key_fact_coverage": 0.7142857142857143,
+    "recall@5_bm25": 0.2857142857142857,
+    "recall@5_dense": 0.6190476190476191,
+    "recall@5_fused": 0.2857142857142857,
+    "recall@5_final": 0.7619047619047619
+   }
+  },
+  "by_law": {
+   "code-de-la-famille": {
+    "questions": 7,
+    "answerable": 7,
+    "no_answer": 0,
+    "mrr": 0.24285714285714285,
+    "full_recall@5_multi": 0.0,
+    "multi_questions": 4,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.7142857142857143,
+    "citation_accuracy": 0.0,
+    "key_fact_coverage": 0.0,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 0.2857142857142857,
+    "recall@5_fused": 0.0,
+    "recall@5_final": 0.42857142857142855
+   },
+   "code-du-travail": {
+    "questions": 18,
+    "answerable": 18,
+    "no_answer": 0,
+    "mrr": 0.5046296296296297,
+    "full_recall@5_multi": 0.0,
+    "multi_questions": 1,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.6666666666666666,
+    "citation_accuracy": 0.8333333333333334,
+    "key_fact_coverage": 0.8333333333333334,
+    "recall@5_bm25": 0.3333333333333333,
+    "recall@5_dense": 0.6111111111111112,
+    "recall@5_fused": 0.3333333333333333,
+    "recall@5_final": 0.6666666666666666
+   },
+   "loi-09-08": {
+    "questions": 1,
+    "answerable": 1,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 1.0,
+    "citation_accuracy": null,
+    "key_fact_coverage": null,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 1.0,
+    "recall@5_fused": 0.0,
+    "recall@5_final": 1.0
+   },
+   "none": {
+    "questions": 4,
+    "answerable": 0,
+    "no_answer": 4,
+    "mrr": null,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": null,
+    "citation_accuracy": null,
+    "key_fact_coverage": null,
+    "recall@5_bm25": null,
+    "recall@5_dense": null,
+    "recall@5_fused": null,
+    "recall@5_final": null
+   }
+  },
+  "threshold_sweep": [
+   {
+    "threshold": 0.0,
+    "correct_refusal_rate": 0.5,
+    "false_refusal_rate": 0.0,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.0,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 0.5,
+      "false_refusal_rate": 0.0
+     },
+     "darija": {
+      "correct_refusal_rate": 0.5,
+      "false_refusal_rate": 0.0
+     }
+    }
+   },
+   {
+    "threshold": 0.005,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.34615384615384615,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.34615384615384615,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.5
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.16666666666666666
+     }
+    }
+   },
+   {
+    "threshold": 0.01,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.46153846153846156,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.46153846153846156,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.6428571428571429
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.25
+     }
+    }
+   },
+   {
+    "threshold": 0.02,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.5769230769230769,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.5769230769230769,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.7142857142857143
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.4166666666666667
+     }
+    }
+   },
+   {
+    "threshold": 0.05,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.6923076923076923,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.6923076923076923,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.7857142857142857
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.5833333333333334
+     }
+    }
+   },
+   {
+    "threshold": 0.1,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.8461538461538461,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.8461538461538461,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9285714285714286
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.75
+     }
+    }
+   },
+   {
+    "threshold": 0.15,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.8846153846153846,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.8846153846153846,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9285714285714286
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.8333333333333334
+     }
+    }
+   },
+   {
+    "threshold": 0.2,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.9230769230769231,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.9230769230769231,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9285714285714286
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9166666666666666
+     }
+    }
+   },
+   {
+    "threshold": 0.3,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.9230769230769231,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.9230769230769231,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9285714285714286
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9166666666666666
+     }
+    }
+   },
+   {
+    "threshold": 0.4,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.9230769230769231,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.9230769230769231,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9285714285714286
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9166666666666666
+     }
+    }
+   },
+   {
+    "threshold": 0.5,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.9230769230769231,
+    "false_refusal_rate_non_darija": null,
+    "darija_refused": 0.9230769230769231,
+    "by_language": {
+     "arabizi": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9285714285714286
+     },
+     "darija": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.9166666666666666
+     }
+    }
+   }
+  ],
+  "candidate_recall@5": {
+   "5": 0.23076923076923078,
+   "10": 0.46153846153846156,
+   "15": 0.6538461538461539
+  },
+  "latency_ms": {
+   "bm25": {
+    "median": 1.1235499987378716,
+    "p90": 1.7948299588169905
+   },
+   "dense": {
+    "median": 204.6076999977231,
+    "p90": 347.60209997766657
+   },
+   "fusion": {
+    "median": 0.05390000296756625,
+    "p90": 0.0733899767510593
+   },
+   "lookup": {
+    "median": 0.011499971151351929,
+    "p90": 0.018199963960796595
+   },
+   "rerank": {
+    "median": 6721.127750002779,
+    "p90": 7855.152410018491
+   },
+   "total": {
+    "median": 6959.8494499514345,
+    "p90": 8095.305259956513
+   }
+  },
+  "false_refusals": {
+   "count": 18,
+   "answerable": 26,
+   "by_cause": {
+    "darija": 18
+   },
+   "by_language": {
+    "arabizi": 11,
+    "darija": 7
+   },
+   "by_type": {
+    "multi_article": 4,
+    "single": 14
+   },
+   "by_language_and_cause": {
+    "arabizi/darija": 11,
+    "darija/darija": 7
+   },
+   "worst": [
+    {
+     "id": "g163",
+     "language": "arabizi",
+     "type": "multi_article",
+     "question": "3ndi 17 3am w bghit ntzewej, wach momkin?",
+     "expected": [
+      "code-de-la-famille:19",
+      "code-de-la-famille:20"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-de-la-famille:fr:art-17:p01",
+       "article": "code-de-la-famille:17",
+       "score": 6.543642652654389e-05
+      },
+      {
+       "chunk_id": "loi-09-08:ar:art-17:p01",
+       "article": "loi-09-08:17",
+       "score": 4.839453778558363e-05
+      },
+      {
+       "chunk_id": "decret-2-09-165:ar:art-17:p01",
+       "article": "decret-2-09-165:17",
+       "score": 3.589226233509293e-05
+      }
+     ]
+    },
+    {
+     "id": "g080",
+     "language": "darija",
+     "type": "single",
+     "question": "تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟",
+     "expected": [
+      "code-du-travail:269"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-de-la-famille:ar:art-154:p01",
+       "article": "code-de-la-famille:154",
+       "score": 0.0004931394082131854
+      },
+      {
+       "chunk_id": "code-de-la-famille:ar:art-347:p01",
+       "article": "code-de-la-famille:347",
+       "score": 0.0002929323637507486
+      },
+      {
+       "chunk_id": "code-de-la-famille:ar:art-338:p01",
+       "article": "code-de-la-famille:338",
+       "score": 0.000235351144465426
+      }
+     ]
+    },
+    {
+     "id": "g083",
+     "language": "darija",
+     "type": "single",
+     "question": "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟",
+     "expected": [
+      "code-du-travail:143"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-195:p01",
+       "article": "code-du-travail:195",
+       "score": 0.0010350986579330942
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-175:p01",
+       "article": "code-du-travail:175",
+       "score": 0.0007752838917607191
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-4:p01",
+       "article": "code-du-travail:4",
+       "score": 0.0006813298460210334
+      }
+     ]
+    },
+    {
+     "id": "g160",
+     "language": "arabizi",
+     "type": "multi_article",
+     "question": "rajli bgha yzewej 3liya mra khra, wach khasso l'accord dyali?",
+     "expected": [
+      "code-de-la-famille:40",
+      "code-de-la-famille:42",
+      "code-de-la-famille:43"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-de-la-famille:fr:art-120:p01",
+       "article": "code-de-la-famille:120",
+       "score": 0.0011015764840141397
+      },
+      {
+       "chunk_id": "code-de-la-famille:fr:art-49:p01",
+       "article": "code-de-la-famille:49",
+       "score": 0.0006159149166369025
+      },
+      {
+       "chunk_id": "code-de-la-famille:fr:art-116:p01",
+       "article": "code-de-la-famille:116",
+       "score": 0.00030409477263836527
+      }
+     ]
+    },
+    {
+     "id": "g152",
+     "language": "arabizi",
+     "type": "single",
+     "question": "chhal dyal sa3at khasni nkhdem f simana 3la 7sab l9anon?",
+     "expected": [
+      "code-du-travail:184"
+     ],
+     "cause": "darija",
+     "refusal_kind": "rephrase",
+     "expected_score": null,
+     "top3": [
+      {
+       "chunk_id": "code-du-travail:ar:art-49:p01",
+       "article": "code-du-travail:49",
+       "score": 0.005468722170531166
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-200:p01",
+       "article": "code-du-travail:200",
+       "score": 0.0006634250857172119
+      },
+      {
+       "chunk_id": "code-du-travail:ar:art-349:p01",
+       "article": "code-du-travail:349",
+       "score": 0.0003563062837487812
+      }
+     ]
+    }
+   ],
+   "worst_non_darija": []
+  },
+  "citations": {
+   "cited": 8,
+   "expected": 5,
+   "expected_lower_in_top5": 2,
+   "expected_not_in_top5": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "g015",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "مراتي غادي تولد قريب، شحال من سيمانة ديال الكونجي كيعطيها القانون؟",
+   "expected": [
+    "code-du-travail:152"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:358",
+     "code-du-travail:200",
+     "code-de-la-famille:15",
+     "code-du-travail:221",
+     "code-de-la-famille:266"
+    ],
+    "dense": [
+     "code-de-la-famille:116",
+     "code-du-travail:152",
+     "code-de-la-famille:155",
+     "code-du-travail:269",
+     "code-de-la-famille:134"
+    ],
+    "fused": [
+     "code-de-la-famille:15",
+     "code-de-la-famille:358",
+     "code-de-la-famille:266",
+     "code-de-la-famille:1",
+     "code-du-travail:588"
+    ],
+    "final": [
+     "code-du-travail:152",
+     "code-du-travail:156",
+     "code-du-travail:269",
+     "code-du-travail:221",
+     "code-du-travail:238"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 2,
+    "fused": 20,
+    "final": 1
+   },
+   "top_score": 0.05739016573301186,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:152"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.016700010746717453,
+    "bm25": 1.4418999780900776,
+    "dense": 315.46119996346533,
+    "fusion": 0.06670004222542048,
+    "rerank": 7351.4983000350185
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g016",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "خرجت من الخدمة والباطرون باقي ما عطانيش شهادة العمل، شحال عندو ديال الوقت باش يعطيهالي؟",
+   "expected": [
+    "code-du-travail:72"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:377",
+     "code-du-travail:72",
+     "code-du-travail:456",
+     "code-du-travail:513",
+     "code-du-travail:124"
+    ],
+    "dense": [
+     "code-du-travail:72",
+     "code-du-travail:13",
+     "code-du-travail:510",
+     "code-du-travail:271",
+     "code-du-travail:513"
+    ],
+    "fused": [
+     "code-du-travail:72",
+     "code-du-travail:513",
+     "code-du-travail:160",
+     "code-du-travail:456",
+     "code-du-travail:271"
+    ],
+    "final": [
+     "code-du-travail:72",
+     "code-du-travail:53",
+     "code-du-travail:13",
+     "code-du-travail:161"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.6987942592136754,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:72"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01699995482340455,
+    "bm25": 1.4084000140428543,
+    "dense": 283.81459997035563,
+    "fusion": 0.047799956519156694,
+    "rerank": 6791.718899970874
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g077",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟",
+   "expected": [
+    "code-du-travail:184"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:367",
+     "code-du-travail:73",
+     "code-du-travail:200",
+     "code-du-travail:74",
+     "code-du-travail:49"
+    ],
+    "dense": [
+     "code-du-travail:202",
+     "code-du-travail:205",
+     "code-du-travail:176",
+     "code-du-travail:199",
+     "code-du-travail:184"
+    ],
+    "fused": [
+     "code-du-travail:161",
+     "code-du-travail:200",
+     "code-du-travail:199",
+     "code-du-travail:367",
+     "code-du-travail:184"
+    ],
+    "final": [
+     "code-du-travail:205",
+     "code-du-travail:49",
+     "code-du-travail:200",
+     "code-du-travail:184",
+     "code-du-travail:349"
+    ]
+   },
+   "ranks": {
+    "bm25": 8,
+    "dense": 5,
+    "fused": 5,
+    "final": 4
+   },
+   "top_score": 0.12380662879959,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:205"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.015700003132224083,
+    "bm25": 1.7750999541021883,
+    "dense": 315.2640999760479,
+    "fusion": 0.05229999078437686,
+    "rerank": 6693.159099959303
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g078",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "أنا خدام فالشانطي والباطرون كيخلصني غير مرة فالشهر، واش هادشي قانوني؟",
+   "expected": [
+    "code-du-travail:363"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:363",
+     "code-du-travail:460",
+     "code-du-travail:493",
+     "code-du-travail:17",
+     "code-du-travail:49"
+    ],
+    "dense": [
+     "code-de-la-famille:233",
+     "code-du-travail:176",
+     "code-du-travail:175",
+     "code-du-travail:262",
+     "code-du-travail:168"
+    ],
+    "fused": [
+     "code-du-travail:327",
+     "code-du-travail:231",
+     "code-du-travail:500",
+     "code-du-travail:187",
+     "code-du-travail:390"
+    ],
+    "final": [
+     "code-du-travail:49",
+     "code-du-travail:187",
+     "code-du-travail:262",
+     "code-du-travail:460",
+     "code-du-travail:387"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": null,
+    "fused": 8,
+    "final": null
+   },
+   "top_score": 0.04946405232462609,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01409999094903469,
+    "bm25": 1.0495000169612467,
+    "dense": 207.51340000424534,
+    "fusion": 0.055500015150755644,
+    "rerank": 6712.810500001069
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g079",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "واش يقدر الباطرون يجريني بلا ما يسمع ليا ولا يعطيني الفرصة باش ندافع على راسي؟",
+   "expected": [
+    "code-du-travail:62"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:323",
+     "code-du-travail:55",
+     "code-de-la-famille:371",
+     "code-du-travail:214",
+     "code-du-travail:62"
+    ],
+    "dense": [
+     "code-de-la-famille:270",
+     "code-du-travail:62",
+     "code-du-travail:176",
+     "loi-09-08:10",
+     "code-du-travail:175"
+    ],
+    "fused": [
+     "code-du-travail:62",
+     "code-du-travail:293",
+     "loi-09-08:10",
+     "code-de-la-famille:371",
+     "code-du-travail:157"
+    ],
+    "final": [
+     "code-du-travail:62",
+     "code-du-travail:293",
+     "code-du-travail:61",
+     "code-du-travail:176",
+     "code-du-travail:175"
+    ]
+   },
+   "ranks": {
+    "bm25": 5,
+    "dense": 2,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.1899828276837152,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:62"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.011599971912801266,
+    "bm25": 0.923600047826767,
+    "dense": 337.34890003688633,
+    "fusion": 0.06799999391660094,
+    "rerank": 5592.619000002742
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g080",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟",
+   "expected": [
+    "code-du-travail:269"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:331",
+     "code-de-la-famille:347",
+     "code-de-la-famille:154",
+     "code-de-la-famille:145",
+     "code-de-la-famille:342"
+    ],
+    "dense": [
+     "code-de-la-famille:120",
+     "code-de-la-famille:331",
+     "code-de-la-famille:154",
+     "code-de-la-famille:45",
+     "code-de-la-famille:338"
+    ],
+    "fused": [
+     "code-de-la-famille:347",
+     "code-de-la-famille:316",
+     "code-de-la-famille:154",
+     "code-de-la-famille:342",
+     "code-de-la-famille:345"
+    ],
+    "final": [
+     "code-de-la-famille:154",
+     "code-de-la-famille:347",
+     "code-de-la-famille:338",
+     "code-de-la-famille:159",
+     "code-de-la-famille:345"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 11,
+    "fused": 30,
+    "final": null
+   },
+   "top_score": 0.0004931394082131854,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018199963960796595,
+    "bm25": 0.9384999866597354,
+    "dense": 202.30140001513064,
+    "fusion": 0.042600033339113,
+    "rerank": 4529.286000004504
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g081",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟",
+   "expected": [
+    "code-du-travail:231"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:396",
+     "loi-09-08:35",
+     "code-du-travail:190",
+     "code-du-travail:1",
+     "code-du-travail:235"
+    ],
+    "dense": [
+     "code-du-travail:231",
+     "code-du-travail:264",
+     "code-du-travail:220",
+     "code-du-travail:79",
+     "code-du-travail:238"
+    ],
+    "fused": [
+     "code-du-travail:264",
+     "loi-09-08:40",
+     "loi-09-08:35",
+     "code-du-travail:232",
+     "code-du-travail:234"
+    ],
+    "final": [
+     "code-du-travail:232",
+     "code-du-travail:231",
+     "code-du-travail:238",
+     "code-du-travail:240",
+     "code-du-travail:250"
+    ]
+   },
+   "ranks": {
+    "bm25": 54,
+    "dense": 1,
+    "fused": 10,
+    "final": 2
+   },
+   "top_score": 0.0075382031335315906,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.013499986380338669,
+    "bm25": 0.9567999513819814,
+    "dense": 173.55979996500537,
+    "fusion": 0.04090002039447427,
+    "rerank": 6823.684899951331
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g082",
+   "language": "darija",
+   "type": "multi_article",
+   "status": "reviewed",
+   "question": "جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟",
+   "expected": [
+    "code-du-travail:52",
+    "code-du-travail:53",
+    "code-du-travail:41"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:323",
+     "code-du-travail:35",
+     "code-de-la-famille:196",
+     "code-du-travail:510",
+     "code-du-travail:191"
+    ],
+    "dense": [
+     "code-du-travail:52",
+     "code-du-travail:82",
+     "code-du-travail:151",
+     "code-du-travail:266",
+     "code-du-travail:231"
+    ],
+    "fused": [
+     "code-du-travail:191",
+     "code-du-travail:350",
+     "code-du-travail:327",
+     "code-de-la-famille:106",
+     "code-du-travail:166"
+    ],
+    "final": [
+     "code-du-travail:35",
+     "code-du-travail:63",
+     "code-du-travail:350",
+     "code-du-travail:151",
+     "code-du-travail:191"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 1,
+    "fused": 7,
+    "final": null
+   },
+   "top_score": 0.04257091984587921,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.011300027836114168,
+    "bm25": 1.0851999977603555,
+    "dense": 344.4236000068486,
+    "fusion": 0.10870001278817654,
+    "rerank": 7873.8787999609485
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g083",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟",
+   "expected": [
+    "code-du-travail:143"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:3",
+     "code-du-travail:1",
+     "code-du-travail:413",
+     "code-du-travail:106",
+     "code-du-travail:531"
+    ],
+    "dense": [
+     "code-du-travail:481",
+     "code-du-travail:175",
+     "code-du-travail:144",
+     "code-du-travail:510",
+     "code-du-travail:487"
+    ],
+    "fused": [
+     "code-du-travail:4",
+     "code-du-travail:3",
+     "code-du-travail:481",
+     "code-du-travail:175",
+     "code-du-travail:1"
+    ],
+    "final": [
+     "code-du-travail:195",
+     "code-du-travail:175",
+     "code-du-travail:4",
+     "code-du-travail:144",
+     "code-du-travail:176"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 18,
+    "fused": 45,
+    "final": null
+   },
+   "top_score": 0.0010350986579330942,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018199963960796595,
+    "bm25": 1.330800005234778,
+    "dense": 366.4030999643728,
+    "fusion": 0.050099974032491446,
+    "rerank": 5714.217700005975
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g084",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "الباطرون كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟",
+   "expected": [
+    "code-du-travail:40"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:510",
+     "decret-2-09-165:15",
+     "code-de-la-famille:65",
+     "code-du-travail:351",
+     "code-du-travail:185"
+    ],
+    "dense": [
+     "code-de-la-famille:177",
+     "code-du-travail:40",
+     "code-du-travail:62",
+     "code-du-travail:90",
+     "code-du-travail:175"
+    ],
+    "fused": [
+     "code-du-travail:175",
+     "code-du-travail:176",
+     "code-du-travail:386",
+     "code-du-travail:271",
+     "code-du-travail:4"
+    ],
+    "final": [
+     "code-du-travail:40",
+     "code-du-travail:39",
+     "code-du-travail:41",
+     "code-du-travail:36",
+     "code-du-travail:62"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 2,
+    "fused": 8,
+    "final": 1
+   },
+   "top_score": 0.018272672090163276,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01209997572004795,
+    "bm25": 1.0516999755054712,
+    "dense": 345.5130999791436,
+    "fusion": 0.1181000261567533,
+    "rerank": 7734.809999994468
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g103",
+   "language": "darija",
+   "type": "no_answer",
+   "status": "reviewed",
+   "question": "خدام فالجماعة كموظف، واش عندي الحق نخدم حتى فشركة خاصة فالعشية؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "code-du-travail:50",
+     "code-de-la-famille:390",
+     "code-du-travail:242",
+     "code-du-travail:65",
+     "code-de-la-famille:289"
+    ],
+    "dense": [
+     "code-du-travail:125",
+     "code-du-travail:481",
+     "code-du-travail:404",
+     "code-du-travail:9",
+     "code-du-travail:488"
+    ],
+    "fused": [
+     "code-du-travail:111",
+     "code-du-travail:195",
+     "code-du-travail:125",
+     "code-du-travail:50",
+     "code-de-la-famille:390"
+    ],
+    "final": [
+     "code-du-travail:195",
+     "code-du-travail:19",
+     "code-du-travail:50",
+     "code-du-travail:242",
+     "code-du-travail:65"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.004158804389640539,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.020299979951232672,
+    "bm25": 1.9724000012502074,
+    "dense": 438.86350002139807,
+    "fusion": 0.07299997378140688,
+    "rerank": 5181.682399997953
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g108",
+   "language": "darija",
+   "type": "no_answer",
+   "status": "reviewed",
+   "question": "بغيت نعرف شحال غادي نشد فالروتريت إلا خدمت عشرين عام فالقطاع الخاص؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "code-du-travail:522",
+     "code-du-travail:4",
+     "code-du-travail:528",
+     "decret-2-09-165:3",
+     "code-du-travail:1"
+    ],
+    "dense": [
+     "code-du-travail:481",
+     "code-du-travail:526",
+     "code-du-travail:506",
+     "code-de-la-famille:209",
+     "code-du-travail:191"
+    ],
+    "fused": [
+     "code-du-travail:184",
+     "code-du-travail:17",
+     "code-du-travail:4",
+     "loi-09-08:4",
+     "loi-09-08:2"
+    ],
+    "final": [
+     "code-du-travail:526",
+     "code-du-travail:191",
+     "code-du-travail:528",
+     "code-du-travail:527",
+     "code-du-travail:350"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.004559112095829343,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "out_of_scope",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.012400036212056875,
+    "bm25": 0.8976000244729221,
+    "dense": 210.47660004114732,
+    "fusion": 0.07690000347793102,
+    "rerank": 6940.040100016631
+   },
+   "generation_refused": false,
+   "scope_domain": "securite_sociale",
+   "scope_blocks": true,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g146",
+   "language": "darija",
+   "type": "multi_article",
+   "status": "reviewed",
+   "question": "راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟",
+   "expected": [
+    "code-de-la-famille:202",
+    "code-de-la-famille:198"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:189",
+     "code-du-travail:507",
+     "code-de-la-famille:200",
+     "code-du-travail:519",
+     "code-de-la-famille:203"
+    ],
+    "dense": [
+     "code-de-la-famille:83",
+     "code-de-la-famille:9",
+     "code-de-la-famille:102",
+     "code-de-la-famille:391",
+     "code-de-la-famille:119"
+    ],
+    "fused": [
+     "code-de-la-famille:102",
+     "code-de-la-famille:196",
+     "code-de-la-famille:88",
+     "code-de-la-famille:49",
+     "code-du-travail:507"
+    ],
+    "final": [
+     "code-de-la-famille:119",
+     "code-de-la-famille:102",
+     "code-de-la-famille:193",
+     "code-de-la-famille:203",
+     "code-de-la-famille:83"
+    ]
+   },
+   "ranks": {
+    "bm25": 9,
+    "dense": 20,
+    "fused": 12,
+    "final": null
+   },
+   "top_score": 0.09360074608526431,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-de-la-famille:119"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.010300020221620798,
+    "bm25": 1.0211000335402787,
+    "dense": 184.75349998334423,
+    "fusion": 0.03850000211969018,
+    "rerank": 5893.996200000402
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g147",
+   "language": "darija",
+   "type": "multi_article",
+   "status": "reviewed",
+   "question": "مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟",
+   "expected": [
+    "code-de-la-famille:94",
+    "code-de-la-famille:97",
+    "code-de-la-famille:98"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:102",
+     "code-de-la-famille:323",
+     "code-de-la-famille:371",
+     "code-du-travail:234",
+     "code-de-la-famille:65"
+    ],
+    "dense": [
+     "code-de-la-famille:196",
+     "code-de-la-famille:331",
+     "code-du-travail:158",
+     "code-de-la-famille:102",
+     "code-de-la-famille:124"
+    ],
+    "fused": [
+     "code-de-la-famille:102",
+     "code-de-la-famille:361",
+     "code-de-la-famille:196",
+     "code-de-la-famille:323",
+     "code-de-la-famille:371"
+    ],
+    "final": [
+     "code-de-la-famille:196",
+     "code-de-la-famille:124",
+     "code-de-la-famille:102",
+     "code-de-la-famille:119",
+     "code-de-la-famille:331"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 53,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.012171030496687378,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.011399970389902592,
+    "bm25": 0.8990999776870012,
+    "dense": 187.02750001102686,
+    "fusion": 0.040700018871575594,
+    "rerank": 4296.35070002405
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "darija"
+   ]
+  },
+  {
+   "id": "g152",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "chhal dyal sa3at khasni nkhdem f simana 3la 7sab l9anon?",
+   "expected": [
+    "code-du-travail:184"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:12",
+     "code-du-travail:49",
+     "loi-09-08:16",
+     "code-du-travail:200",
+     "code-du-travail:32"
+    ],
+    "dense": [
+     "code-de-la-famille:335",
+     "code-du-travail:205",
+     "code-de-la-famille:136",
+     "code-du-travail:216",
+     "code-du-travail:12"
+    ],
+    "fused": [
+     "code-du-travail:12",
+     "code-du-travail:9",
+     "code-du-travail:202",
+     "code-de-la-famille:358",
+     "loi-09-08:59"
+    ],
+    "final": [
+     "code-du-travail:49",
+     "code-du-travail:205",
+     "code-du-travail:200",
+     "code-du-travail:349",
+     "code-du-travail:199"
+    ]
+   },
+   "ranks": {
+    "bm25": 35,
+    "dense": 26,
+    "fused": 22,
+    "final": null
+   },
+   "top_score": 0.005468722170531166,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.00890000956133008,
+    "bm25": 5.927100020926446,
+    "dense": 2480.4217999917455,
+    "fusion": 0.06359996041283011,
+    "rerank": 10095.576699997764
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g153",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "wach lpatron y9der yjrini bla sbab?",
+   "expected": [
+    "code-du-travail:35"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:12",
+     "code-du-travail:35",
+     "code-de-la-famille:359",
+     "code-du-travail:63",
+     "code-de-la-famille:196"
+    ],
+    "dense": [
+     "code-du-travail:35",
+     "code-du-travail:73",
+     "code-du-travail:36",
+     "code-du-travail:76",
+     "code-du-travail:67"
+    ],
+    "fused": [
+     "code-du-travail:9",
+     "code-de-la-famille:9",
+     "code-du-travail:12",
+     "code-du-travail:36",
+     "code-du-travail:271"
+    ],
+    "final": [
+     "code-du-travail:35",
+     "code-du-travail:63",
+     "code-du-travail:36",
+     "code-du-travail:39",
+     "code-du-travail:12"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 6,
+    "final": 1
+   },
+   "top_score": 0.5929416804800308,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:35"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.010300020221620798,
+    "bm25": 1.2191000278107822,
+    "dense": 156.16459999000654,
+    "fusion": 0.04339998122304678,
+    "rerank": 6466.301400039811
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g154",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "mrati wldat, ch7al mn simana dyal congé de maternité 3ndha?",
+   "expected": [
+    "code-du-travail:152"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:152",
+     "code-du-travail:269",
+     "code-du-travail:32",
+     "code-du-travail:156",
+     "code-du-travail:270"
+    ],
+    "dense": [
+     "code-du-travail:152",
+     "code-du-travail:156",
+     "code-du-travail:269",
+     "code-du-travail:270",
+     "code-du-travail:278"
+    ],
+    "fused": [
+     "code-du-travail:152",
+     "code-du-travail:269",
+     "code-du-travail:156",
+     "code-du-travail:278",
+     "code-du-travail:270"
+    ],
+    "final": [
+     "code-du-travail:152",
+     "code-du-travail:154",
+     "code-du-travail:269",
+     "code-du-travail:156"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.055125350273363016,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:152"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.008599949069321156,
+    "bm25": 0.9950000094249845,
+    "dense": 178.34360001143068,
+    "fusion": 0.05759997293353081,
+    "rerank": 6943.6826999881305
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g155",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "tzad liya wld lbare7, ch7al mn nhar 3ndi dyal conge?",
+   "expected": [
+    "code-du-travail:269"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:396",
+     "code-du-travail:235",
+     "code-du-travail:586",
+     "code-du-travail:232",
+     "code-du-travail:258"
+    ],
+    "dense": [
+     "code-de-la-famille:136",
+     "code-du-travail:269",
+     "code-du-travail:152",
+     "loi-09-08:62",
+     "code-du-travail:270"
+    ],
+    "fused": [
+     "code-de-la-famille:7",
+     "code-du-travail:586",
+     "code-du-travail:7",
+     "loi-09-08:53",
+     "code-du-travail:227"
+    ],
+    "final": [
+     "code-du-travail:258",
+     "code-du-travail:227",
+     "code-du-travail:269",
+     "code-du-travail:223"
+    ]
+   },
+   "ranks": {
+    "bm25": 85,
+    "dense": 2,
+    "fused": 14,
+    "final": 3
+   },
+   "top_score": 0.0002515304522821354,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.009199953638017178,
+    "bm25": 1.0740000288933516,
+    "dense": 185.24710001656786,
+    "fusion": 0.05229999078437686,
+    "rerank": 7853.071700024884
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g156",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "kmlt 3am f charika, ch7al 3ndi dyal conge payé?",
+   "expected": [
+    "code-du-travail:231"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:396",
+     "code-du-travail:235",
+     "code-du-travail:32",
+     "code-du-travail:243",
+     "code-du-travail:37"
+    ],
+    "dense": [
+     "code-du-travail:230",
+     "code-du-travail:303",
+     "code-du-travail:221",
+     "code-du-travail:469",
+     "code-du-travail:227"
+    ],
+    "fused": [
+     "code-du-travail:268",
+     "code-du-travail:258",
+     "code-du-travail:257",
+     "code-du-travail:375",
+     "code-du-travail:235"
+    ],
+    "final": [
+     "code-du-travail:268",
+     "code-du-travail:258",
+     "code-du-travail:235",
+     "code-du-travail:224",
+     "code-du-travail:254"
+    ]
+   },
+   "ranks": {
+    "bm25": 64,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.011841938920080916,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.009100011084228754,
+    "bm25": 1.119400025345385,
+    "dense": 171.7746999929659,
+    "fusion": 0.06729998858645558,
+    "rerank": 8144.7978999931365
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g157",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "lpatron ma bghach y3tini l'attestation de travail, ch7al 3ndo dyal lw9t?",
+   "expected": [
+    "code-du-travail:72"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:12",
+     "code-du-travail:519",
+     "code-de-la-famille:49",
+     "code-du-travail:32",
+     "code-du-travail:9"
+    ],
+    "dense": [
+     "code-du-travail:23",
+     "code-du-travail:469",
+     "code-du-travail:280",
+     "code-du-travail:72",
+     "code-du-travail:328"
+    ],
+    "fused": [
+     "code-du-travail:9",
+     "code-du-travail:12",
+     "code-du-travail:72",
+     "code-du-travail:168",
+     "code-du-travail:74"
+    ],
+    "final": [
+     "code-du-travail:72",
+     "code-du-travail:519",
+     "code-du-travail:12",
+     "code-du-travail:18",
+     "code-du-travail:280"
+    ]
+   },
+   "ranks": {
+    "bm25": 29,
+    "dense": 4,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.008952589676610782,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.012199976481497288,
+    "bm25": 1.4031999744474888,
+    "dense": 209.22270003939047,
+    "fusion": 0.06890000076964498,
+    "rerank": 7693.5825000400655
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g158",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "khdmt des heures sup f lil mn 10 l 12, b ch7al khasshom yzidouni?",
+   "expected": [
+    "code-du-travail:201"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:12",
+     "code-du-travail:197",
+     "code-du-travail:462",
+     "code-du-travail:105",
+     "code-du-travail:199"
+    ],
+    "dense": [
+     "code-du-travail:12",
+     "code-du-travail:199",
+     "code-du-travail:198",
+     "code-du-travail:344",
+     "code-du-travail:197"
+    ],
+    "fused": [
+     "code-du-travail:12",
+     "code-du-travail:204",
+     "code-du-travail:585",
+     "code-du-travail:469",
+     "code-du-travail:297"
+    ],
+    "final": [
+     "code-du-travail:199",
+     "code-du-travail:201",
+     "code-du-travail:197"
+    ]
+   },
+   "ranks": {
+    "bm25": 15,
+    "dense": 13,
+    "fused": 9,
+    "final": 2
+   },
+   "top_score": 0.0018526660785754697,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.017900019884109497,
+    "bm25": 1.705200003925711,
+    "dense": 196.83339999755844,
+    "fusion": 0.05640002200379968,
+    "rerank": 6665.3054999769665
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g159",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "bghit ndir démission mn CDI, wach khasni n3ti préavis 9bel ma nkhrj?",
+   "expected": [
+    "code-du-travail:43"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:12",
+     "code-du-travail:34",
+     "code-du-travail:43",
+     "code-du-travail:51",
+     "code-du-travail:64"
+    ],
+    "dense": [
+     "code-du-travail:9",
+     "loi-09-08:13",
+     "code-du-travail:12",
+     "code-du-travail:64",
+     "code-de-la-famille:380"
+    ],
+    "fused": [
+     "code-du-travail:9",
+     "code-du-travail:44",
+     "code-du-travail:43",
+     "code-du-travail:34",
+     "code-du-travail:51"
+    ],
+    "final": [
+     "code-du-travail:34",
+     "code-du-travail:43",
+     "code-du-travail:51",
+     "code-du-travail:44",
+     "code-du-travail:78"
+    ]
+   },
+   "ranks": {
+    "bm25": 3,
+    "dense": 13,
+    "fused": 3,
+    "final": 2
+   },
+   "top_score": 0.004547488648124894,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01650000922381878,
+    "bm25": 1.6545999678783119,
+    "dense": 216.50769998086616,
+    "fusion": 0.057299970649182796,
+    "rerank": 6655.272500007413
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g160",
+   "language": "arabizi",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "rajli bgha yzewej 3liya mra khra, wach khasso l'accord dyali?",
+   "expected": [
+    "code-de-la-famille:40",
+    "code-de-la-famille:42",
+    "code-de-la-famille:43"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:49",
+     "code-du-travail:274",
+     "code-du-travail:37",
+     "code-de-la-famille:32",
+     "code-de-la-famille:375"
+    ],
+    "dense": [
+     "code-de-la-famille:34",
+     "code-de-la-famille:354",
+     "code-de-la-famille:83",
+     "code-du-travail:563",
+     "code-de-la-famille:10"
+    ],
+    "fused": [
+     "code-de-la-famille:49",
+     "code-de-la-famille:116",
+     "code-de-la-famille:120",
+     "code-de-la-famille:45",
+     "code-de-la-famille:181"
+    ],
+    "final": [
+     "code-de-la-famille:120",
+     "code-de-la-famille:49",
+     "code-de-la-famille:116",
+     "code-de-la-famille:10"
+    ]
+   },
+   "ranks": {
+    "bm25": 37,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.0011015764840141397,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.010400020983070135,
+    "bm25": 1.3170000165700912,
+    "dense": 198.65370000479743,
+    "fusion": 0.046900007873773575,
+    "rerank": 7624.402499990538
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g161",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "ila tl9na, chkon li ghadi yakhod lwlad?",
+   "expected": [
+    "code-de-la-famille:171"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:200",
+     "code-du-travail:12",
+     "code-de-la-famille:359",
+     "code-de-la-famille:369",
+     "code-de-la-famille:9"
+    ],
+    "dense": [
+     "code-de-la-famille:116",
+     "code-de-la-famille:171",
+     "code-de-la-famille:169",
+     "code-de-la-famille:344",
+     "code-de-la-famille:164"
+    ],
+    "fused": [
+     "code-de-la-famille:9",
+     "code-du-travail:9",
+     "code-de-la-famille:358",
+     "decret-2-09-165:9",
+     "loi-09-08:28"
+    ],
+    "final": [
+     "code-de-la-famille:164",
+     "code-de-la-famille:171",
+     "code-de-la-famille:193",
+     "code-de-la-famille:169",
+     "code-de-la-famille:167"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 2,
+    "fused": 27,
+    "final": 2
+   },
+   "top_score": 0.0650315145923235,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-de-la-famille:193"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.00990001717582345,
+    "bm25": 1.1276999721303582,
+    "dense": 178.06850001215935,
+    "fusion": 0.049600028432905674,
+    "rerank": 7561.990900023375
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g162",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "rajli l9dim ma kaykhallasch nafa9a dyal lwlad hadi 3 chhour, chno ndir?",
+   "expected": [
+    "code-de-la-famille:202"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:203",
+     "code-de-la-famille:367",
+     "code-du-travail:12",
+     "code-de-la-famille:3",
+     "code-de-la-famille:359"
+    ],
+    "dense": [
+     "code-de-la-famille:193",
+     "code-du-travail:12",
+     "code-de-la-famille:83",
+     "code-du-travail:187",
+     "code-de-la-famille:200"
+    ],
+    "fused": [
+     "code-du-travail:12",
+     "code-de-la-famille:9",
+     "code-de-la-famille:368",
+     "code-de-la-famille:367",
+     "code-de-la-famille:3"
+    ],
+    "final": [
+     "code-de-la-famille:202",
+     "code-de-la-famille:200",
+     "code-de-la-famille:193",
+     "code-de-la-famille:199",
+     "code-de-la-famille:83"
+    ]
+   },
+   "ranks": {
+    "bm25": 13,
+    "dense": 9,
+    "fused": 12,
+    "final": 1
+   },
+   "top_score": 0.04158413764364796,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.01880002673715353,
+    "bm25": 2.0909999730065465,
+    "dense": 219.73959996830672,
+    "fusion": 0.06009999196976423,
+    "rerank": 6517.130899999756
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g163",
+   "language": "arabizi",
+   "type": "multi_article",
+   "status": "draft",
+   "question": "3ndi 17 3am w bghit ntzewej, wach momkin?",
+   "expected": [
+    "code-de-la-famille:19",
+    "code-de-la-famille:20"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:37",
+     "decret-2-09-165:17",
+     "loi-09-08:17",
+     "code-du-travail:17",
+     "code-de-la-famille:65"
+    ],
+    "dense": [
+     "code-de-la-famille:177",
+     "code-du-travail:176",
+     "code-du-travail:161",
+     "code-de-la-famille:171",
+     "code-du-travail:177"
+    ],
+    "fused": [
+     "loi-09-08:17",
+     "code-du-travail:176",
+     "decret-2-09-165:17",
+     "code-de-la-famille:177",
+     "code-du-travail:17"
+    ],
+    "final": [
+     "code-de-la-famille:17",
+     "loi-09-08:17",
+     "decret-2-09-165:17",
+     "code-de-la-famille:171",
+     "code-du-travail:176"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 6.543642652654389e-05,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.007899943739175797,
+    "bm25": 0.9877000120468438,
+    "dense": 177.665600029286,
+    "fusion": 0.04840001929551363,
+    "rerank": 6343.201300012879
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g164",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "chi charika katsiftli des SMS publicitaires bla ma n9bel, wach 3ndhom l7a9?",
+   "expected": [
+    "loi-09-08:10"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:12",
+     "code-du-travail:105",
+     "code-de-la-famille:359",
+     "code-du-travail:9",
+     "code-de-la-famille:358"
+    ],
+    "dense": [
+     "loi-09-08:10",
+     "code-du-travail:462",
+     "decret-2-09-165:51",
+     "decret-2-09-165:34",
+     "code-du-travail:442"
+    ],
+    "fused": [
+     "loi-09-08:59",
+     "code-du-travail:12",
+     "loi-09-08:53",
+     "code-de-la-famille:9",
+     "decret-2-09-165:9"
+    ],
+    "final": [
+     "loi-09-08:10",
+     "loi-09-08:53",
+     "loi-09-08:59"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 1,
+    "fused": 6,
+    "final": 1
+   },
+   "top_score": 0.0003314994640469037,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.009199953638017178,
+    "bm25": 1.0283999727107584,
+    "dense": 206.91399998031557,
+    "fusion": 0.03980001201853156,
+    "rerank": 6546.431599999778
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g165",
+   "language": "arabizi",
+   "type": "single",
+   "status": "draft",
+   "question": "mat bba, kifach kayt9sem lwert bin lwlad w lbnat?",
+   "expected": [
+    "code-de-la-famille:351"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:29",
+     "code-du-travail:12",
+     "code-de-la-famille:359",
+     "code-de-la-famille:200",
+     "code-de-la-famille:9"
+    ],
+    "dense": [
+     "code-de-la-famille:349",
+     "code-du-travail:9",
+     "code-de-la-famille:119",
+     "code-de-la-famille:359",
+     "code-de-la-famille:351"
+    ],
+    "fused": [
+     "code-de-la-famille:359",
+     "code-de-la-famille:358",
+     "code-du-travail:9",
+     "code-de-la-famille:9",
+     "decret-2-09-165:43"
+    ],
+    "final": [
+     "code-de-la-famille:340",
+     "code-de-la-famille:369",
+     "code-de-la-famille:359",
+     "code-de-la-famille:349",
+     "code-de-la-famille:351"
+    ]
+   },
+   "ranks": {
+    "bm25": 36,
+    "dense": 5,
+    "fused": 10,
+    "final": 5
+   },
+   "top_score": 0.0034234424574441967,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.009000010322779417,
+    "bm25": 0.9299000375904143,
+    "dense": 185.49940001685172,
+    "fusion": 0.039199949242174625,
+    "rerank": 5484.536900010426
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g166",
+   "language": "arabizi",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "ch7al ghadi nkhalas d l'impôt 3la salaire dyali ila kan 6000 dh?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "code-du-travail:470",
+     "code-de-la-famille:272",
+     "code-du-travail:32",
+     "code-du-travail:385",
+     "code-du-travail:202"
+    ],
+    "dense": [
+     "code-du-travail:375",
+     "code-du-travail:474",
+     "code-du-travail:171",
+     "code-du-travail:394",
+     "code-du-travail:469"
+    ],
+    "fused": [
+     "code-du-travail:361",
+     "code-de-la-famille:272",
+     "code-du-travail:394",
+     "code-du-travail:12",
+     "code-du-travail:391"
+    ],
+    "final": [
+     "code-du-travail:361",
+     "code-du-travail:375",
+     "code-du-travail:469",
+     "code-du-travail:394"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.0020284130459918034,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "out_of_scope",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.010999967344105244,
+    "bm25": 1.3150000013411045,
+    "dense": 191.73640001099557,
+    "fusion": 0.07259997073560953,
+    "rerank": 7482.936000043992
+   },
+   "generation_refused": false,
+   "scope_domain": "fiscalite",
+   "scope_blocks": true,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  },
+  {
+   "id": "g167",
+   "language": "arabizi",
+   "type": "no_answer",
+   "status": "draft",
+   "question": "kifach ndir passeport l weldi li 3ndo 8 snin?",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:29",
+     "code-de-la-famille:367",
+     "code-du-travail:586",
+     "code-de-la-famille:8",
+     "code-de-la-famille:359"
+    ],
+    "dense": [
+     "code-du-travail:72",
+     "decret-2-09-165:46",
+     "decret-2-09-165:49",
+     "loi-09-08:60",
+     "decret-2-09-165:48"
+    ],
+    "fused": [
+     "decret-2-09-165:46",
+     "decret-2-09-165:49",
+     "loi-09-08:8",
+     "code-de-la-famille:8",
+     "decret-2-09-165:8"
+    ],
+    "final": [
+     "decret-2-09-165:48",
+     "decret-2-09-165:49",
+     "loi-09-08:60",
+     "code-du-travail:586",
+     "decret-2-09-165:46"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 4.7057995176919604e-05,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": true,
+   "refusal_kind": "rephrase",
+   "attempts": 0,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.01109996810555458,
+    "bm25": 1.135299971792847,
+    "dense": 178.17180004203692,
+    "fusion": 0.050200033001601696,
+    "rerank": 6729.445000004489
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "arabizi"
+   ]
+  }
+ ]
+}

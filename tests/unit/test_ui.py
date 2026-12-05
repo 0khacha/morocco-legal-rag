@@ -48,6 +48,7 @@ ANSWER = {
     "sources": [SOURCE],
     "warnings": [],
     "personal_note": "لحالة شخصية، يمكن استشارة محام أو عدل.",
+    "understood_as": "فهمت سؤالك هكذا: من له الحق في حضانة الأطفال بعد الطلاق؟",
     "disclaimer": "معلومات قانونية عامة وليست استشارة قانونية.",
     "ambiguous_articles": {},
     "timings_ms": {"rerank": 1000.0},
@@ -100,6 +101,7 @@ class FakeClient:
     asked: ClassVar[list[str]] = []
     answer: ClassVar[dict[str, Any]] = ANSWER
     error: ClassVar[ApiError | None] = None
+    llm_rewriting: ClassVar[bool] = False
 
     def __init__(self, base_url: str) -> None:
         self.base_url = base_url
@@ -110,11 +112,19 @@ class FakeClient:
             raise FakeClient.error
         return FakeClient.answer
 
+    def ask_steps(self, question: str, on_step: Any) -> dict[str, Any]:
+        for step in ("searching", "ranking", "writing"):
+            on_step(step)
+        return self.ask(question)
+
     def queue(self) -> dict[str, Any]:
         return {"busy": False, "waiting": 0}
 
     def laws(self) -> list[dict[str, Any]]:
         return LAWS
+
+    def ready(self) -> dict[str, Any]:
+        return {"status": "ready", "llm_rewriting": FakeClient.llm_rewriting}
 
     def article(self, law_id: str, number: str) -> dict[str, Any]:
         return ARTICLE
@@ -126,6 +136,7 @@ def app(monkeypatch: pytest.MonkeyPatch) -> AppTest:
 
     monkeypatch.setattr(client_module, "ApiClient", FakeClient)
     FakeClient.asked, FakeClient.answer, FakeClient.error = [], ANSWER, None
+    FakeClient.llm_rewriting = False
     st.cache_resource.clear()
     st.cache_data.clear()
     test = AppTest.from_file(str(APP), default_timeout=30)
@@ -213,6 +224,7 @@ def test_an_example_is_asked_and_the_arabic_answer_is_right_to_left(app: AppTest
     page = markdown(app)
     assert 'dir="rtl"' in page and "تخول الحضانة للأم" in page
     assert "mlr-note" in page and ANSWER["personal_note"] in page
+    assert ANSWER["understood_as"] in page
     assert ANSWER["disclaimer"] in page
     # French labels: the law title and the version label come from /laws, in French
     assert app.expander[0].label == (
@@ -243,3 +255,56 @@ def test_rate_limit_and_startup_messages(app: AppTest) -> None:
     FakeClient.error = ApiError(503, "loading")
     button(app, EXAMPLES[0]).click().run()
     assert app.error[0].value == LABELS["fr"]["starting"]
+
+
+def test_the_gemini_privacy_line_shows_only_when_questions_go_to_gemini(
+    app: AppTest,
+) -> None:
+    import streamlit as st
+
+    assert LABELS["fr"]["privacy_gemini"] not in markdown(app)
+    FakeClient.llm_rewriting = True
+    st.cache_data.clear()
+    app.run()
+    assert "Google" in LABELS["fr"]["privacy_gemini"]
+    assert "Gemini de Google (offre gratuite)" in markdown(app)
+    app.sidebar.radio[0].set_value("العربية").run()
+    assert "Gemini التابعة لـGoogle" in markdown(app)
+
+
+def test_client_reads_the_progress_steps_then_the_answer() -> None:
+    lines = (
+        '{"step": "searching"}\n{"step": "ranking"}\n{"step": "writing"}\n{"answer": {"x": 1}}\n'
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/ask/stream"
+        return httpx.Response(200, text=lines, headers={"content-type": "application/x-ndjson"})
+
+    steps: list[str] = []
+    api = ApiClient("http://api", transport=httpx.MockTransport(handler))
+    assert api.ask_steps("q", steps.append) == {"x": 1}
+    assert steps == ["searching", "ranking", "writing"]
+
+
+def test_client_maps_stream_errors() -> None:
+    def limited(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, json={"detail": "too many"}, headers={"Retry-After": "7"})
+
+    api = ApiClient("http://api", transport=httpx.MockTransport(limited))
+    with pytest.raises(ApiError) as caught:
+        api.ask_steps("q", lambda step: None)
+    assert caught.value.status == 429 and caught.value.retry_after == 7
+
+    def cut(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text='{"step": "searching"}\n')
+
+    api = ApiClient("http://api", transport=httpx.MockTransport(cut))
+    with pytest.raises(ApiError) as caught:
+        api.ask_steps("q", lambda step: None)
+    assert caught.value.status == 0
+
+
+def test_every_progress_step_has_a_label_in_both_languages() -> None:
+    for labels in LABELS.values():
+        assert {"step_searching", "step_ranking", "step_writing"} <= set(labels)

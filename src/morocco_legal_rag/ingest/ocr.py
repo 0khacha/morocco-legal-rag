@@ -77,7 +77,7 @@ def ocr_page(page: pymupdf.Page, language: Language) -> list[str]:
     if not ocr_ready(language):
         msg = (
             f"page {page.number + 1} needs OCR but Tesseract with the {lang!r} language data "
-            "is not installed (see README, 'System requirements')"
+            "is not installed (see docs/DATA.md, 'OCR')"
         )
         raise OcrUnavailableError(msg)
     pixmap = page.get_pixmap(dpi=OCR_DPI)

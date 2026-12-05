@@ -15,7 +15,7 @@ Metrics (answerable = every type but ``no_answer``):
 * Citation accuracy: cited articles (in answered, answerable questions) that are expected.
 * Key-fact coverage: key facts whose content words are mostly (>= 60 %) in the printed
   quotes of the answer. A lexical proxy, not a faithfulness judge (that needs a real model,
-  phase 10); with MockLLM, which quotes one sentence, it is a lower bound.
+  not implemented yet); with MockLLM, which quotes one sentence, it is a lower bound.
 
 Only reviewed golden entries are used unless drafts are included; a run with drafts or with
 the unreviewed Darija lexicon is provisional, and its report says so at the top.
@@ -37,7 +37,12 @@ from morocco_legal_rag.evaluation.golden import GoldenEntry, GoldenSet, MinStatu
 from morocco_legal_rag.generate.answer import Answer, Answerer
 from morocco_legal_rag.generate.llm import MockLLM
 from morocco_legal_rag.index.analyzers import tokens_for
-from morocco_legal_rag.retrieve.cache import CandidateCache, cache_key, manifest_digest
+from morocco_legal_rag.retrieve.cache import (
+    CandidateCache,
+    cache_key,
+    candidates_key,
+    manifest_digest,
+)
 from morocco_legal_rag.retrieve.search import Retriever, SearchResult
 from morocco_legal_rag.retrieve.smoke import percentile
 from morocco_legal_rag.schemas import Language
@@ -165,15 +170,20 @@ def evaluate_entry(
     found = None
     key = ""
     if cache is not None:
-        _, rewrite = retriever.rewrite(entry.question)
+        darija, rewrite = retriever.rewrite(entry.question)
         key = cache_key(
-            entry.question, retriever.settings, rewrite.text if rewrite else None, digest
+            entry.question,
+            retriever.settings,
+            rewrite.cache_text if rewrite else None,
+            digest,
+            arabizi=darija.is_arabizi,
         )
-        found = cache.get(key)
+        found = cache.lookup(key, retriever.settings, digest)
     if found is None:
         found = retriever.candidates(entry.question)
         if cache is not None:
-            cache.put(key, found)
+            # Filed under what was searched, which may differ from ``key`` (a fallback).
+            cache.put(candidates_key(found, retriever.settings, digest), found)
     result = retriever.rerank(found)
     answer = answerer.answer(entry.question, result)
     row = make_row(entry, result, answer)
@@ -516,6 +526,7 @@ class EvalReport:
     cache: dict[str, int] | None = None
     min_status: str = "reviewed"
     golden_ai_reviewed: int = 0
+    languages: list[str] | None = None  # only these golden languages (--language)
 
     def summary(self) -> dict[str, object]:
         """Every aggregate in the report."""
@@ -565,14 +576,16 @@ def run_eval(
     progress: Callable[[int, int], None] | None = None,
     cache: CandidateCache | None = None,
     rows_path: Path | None = None,
+    languages: list[str] | None = None,
 ) -> EvalReport:
     """Evaluate the selected golden entries.
 
     With ``rows_path``, each finished row is appended there, and a run with the same
     settings resumes after the rows already saved (a timeout or crash loses nothing).
+    ``languages`` keeps only the entries in those golden languages.
     """
     include_drafts = min_status == "draft"
-    entries = golden.at_least(min_status)
+    entries = golden.at_least(min_status, languages)
     entries = entries[:limit] if limit else entries
     answerer = Answerer(settings, retriever, MockLLM())
     ungated = Answerer(
@@ -586,6 +599,8 @@ def run_eval(
         "reranker": retriever.reranker_name,
         "rerank_candidates": settings.rerank_candidates,
         "rerank_pool_extra": settings.rerank_pool_extra,
+        "rerank_query": settings.rerank_query,
+        "rerank_pool_max": settings.rerank_pool_max,
         "rerank_max_tokens": settings.rerank_max_tokens,
         "top_k": settings.top_k,
         "refusal_threshold": settings.refusal_threshold,
@@ -636,6 +651,7 @@ def run_eval(
         lexicon=lexicon,
         settings=run_settings,
         rows=rows,
+        languages=sorted(languages) if languages else None,
         label=label,
         cache={"hits": cache.hits, "misses": cache.misses} if cache is not None else None,
     )
@@ -744,7 +760,8 @@ def render(report: EvalReport) -> str:
         f"{report.created_at}. Golden set: {report.golden_reviewed} reviewed, "
         f"{report.golden_ai_reviewed} AI-reviewed, {report.golden_draft} other; "
         f"{report.used} used ({_used_statuses(report)}; {overall['answerable']} answerable, "
-        f"{overall['no_answer']} no-answer).",
+        f"{overall['no_answer']} no-answer)"
+        + (f", only {', '.join(report.languages)} questions." if report.languages else "."),
         f"Embedder `{st['embedder']}`, reranker `{st['reranker']}` ({st['rerank_candidates']} "
         f"candidates, {st['rerank_max_tokens']} tokens, {st['torch_threads']} threads), top "
         f"{st['top_k']}, refusal threshold {st['refusal_threshold']}, scope check "

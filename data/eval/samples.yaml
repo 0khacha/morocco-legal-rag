@@ -1,4 +1,4 @@
-# Sample questions for `mlrag samples` (written to samples/phase5_answers.md).
+# Sample questions for `mlrag samples` (written to samples/answers.md).
 # fault: a MockLLM fault mode (see docs/GENERATION.md), to show citation enforcement.
 samples:
   - title: French

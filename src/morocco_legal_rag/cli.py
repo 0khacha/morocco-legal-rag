@@ -1,6 +1,6 @@
 """Command-line entry point: one sub-command per pipeline task.
 
-Run with ``uv run python -m morocco_legal_rag.cli <command>`` or ``make <command>``.
+Run `uv run mlrag <command> --help` for the options of each command.
 """
 
 from __future__ import annotations
@@ -22,10 +22,14 @@ if TYPE_CHECKING:
     from morocco_legal_rag.index.models import Embedder, Reranker
     from morocco_legal_rag.lang.darija import Lexicon
     from morocco_legal_rag.retrieve.cache import CandidateCache
+    from morocco_legal_rag.retrieve.rewrite import QueryRewriter
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 
 NOT_IMPLEMENTED_EXIT_CODE = 2
+EVAL_RATE_LIMIT_WAIT = 60.0
+"""Seconds an evaluation keeps retrying a rate-limited Gemini rewrite before falling back:
+a fallback would score the lexicon, not Gemini."""
 
 
 @app.callback()
@@ -36,8 +40,8 @@ def _setup() -> None:
     set_seed(settings.seed)
 
 
-def _not_implemented(phase: int) -> None:
-    typer.echo(f"Not implemented yet (planned for phase {phase}).", err=True)
+def _not_implemented(what: str) -> None:
+    typer.echo(f"Not implemented yet: {what}.", err=True)
     raise typer.Exit(code=NOT_IMPLEMENTED_EXIT_CODE)
 
 
@@ -45,6 +49,32 @@ def _not_implemented(phase: int) -> None:
 def version() -> None:
     """Print the package version."""
     typer.echo(__version__)
+
+
+@app.command()
+def fetch(
+    law: Annotated[
+        str | None, typer.Option(help="Only this law_id (default: every law in the manifest).")
+    ] = None,
+) -> None:
+    """Download the source PDFs listed in the manifest into data/raw/ and check their SHA-256."""
+    from morocco_legal_rag.ingest.fetch import Outcome, fetch_sources
+    from morocco_legal_rag.manifest import load_manifest
+
+    settings = Settings()
+    manifest = load_manifest(settings.manifest_path)
+    entries = [d for d in manifest.documents if law is None or d.law_id == law]
+    if not entries:
+        typer.echo(f"law_id {law!r} is not in {settings.manifest_path}", err=True)
+        raise typer.Exit(code=1)
+    results = fetch_sources(entries, settings.raw_dir)
+    for result in results:
+        typer.echo(f"{result.outcome:<10} {result.file}  {result.detail}")
+    counts = {o: sum(r.outcome is o for r in results) for o in Outcome}
+    typer.echo(", ".join(f"{n} {o}" for o, n in counts.items()))
+    if counts[Outcome.FAILED]:
+        typer.echo("Some files are missing: `mlrag ingest` needs every one of them.", err=True)
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -60,7 +90,7 @@ def ingest(
         typer.Option(help='Comma-separated article numbers to render, e.g. "1,6,16".'),
     ] = None,
     preview_out: Annotated[Path, typer.Option(help="Markdown file for --preview.")] = Path(
-        "samples/phase2_check.md"
+        "samples/ingest_preview.md"
     ),
 ) -> None:
     """Extract, split into articles and align the files listed in the manifest."""
@@ -104,7 +134,7 @@ def chunk(
         typer.Option(help='Comma-separated article numbers to render, e.g. "39,586".'),
     ] = None,
     preview_out: Annotated[Path, typer.Option(help="Markdown file for --preview.")] = Path(
-        "samples/phase3_check.md"
+        "samples/chunk_preview.md"
     ),
     tokens: Annotated[
         bool,
@@ -195,6 +225,7 @@ def _reranker(settings: Settings, fake: bool) -> Reranker:
     """Load the reranker (or its fake) with the configured backend."""
     from morocco_legal_rag.index.models import (
         BgeReranker,
+        OnnxHubReranker,
         OnnxInt8Reranker,
         OverlapReranker,
         set_torch_threads,
@@ -209,6 +240,13 @@ def _reranker(settings: Settings, fake: bool) -> Reranker:
                 settings.reranker_model,
                 settings.reranker_revision,
                 cache_dir=settings.data_dir / "models" / "onnx",
+                max_tokens=settings.rerank_max_tokens,
+                threads=settings.torch_threads,
+            )
+        if settings.reranker_backend == "onnx-hub":
+            return OnnxHubReranker(
+                settings.reranker_model,
+                settings.reranker_revision,
                 max_tokens=settings.rerank_max_tokens,
                 threads=settings.torch_threads,
             )
@@ -341,7 +379,7 @@ def search(
 @app.command()
 def smoke(
     queries: Annotated[Path, typer.Option(help="Smoke-set YAML.")] = Path("data/eval/smoke.yaml"),
-    out: Annotated[Path, typer.Option(help="Markdown report.")] = Path("samples/phase5_smoke.md"),
+    out: Annotated[Path, typer.Option(help="Markdown report.")] = Path("samples/smoke.md"),
     fake: FakeOption = False,
 ) -> None:
     """Run the retrieval smoke set, with and without the BM25 analyzers."""
@@ -384,8 +422,8 @@ def ask(
     from morocco_legal_rag.retrieve.search import Retriever
 
     settings = Settings().for_models(fake=fake)
-    if settings.llm_provider != "mock":  # pragma: no cover - phase 10
-        _not_implemented(phase=10)
+    if settings.llm_provider != "mock":  # pragma: no cover - not implemented
+        _not_implemented("LLM_PROVIDER=gemini for answers (answers use the extractive MockLLM)")
     if fault is not None and fault not in FAULTS:
         typer.echo(f"--fault must be one of {', '.join(FAULTS)}", err=True)
         raise typer.Exit(code=1)
@@ -413,11 +451,9 @@ def ask(
 
 @app.command()
 def samples(
-    questions: Annotated[Path, typer.Option(help="Samples YAML.")] = Path(
-        "data/eval/phase5_samples.yaml"
-    ),
+    questions: Annotated[Path, typer.Option(help="Samples YAML.")] = Path("data/eval/samples.yaml"),
     out: Annotated[Path, typer.Option(help="Markdown answers file (replaced).")] = Path(
-        "samples/phase5_answers.md"
+        "samples/answers.md"
     ),
     smoke_queries: Annotated[Path, typer.Option(help="Smoke-set YAML.")] = Path(
         "data/eval/smoke.yaml"
@@ -482,7 +518,9 @@ def _lexicon_status(settings: Settings) -> str:
 
 @app.command()
 def golden(
-    path: Annotated[Path, typer.Option(help="Golden set YAML.")] = Path("data/eval/golden.yaml"),
+    path: Annotated[Path, typer.Option("--golden", "--path", help="Golden set YAML.")] = Path(
+        "data/eval/golden.yaml"
+    ),
     batch: Annotated[
         int | None, typer.Option(min=1, help="Render review batch N (20 entries each).")
     ] = None,
@@ -521,6 +559,17 @@ def golden(
     typer.echo("no leaks (5-word runs) and every expected article exists")
 
 
+def _utf8_output() -> None:
+    """Print Arabic on a Windows console whose code page (cp1252) cannot encode it."""
+    import sys
+
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        reconfigure = getattr(stream, "reconfigure", None)
+        if encoding != "utf8" and reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
+
 @app.command("lexicon-import")
 def lexicon_import(
     sheet: Annotated[Path, typer.Argument(help="Filled review sheet (CSV, UTF-8).")],
@@ -528,13 +577,18 @@ def lexicon_import(
         Path | None, typer.Option("--lexicon", help="Lexicon YAML (default DARIJA_LEXICON).")
     ] = None,
     yes: Annotated[bool, typer.Option("--yes", "-y", help="Write without asking.")] = False,
-    dry_run: Annotated[bool, typer.Option(help="Show the changes, write nothing.")] = False,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show the changes, write nothing.")
+    ] = False,
 ) -> None:
     """Apply the decisions of a lexicon review sheet: ok, fix (my_fix) or delete.
 
     ok -> reviewed; fix -> my_fix applied, then reviewed (my_fix is a new MSA term, or
     field=value pairs separated by ';' among darija, msa, fr); delete -> removed; empty ->
-    unchanged. The changes are shown before anything is written.
+    unchanged. A sheet with an 'arabizi' column (samples/arabizi_review.csv) reviews the
+    Arabizi variants instead: ok -> variants reviewed; fix -> my_fix is the new list of
+    variants (comma-separated); delete -> the term keeps no variants. The changes are shown
+    before anything is written.
     """
     from morocco_legal_rag.lang.lexicon_review import (
         ReviewSheetError,
@@ -544,6 +598,7 @@ def lexicon_import(
         write_plan,
     )
 
+    _utf8_output()
     target = lexicon_path or Settings().darija_lexicon
     try:
         plan = plan_import(target, read_sheet(sheet))
@@ -562,18 +617,18 @@ def lexicon_import(
         typer.echo("nothing written")
         raise typer.Exit(code=1)
     write_plan(plan, target)
-    typer.echo(f"{target} updated; run `mlrag review-todo` to refresh REVIEW_TODO.md")
+    typer.echo(f"{target} updated; run `mlrag review-todo` to refresh docs/REVIEW_TODO.md")
 
 
 @app.command("review-todo")
 def review_todo(
-    out: Annotated[Path, typer.Option(help="Checklist file.")] = Path("REVIEW_TODO.md"),
+    out: Annotated[Path, typer.Option(help="Checklist file.")] = Path("docs/REVIEW_TODO.md"),
     golden_path: Annotated[Path, typer.Option("--golden", help="Golden set YAML.")] = Path(
         "data/eval/golden.yaml"
     ),
     verify: Annotated[Path, typer.Option(help="Facts to verify.")] = Path("docs/VERIFY.md"),
 ) -> None:
-    """Write REVIEW_TODO.md: golden drafts, unreviewed lexicon entries and facts to verify."""
+    """Write docs/REVIEW_TODO.md: golden drafts, unreviewed lexicon entries and facts to verify."""
     from morocco_legal_rag.evaluation.golden import load_golden
     from morocco_legal_rag.evaluation.review import write_review_todo
     from morocco_legal_rag.lang.darija import Lexicon
@@ -612,17 +667,25 @@ def evaluate(
         int | None, typer.Option(min=1, help="Reranked candidates (default RERANK_CANDIDATES).")
     ] = None,
     threads: Annotated[
-        int | None, typer.Option(min=1, help="Torch threads (default TORCH_THREADS).")
+        int | None, typer.Option(min=1, help="CPU threads of the models (default TORCH_THREADS).")
     ] = None,
     reranker_backend: Annotated[
-        str | None, typer.Option(help="onnx-int8 or fp32 (default RERANKER_BACKEND).")
+        str | None, typer.Option(help="onnx-int8, onnx-hub or fp32 (default RERANKER_BACKEND).")
     ] = None,
     rewriter: Annotated[
-        str | None, typer.Option(help="mock, gemini or off (default QUERY_REWRITER).")
+        str | None,
+        typer.Option(help="auto, mock, gemini, gemini+lexicon or off (default QUERY_REWRITER)."),
     ] = None,
     pool_extra: Annotated[
         int | None,
         typer.Option(min=0, help="Also rerank each ranking's top N (default RERANK_POOL_EXTRA)."),
+    ] = None,
+    rerank_query: Annotated[
+        str | None,
+        typer.Option(
+            help="all, rewrites or msa: the reranker queries of LLM rewrites "
+            "(default RERANK_QUERY)."
+        ),
     ] = None,
     condense: Annotated[
         bool | None,
@@ -632,6 +695,13 @@ def evaluate(
         ),
     ] = None,
     limit: Annotated[int | None, typer.Option(min=1, help="Only the first N entries.")] = None,
+    language: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Only golden questions in this language (fr, ar, darija, arabizi); repeatable. "
+            "Other questions are not run at all."
+        ),
+    ] = None,
     label: Annotated[str | None, typer.Option(help="Suffix of the report file names.")] = None,
     out_dir: Annotated[
         Path | None,
@@ -661,17 +731,19 @@ def evaluate(
     comparisons recompute only the reranking; when every query is cached, the embedding
     model is not even loaded.
     """
-    from morocco_legal_rag.evaluation.golden import MinStatus, load_golden
+    from typing import get_args
+
+    from morocco_legal_rag.evaluation.golden import GoldenLanguage, MinStatus, load_golden
     from morocco_legal_rag.evaluation.harness import run_eval, write_report
     from morocco_legal_rag.index.models import CachedOnlyEmbedder
     from morocco_legal_rag.index.store import IndexUnavailableError, read_manifest
     from morocco_legal_rag.lang.darija import Lexicon
     from morocco_legal_rag.retrieve.cache import (
         CandidateCache,
-        cache_key,
         cache_meta,
         manifest_digest,
     )
+    from morocco_legal_rag.retrieve.rewrite import make_rewriter
     from morocco_legal_rag.retrieve.search import Retriever
     from morocco_legal_rag.utils.memory import available_mb, peak_rss_mb
 
@@ -686,9 +758,22 @@ def evaluate(
         overrides["query_rewriter"] = rewriter
     if pool_extra is not None:
         overrides["rerank_pool_extra"] = pool_extra
+    if rerank_query is not None:
+        if rerank_query not in ("all", "rewrites", "msa"):
+            typer.echo("--rerank-query is all, rewrites or msa", err=True)
+            raise typer.Exit(code=2)
+        overrides["rerank_query"] = rerank_query
     if condense is not None:
         overrides["rewrite_condense"] = condense
     settings = Settings().for_models(fake=fake).model_copy(update=overrides)
+    if settings.gemini_rate_limit_wait == 0:
+        settings = settings.model_copy(update={"gemini_rate_limit_wait": EVAL_RATE_LIMIT_WAIT})
+    if settings.query_rewriter not in ("auto", "mock", "gemini", "gemini+lexicon", "off"):
+        typer.echo("--rewriter is auto, mock, gemini, gemini+lexicon or off", err=True)
+        raise typer.Exit(code=2)
+    if settings.query_rewriter.startswith("gemini") and settings.gemini_api_key is None:
+        typer.echo(f"--rewriter {settings.query_rewriter} needs GEMINI_API_KEY in .env", err=True)
+        raise typer.Exit(code=2)
     golden_set = load_golden(golden_path)
     statuses: dict[str, MinStatus] = {
         "reviewed": "reviewed",
@@ -699,7 +784,14 @@ def evaluate(
     if status is None:
         typer.echo("--min-status is reviewed, ai-reviewed or draft", err=True)
         raise typer.Exit(code=2)
-    selected = golden_set.at_least(status)
+    unknown = sorted(set(language or []) - set(get_args(GoldenLanguage)))
+    if unknown:
+        typer.echo(
+            f"--language {', '.join(unknown)}: use {', '.join(get_args(GoldenLanguage))}",
+            err=True,
+        )
+        raise typer.Exit(code=2)
+    selected = golden_set.at_least(status, language)
     if not selected:
         typer.echo(
             f"no golden entries at --min-status {min_status} ({len(golden_set.entries)} in all): "
@@ -732,8 +824,11 @@ def evaluate(
             digest, index_embedder = "", ""
         chosen = selected[:limit] if limit else selected
         questions = [e.question for e in chosen]
+        key_rewriter = make_rewriter(settings)
         if digest and all(
-            cache_key(q, settings, _rewritten(q, settings, lexicon), digest) in candidate_cache
+            candidate_cache.valid(
+                _candidate_key(q, settings, lexicon, digest, key_rewriter), settings, digest
+            )
             for q in questions
         ):
             stand_in = CachedOnlyEmbedder(index_embedder, fake=fake)
@@ -784,6 +879,7 @@ def evaluate(
             progress=progress,
             cache=candidate_cache,
             rows_path=rows_path,
+            languages=language,
         )
     finally:
         retriever.close()
@@ -814,7 +910,7 @@ def _fill_cache(
     """Compute and cache the retrieval candidates of ``entries`` with the embedder only."""
     from morocco_legal_rag.index.models import NoReranker
     from morocco_legal_rag.index.store import IndexUnavailableError
-    from morocco_legal_rag.retrieve.cache import cache_key, manifest_digest
+    from morocco_legal_rag.retrieve.cache import candidates_key, manifest_digest
     from morocco_legal_rag.retrieve.search import Retriever
     from morocco_legal_rag.utils.memory import available_mb
 
@@ -833,11 +929,11 @@ def _fill_cache(
     computed = 0
     try:
         for entry in entries:
-            key = cache_key(
-                entry.question, settings, _rewritten(entry.question, settings, lexicon), digest
-            )
-            if key not in cache:
-                cache.put(key, retriever.candidates(entry.question))
+            # The retriever's own rewriter: the key and the search see the same rewrite.
+            key = _candidate_key(entry.question, settings, lexicon, digest, retriever.rewriter)
+            if not cache.valid(key, settings, digest):
+                found = retriever.candidates(entry.question)
+                cache.put(candidates_key(found, settings, digest), found)
                 computed += 1
     finally:
         retriever.close()
@@ -847,6 +943,50 @@ def _fill_cache(
         f"candidates: {computed} computed, {len(entries) - computed} already cached, in "
         f"{cache.path}; free RAM {free or 0:,.0f} MiB; {_peak_ram()}"
     )
+
+
+@app.command("eval-rewrite")
+def eval_rewrite(
+    gold_path: Annotated[Path, typer.Option("--gold", help="Rewrite gold YAML.")] = Path(
+        "data/eval/rewrite_gold.yaml"
+    ),
+    rewriter: Annotated[
+        str | None,
+        typer.Option(help="mock, gemini or gemini+lexicon (default QUERY_REWRITER)."),
+    ] = None,
+) -> None:
+    """Check query rewrites against human MSA references (data/eval/rewrite_gold.yaml).
+
+    A rewrite passes when it keeps the key legal terms and every number of the reference
+    and adds no number. Prints the pass rate and every failure.
+    """
+    from morocco_legal_rag.evaluation.rewrite_eval import RewriteGold, RewriteReport, check_pair
+    from morocco_legal_rag.lang.darija import Lexicon, analyze
+    from morocco_legal_rag.retrieve.rewrite import make_rewriter
+
+    _utf8_output()
+    try:
+        settings = Settings(query_rewriter=rewriter) if rewriter else Settings()
+        if settings.gemini_rate_limit_wait == 0:
+            settings = settings.model_copy(update={"gemini_rate_limit_wait": EVAL_RATE_LIMIT_WAIT})
+    except ValueError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=2) from error
+    gold = RewriteGold.load(gold_path)
+    lexicon = Lexicon.load(settings.darija_lexicon) if settings.darija_lexicon.is_file() else None
+    active = make_rewriter(settings)
+    results = []
+    for pair in gold.pairs:
+        if not pair.filled:
+            continue
+        rewrite = active.rewrite(pair.question, analyze(pair.question, lexicon)) if active else None
+        results.append(check_pair(pair, rewrite.text if rewrite else None))
+    report = RewriteReport(active.name if active else "off", len(gold.pairs), results)
+    for line in report.render():
+        typer.echo(line)
+    fallbacks = getattr(active, "fallbacks", 0)
+    if fallbacks:
+        typer.echo(f"{fallbacks} LLM rewrites fell back to the lexicon (see the log)")
 
 
 @app.command()
@@ -877,12 +1017,25 @@ def serve(
     )
 
 
-def _rewritten(question: str, settings: Settings, lexicon: Lexicon | None) -> str | None:
-    """The rewrite the retriever will search alongside ``question`` (for the cache key)."""
-    from morocco_legal_rag.retrieve.rewrite import make_rewriter, rewrite_query
+def _candidate_key(
+    question: str,
+    settings: Settings,
+    lexicon: Lexicon | None,
+    digest: str,
+    rewriter: QueryRewriter | None = None,
+) -> str:
+    """The candidate-cache key of ``question``, with the rewrite searched alongside it."""
+    from morocco_legal_rag.retrieve.cache import cache_key
+    from morocco_legal_rag.retrieve.rewrite import rewrite_query
 
-    rewrite = rewrite_query(question, lexicon, make_rewriter(settings))[1]
-    return rewrite.text if rewrite else None
+    darija, rewrite = rewrite_query(question, lexicon, rewriter)
+    return cache_key(
+        question,
+        settings,
+        rewrite.cache_text if rewrite else None,
+        digest,
+        arabizi=darija.is_arabizi,
+    )
 
 
 @app.command()

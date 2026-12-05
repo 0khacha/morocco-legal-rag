@@ -1,7 +1,7 @@
 # Generation
 
 `mlrag ask "…"` answers a question from the index. Every paragraph of an answer cites a
-retrieved article with a quote copied from it; anything else is refused. Until phase 10 the
+retrieved article with a quote copied from it; anything else is refused. For now the
 model is `MockLLM`, a deterministic extractive stand-in that quotes the best excerpt.
 
 ```
@@ -45,7 +45,7 @@ golden question gets a strong match.
 A query that names an article ("المادة 39", "art. 39") bypasses the threshold: the article's
 chunks are returned without reranking, so there is no score to compare. The threshold
 (0.05) is the lowest that keeps correct refusals at 90% or more on the provisional golden
-set (25 no-answer questions; see RECOMMENDATIONS.md); on the smoke set, answered queries
+set (25 no-answer questions; see [EVAL_LOG.md](EVAL_LOG.md)); on the smoke set, answered queries
 score ≥ 0.88 and no-answer queries ≤ 0.005.
 
 ## Model contract
@@ -72,7 +72,7 @@ An output is rejected, with the reasons listed, if:
    article;
 6. a paragraph is not in the answer language (script check on the text outside quotes).
 
-Quotes are matched on normalised text: the search folding of phase 2 (Arabic diacritics and
+Quotes are matched on normalised text: the search folding of ingestion (Arabic diacritics and
 tatweel removed, أ إ آ ٱ → ا, ى → ي, ة → ه; French casefolded) plus collapsed whitespace.
 Folding works character by character, so the match maps back to the original span, and the
 answer and sources always show the text as printed (diacritics, case and spacing included).
@@ -96,10 +96,10 @@ with no indexed French version (decree 2-09-165) adds a note that the Arabic tex
 
 ## Sample answers (`mlrag samples`)
 
-`mlrag samples` answers the questions in `data/eval/phase5_samples.yaml` (2 French, 2
+`mlrag samples` answers the questions in `data/eval/samples.yaml` (2 French, 2
 Arabic, 1 Darija, 1 with no answer in the law, 1 fault-mode example) and writes
-`samples/phase5_answers.md` with the verbose details of each answer. With
-`--smoke-out samples/phase5_smoke.md` it also runs the retrieval smoke set, loading the
+`samples/answers.md` with the verbose details of each answer. With
+`--smoke-out samples/smoke.md` it also runs the retrieval smoke set, loading the
 models once for both. The file records the models, settings, lexicon status and the
 process's peak RAM.
 

@@ -305,6 +305,38 @@ class OnnxInt8Reranker:  # pragma: no cover - needs the ml and onnx extras and a
         return 1.0 / (1.0 + math.exp(-logit))
 
 
+class OnnxHubReranker(OnnxInt8Reranker):  # pragma: no cover - needs the onnx extra and a download
+    """A cross-encoder whose Hub repo ships its own ONNX export (e.g. ``onnx/model_int8.onnx``).
+
+    Used to benchmark other rerankers (jina-reranker-v2-base-multilingual) against the
+    default without exporting them here; scored like :class:`OnnxInt8Reranker`, one pair at
+    a time through a sigmoid.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        revision: str,
+        *,
+        onnx_file: str = "onnx/model_int8.onnx",
+        max_tokens: int = 512,
+        threads: int = 4,
+    ) -> None:
+        """Download the repo's ONNX file (cached by the Hub client) and open a session."""
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from transformers import AutoTokenizer
+
+        self._model_id = f"{model}@{revision}+{onnx_file}"
+        self._tokenizer = AutoTokenizer.from_pretrained(model, revision=revision)
+        self._max_tokens = max_tokens
+        path = hf_hub_download(model, onnx_file, revision=revision)
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = threads
+        self._session = ort.InferenceSession(path, options, providers=["CPUExecutionProvider"])
+        self._inputs = {i.name for i in self._session.get_inputs()}
+
+
 def _export_int8(model: str, revision: str, folder: Path) -> None:  # pragma: no cover
     """Export the cross-encoder to ONNX (fp32), then quantize its weights to int8."""
     import torch

@@ -78,6 +78,10 @@ def test_reference_offsets_cover_the_reference() -> None:
         ("premier", "1"),
         ("Première", "1"),
         ("الأولى", "1"),
+        ("2-12", "2-12"),
+        ("2.1", "2-1"),
+        ("2 - 12 bis", "2-12-bis"),
+        ("16-bis", "16-bis"),
     ],
 )
 def test_canonical_article_number(raw: str, expected: str) -> None:
@@ -88,14 +92,6 @@ def test_canonical_article_number(raw: str, expected: str) -> None:
 def test_canonical_article_number_rejects_garbage(raw: str) -> None:
     with pytest.raises(ValueError, match="article"):
         canonical_article_number(raw)
-
-
-@pytest.mark.parametrize(
-    ("raw", "expected"),
-    [("2-12", "2-12"), ("2.1", "2-1"), ("2 - 12 bis", "2-12-bis"), ("16-bis", "16-bis")],
-)
-def test_canonical_sub_numbers(raw: str, expected: str) -> None:
-    assert canonical_article_number(raw) == expected
 
 
 def test_references_with_sub_numbers() -> None:

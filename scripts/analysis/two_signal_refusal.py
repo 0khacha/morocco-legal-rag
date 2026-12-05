@@ -7,7 +7,7 @@ and dense articles differ). Baseline: the rerank score alone (< t1). Each rule p
 thresholds with the lowest false-refusal rate among those keeping correct refusals at 90% or
 more, on training questions, and is scored on the held-out ones: leave-one-out and repeated
 stratified 50/50 splits (27 no-answer questions overfit easily). Results are in
-RECOMMENDATIONS.md.
+docs/EVAL_LOG.md.
 """
 
 from __future__ import annotations

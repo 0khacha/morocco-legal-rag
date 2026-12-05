@@ -6,10 +6,31 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
+keywords = [
+    "rag",
+    "retrieval-augmented-generation",
+    "legal",
+    "morocco",
+    "arabic",
+    "darija",
+    "french",
+    "hybrid-search",
+    "reranking",
+    "citations",
+]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Legal Industry",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Natural Language :: French",
     "Natural Language :: Arabic",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
+    "Framework :: FastAPI",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -24,6 +45,12 @@ dependencies = [
     "typer==0.29.3",
 ]
 
+[project.urls]
+Homepage = "https://github.com/0khacha/morocco-legal-rag"
+Documentation = "https://github.com/0khacha/morocco-legal-rag/tree/main/docs"
+Issues = "https://github.com/0khacha/morocco-legal-rag/issues"
+Changelog = "https://github.com/0khacha/morocco-legal-rag/blob/main/CHANGELOG.md"
+
 [project.scripts]
 mlrag = "morocco_legal_rag.cli:app"
 
@@ -34,6 +61,7 @@ ml = [
 ]
 onnx = [
     "onnx==1.23.2",
+    "onnxruntime==1.32.0",
     "onnxscript==0.7.2",
 ]
 api = [
@@ -106,9 +134,9 @@ packages = ["morocco_legal_rag"]
 plugins = ["pydantic.mypy"]
 
 # pytesseract and bm25s ship no type information; the ml extra (torch, transformers,
-# sentence-transformers) is not installed in CI.
+# sentence-transformers, huggingface_hub) is not installed in CI.
 [[tool.mypy.overrides]]
-module = ["pytesseract", "pytesseract.*", "bm25s", "bm25s.*", "sentence_transformers.*", "transformers.*", "torch.*", "onnxruntime", "onnxruntime.*"]
+module = ["pytesseract", "pytesseract.*", "bm25s", "bm25s.*", "sentence_transformers.*", "transformers.*", "torch.*", "onnxruntime", "onnxruntime.*", "huggingface_hub", "huggingface_hub.*"]
 ignore_missing_imports = true
 
 # PyMuPDF's own functions are unannotated; allow calling them from the PDF modules only.

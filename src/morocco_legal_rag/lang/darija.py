@@ -122,12 +122,17 @@ class DarijaAnalysis:
         terms: Lexicon terms found (any status), as written in the lexicon.
         rewritten: The query with reviewed terms replaced by MSA, or None if no reviewed
             term matched.
+        is_arabizi: Darija written in Latin letters (also ``is_darija``; see
+            :mod:`~morocco_legal_rag.lang.arabizi`).
+        french_words: French words an Arabizi query mixes in ("congé", "préavis").
     """
 
     is_darija: bool
     markers: list[str] = field(default_factory=list)
     terms: list[str] = field(default_factory=list)
     rewritten: str | None = None
+    is_arabizi: bool = False
+    french_words: list[str] = field(default_factory=list)
 
 
 def _fold(word: str) -> str:
@@ -156,11 +161,21 @@ def analyze(query: str, lexicon: Lexicon | None) -> DarijaAnalysis:
         lexicon: The Darija lexicon, or None to only look for markers.
 
     Returns:
-        The analysis. A query with no Arabic letters is never Darija.
+        The analysis. A query with no Arabic letters is Darija only as Arabizi.
     """
     tokens = list(_TOKEN.finditer(query))
     if not tokens:
-        return DarijaAnalysis(is_darija=False)
+        from morocco_legal_rag.lang.arabizi import analyze_arabizi
+
+        latin = analyze_arabizi(query, lexicon)
+        return DarijaAnalysis(
+            is_darija=latin.is_arabizi,
+            markers=latin.markers + latin.digit_words,
+            terms=latin.terms,
+            rewritten=latin.rewritten,
+            is_arabizi=latin.is_arabizi,
+            french_words=latin.french_words,
+        )
     folded = [_fold(t.group()) for t in tokens]
     cores = [strip_ar_prefix(f) for f in folded]
     markers = list(dict.fromkeys(f for f in folded if f in _FOLDED_MARKERS))

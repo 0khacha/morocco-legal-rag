@@ -2,9 +2,9 @@
 
 A provider receives a :class:`GenerationRequest` (system and user prompts, plus the same
 excerpts in structured form) and returns raw text, expected to be the JSON object described
-in :mod:`morocco_legal_rag.generate.prompt`. Real providers (Gemini, phase 10) only read the
-prompts; :class:`MockLLM` reads the structured excerpts and answers extractively, which keeps
-tests deterministic and offline.
+in :mod:`morocco_legal_rag.generate.prompt`. Real providers (Gemini, not implemented yet) only
+read the prompts; :class:`MockLLM` reads the structured excerpts and answers extractively,
+which keeps tests deterministic and offline.
 
 MockLLM fault modes reproduce what citation enforcement must catch:
 

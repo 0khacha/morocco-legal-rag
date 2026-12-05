@@ -28,7 +28,7 @@ def _scanned_pdf(path: Path, text: str) -> Path:
 
 @pytest.mark.skipif(
     not ocr.ocr_ready(Language.FR),
-    reason="Tesseract with the 'fra' language data is not installed (see README)",
+    reason="Tesseract with the 'fra' language data is not installed (see docs/DATA.md)",
 )
 def test_french_scan_is_ocrd(tmp_path: Path) -> None:
     pages = extract_pages(_scanned_pdf(tmp_path / "scan.pdf", "Article premier"), Language.FR)
@@ -38,7 +38,7 @@ def test_french_scan_is_ocrd(tmp_path: Path) -> None:
 
 @pytest.mark.skipif(
     not ocr.ocr_ready(Language.AR),
-    reason="Tesseract with the 'ara' language data is not installed (see README)",
+    reason="Tesseract with the 'ara' language data is not installed (see docs/DATA.md)",
 )
 def test_arabic_language_data_is_usable() -> None:
     assert "ara" in ocr.available_languages()

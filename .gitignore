@@ -10,14 +10,15 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 
-# Review previews written by `mlrag ingest --preview`
+# Local outputs: previews, sample answers, review sheets, issue drafts
 samples/
-data/qdrant/
-data/index/
-data/index-fake/
-data/qdrant-fake/
+
+# Built artifacts: indexes, vector stores (also the -fake test ones), model exports, caches
+data/index*/
+data/qdrant*/
 data/models/
 data/cache/
+.cache/
 
 # Python
 __pycache__/

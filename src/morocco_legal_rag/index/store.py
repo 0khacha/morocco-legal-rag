@@ -15,7 +15,7 @@ Layout (all gitignored, built by ``mlrag index``):
 ``mlrag index`` updates the index incrementally (:func:`update_index`): only laws whose
 ``chunks.jsonl`` changed are re-embedded, removed laws are deleted, and a change of the BM25
 analyzers rebuilds the BM25 indexes only. Everything is re-embedded only when the embedder
-changes (or with ``--full``). An index in the phase 4 layout (one BM25 index per language)
+changes (or with ``--full``). An index in the format 1 layout (one BM25 index per language)
 is converted without re-embedding.
 """
 
@@ -50,7 +50,7 @@ CHUNK_NAMESPACE = uuid.UUID("5b1f8a52-3d0e-4c39-9a57-1c2b8e4f6d10")
 """Namespace of the UUIDv5 point IDs; never change it, or every point ID changes."""
 
 MANIFEST = "index_manifest.json"
-FORMAT = 2  # 1: one BM25 index per language and one chunks.jsonl (phase 4); 2: per law
+FORMAT = 2  # 1: one BM25 index per language and one chunks.jsonl; 2: per law
 
 
 class IndexUnavailableError(RuntimeError):
@@ -245,7 +245,7 @@ def update_index(
     finally:
         if owned:
             client.close()
-    if migrate:  # the phase 4 layout: one BM25 index per language, one chunks.jsonl
+    if migrate:  # the format 1 layout: one BM25 index per language, one chunks.jsonl
         for old in ("bm25_ar", "bm25_fr"):
             shutil.rmtree(index_dir / old, ignore_errors=True)
         (index_dir / "chunks.jsonl").unlink(missing_ok=True)
@@ -429,7 +429,7 @@ def check_manifest(
         raise IndexUnavailableError(msg)
     problems = []
     if manifest.format < FORMAT:
-        problems.append("the index is in the phase 4 layout")
+        problems.append("the index is in the format 1 layout")
     new = sorted(set(files) - set(manifest.chunk_files))
     gone = sorted(set(manifest.chunk_files) - set(files))
     changed = sorted(

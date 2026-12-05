@@ -9,6 +9,7 @@ from typer.testing import CliRunner
 from morocco_legal_rag.cli import app
 from morocco_legal_rag.lang.darija import Lexicon
 from morocco_legal_rag.lang.lexicon_review import (
+    ARABIZI_COLUMNS,
     COLUMNS,
     ReviewSheetError,
     parse_fix,
@@ -148,3 +149,64 @@ def test_cli_shows_the_changes_and_asks(tmp_path: Path) -> None:
     result = runner.invoke(app, ["lexicon-import", str(bad), "--lexicon", str(lex)])
     assert result.exit_code == 1
     assert "nothing written" in result.output
+
+
+_ENTRIES = [
+    '{darija: "شحال", msa: "كم", fr: "combien", status: reviewed, '
+    'arabizi: ["chhal", "ch7al"], arabizi_status: unreviewed}',
+    '{darija: "الخدمة", msa: "الشغل", fr: "travail", status: reviewed, review_note: "Kept.", '
+    'arabizi: ["khedma", "lkhedma"], arabizi_status: unreviewed}',
+    '{darija: "الشاف", msa: "الرئيس المباشر", fr: "chef", status: reviewed, '
+    'arabizi: ["chef", "chaf"], arabizi_status: unreviewed}',
+    '{darija: "واش", msa: "هل", fr: "est-ce que", status: reviewed, '
+    'arabizi: ["wach"], arabizi_status: unreviewed}',
+]
+ARABIZI_LEXICON = "schema_version: 1\nentries:\n" + "".join(f"  - {e}\n" for e in _ENTRIES)
+
+
+def arabizi_sheet(tmp_path: Path, rows: list[list[str]]) -> Path:
+    path = tmp_path / "arabizi_review.csv"
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(ARABIZI_COLUMNS)
+        writer.writerows(rows)
+    return path
+
+
+def test_an_arabizi_sheet_reviews_the_variants_and_never_the_terms(tmp_path: Path) -> None:
+    lex = tmp_path / "darija_msa.yaml"
+    lex.write_text(ARABIZI_LEXICON, encoding="utf-8")
+    rows = [
+        ["L001", "شحال", "كم", "chhal, ch7al", "ch7al?", "", "ok", ""],
+        ["L002", "الخدمة", "الشغل", "khedma, lkhedma", "", "", "fix", "Khedma | khdma, khedma"],
+        ["L003", "الشاف", "الرئيس المباشر", "chef, chaf", "", "", "delete", ""],
+        ["L004", "واش", "هل", "wach", "", "", "", ""],
+    ]
+    plan = plan_import(lex, read_sheet(arabizi_sheet(tmp_path, rows)))
+    assert plan.arabizi
+    lines = summary(plan)
+    assert lines[0] == (
+        "Arabizi variants: 1 ok -> reviewed, 1 fixed -> reviewed, 1 removed, 1 left as they are"
+    )
+    assert "  fix    L002 الخدمة: khedma, lkhedma -> khedma, khdma" in lines
+    write_plan(plan, lex)
+    after = {e.darija: e for e in Lexicon.load(lex).entries}
+    assert len(after) == 4  # no term deleted
+    assert after["شحال"].arabizi_status == "reviewed"
+    assert after["شحال"].arabizi == ["chhal", "ch7al"]
+    assert after["الخدمة"].arabizi == ["khedma", "khdma"]
+    assert after["الخدمة"].arabizi_status == "reviewed"
+    assert after["الخدمة"].review_note == (
+        "Kept. Human Arabizi fix: khedma, lkhedma -> khedma, khdma."
+    )
+    assert after["الشاف"].arabizi == []
+    assert after["الشاف"].status == "reviewed"
+    assert after["واش"].arabizi_status == "unreviewed"
+
+
+def test_an_arabizi_fix_needs_variants(tmp_path: Path) -> None:
+    lex = tmp_path / "darija_msa.yaml"
+    lex.write_text(ARABIZI_LEXICON, encoding="utf-8")
+    rows = [["L001", "شحال", "كم", "chhal", "", "", "fix", " , "]]
+    with pytest.raises(ReviewSheetError, match=r"row 2 .*variants"):
+        plan_import(lex, read_sheet(arabizi_sheet(tmp_path, rows)))

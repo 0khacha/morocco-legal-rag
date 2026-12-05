@@ -3,7 +3,7 @@
 For each query it records where the expected article first appears (in the final results,
 in BM25 alone and in dense alone), the top rerank score and the latency per stage. Queries
 with no answer in the corpus (``expected: []``) show what the top score looks like when
-nothing is relevant, for the refusal threshold of phase 5.
+nothing is relevant, for the refusal threshold.
 """
 
 from __future__ import annotations

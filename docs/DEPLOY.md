@@ -15,6 +15,14 @@ inside the container), `ui` (Streamlit on 8501 inside), `space` (both in one con
 
 The source PDFs (`data/raw`) never go into the image.
 
+## API
+
+`POST /ask` (an answer with sources, or a refusal with its reason), `POST /ask/stream`
+(the same, with progress steps), `GET /articles/{law}/{number}`, `GET /laws`, `GET /queue`,
+`GET /health`, `GET /ready`; interactive docs at `/docs`. One question is answered at a
+time; `/ask` allows 10 questions per minute per client IP (`RATE_LIMIT_PER_MINUTE`).
+`POST /search` (retrieval only) exists only with `DEBUG_SEARCH=true`.
+
 ## docker compose (local)
 
 ```bash
@@ -36,9 +44,16 @@ Models in the image instead of a volume (bigger image, no download on start):
 docker build --build-arg BAKE_MODELS=1 -t morocco-legal-rag .
 ```
 
-## Hugging Face Space (Docker SDK, free CPU tier)
+## Hugging Face Space (Docker SDK)
 
-The free CPU tier (2 vCPU, 16 GB RAM, non-persistent disk) is enough for memory (see
+**No longer free (checked 5 December 2026).** Hugging Face now requires a paid plan (PRO
+for a personal account) to create a Docker or Gradio Space, the free CPU tier included;
+free accounts keep static Spaces and up to 2 Gradio Spaces on ZeroGPU. The Streamlit SDK
+(no Dockerfile) was retired in April 2025 and could not run the API beside the page anyway.
+The free option is now [Oracle Cloud Always Free (ARM)](DEPLOY_ORACLE.md). The steps below
+still apply to a paid Space.
+
+The CPU tier (2 vCPU, 16 GB RAM, non-persistent disk) is enough for memory (see
 "Measured in the container" below); with 2 vCPUs, expect answers slower than the local
 figures.
 
@@ -59,7 +74,27 @@ figures.
    - variable `HF_DATA_REPO=<user>/<dataset>`: the Dockerfile's build argument of the same
      name fetches and unpacks the archive into `data/`;
    - secret `HF_TOKEN` if the dataset is private (the build reads it through a secret
-     mount; locally: `docker build --secret id=HF_TOKEN,env=HF_TOKEN ...`).
+     mount; locally: `docker build --secret id=HF_TOKEN,env=HF_TOKEN ...`);
+   - secret `GEMINI_API_KEY` (optional): with it, `QUERY_REWRITER=auto` (the default)
+     rewrites Darija and Arabizi questions with Gemini; without it, with the reviewed
+     lexicon. Set it as a *secret*, not a variable, so it is not shown in the Space
+     settings or copied to duplicates of the Space. It is read at run time only, never at
+     build time, and `.env` is excluded from the build context.
+
+   **When the Gemini quota runs out** (HTTP 429), or Gemini is overloaded (503), times out
+   (`GEMINI_TIMEOUT`, 8 s) or answers badly, the question falls back to the lexicon rewrite at once
+   (`GEMINI_RATE_LIMIT_WAIT=0`, the default: a visitor never waits for a retry), with a
+   warning in the logs; the answer still works, as it did before Gemini. Keep the default
+   `REWRITE_LLM_LONG_FRENCH=false` so French and Arabic questions never use the quota.
+   Rewrites are cached in `data/cache/rewrites.jsonl`, which the free tier's
+   non-persistent disk loses on restart.
+
+   **Privacy.** The free tier of the Gemini API lets Google use what it receives to improve
+   its products, and people may read it. With a key set, `/ready` reports
+   `llm_rewriting: true` and the page says so under the title, in French or Arabic, and asks
+   visitors not to include personal details. A paid key (Google's terms for paid use do
+   not allow that use) would make the note inaccurate: change `privacy_gemini` in
+   `ui/texts.py` then.
 
 4. **On first start** the container runs in `space` mode (the entrypoint sees `SPACE_ID`):
    the API on `127.0.0.1:8000`, the page on port 7860. The models download from the Hub into
@@ -71,7 +106,87 @@ In `space` mode `DEBUG_SEARCH` is forced off, and `/search` also refuses wheneve
 is set. `TRUST_FORWARDED_FOR=true`, so the rate limit (10 questions per minute per IP) uses
 the client address the Space proxy forwards.
 
-Latency on the Space has not been measured yet.
+### `SPACE_MODE`: fewer reranked chunks
+
+In `space` mode the entrypoint sets `SPACE_MODE=true` (a Space variable `SPACE_MODE=false`
+turns it off); set it yourself on any small CPU host (see [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md)).
+It fills in, unless they are set explicitly: `RERANK_QUERY=msa` (a Gemini rewrite is
+reranked once, against its MSA query, instead of twice), `RERANK_CANDIDATES=15`,
+`RERANK_POOL_EXTRA=1` (instead of 3) and `RERANK_POOL_MAX=20`. Reranking is most of the
+time on a CPU, and its cost follows the number of (query, chunk) pairs scored.
+
+Candidates and pool, chosen on the 151 reviewed questions (development machine, 8 cores; pairs per question,
+French and Arabic / Darija; these runs reranked Gemini rewrites twice):
+
+| Preset | Pairs FR, AR / Darija | Recall@5 | False refusals |
+|---|---|---|---|
+| defaults | 14.0 / 40.0 | 110/124 | 20 |
+| **15 candidates, 1 extra, cap 20** | 13.6 / 33.6 | 109/124 | 21 |
+| 12 candidates, cap 14 | 10.9 / 27.1 | 106/124 | 22 |
+| 10 candidates, cap 12 | 9.3 / 23.3 | 104/124 | 23 |
+
+The chosen one is the cheapest within one question of the default recall. Cutting
+candidates further saves more but loses 4 to 6 questions. Reports:
+`docs/results/eval-full-*.md`.
+
+**One rerank pass for Darija and Arabizi** (`RERANK_QUERY=msa` against `rewrites`, the
+preset above otherwise, 2 cores; see the 2-CPU estimate below):
+
+| Questions | `rewrites` (2 passes) | `msa` (1 pass) |
+|---|---|---|
+| 151 reviewed: Recall@5, MRR, false refusals | 109/124, 0.789, 21 | 109/124, 0.795, 21 |
+| 30 Darija and Arabizi, drafts included: Recall@5 | 24/26 | 22/26 |
+| Darija and Arabizi rerank, median / p90 | 8.0 s / 8.9 s | 4.0 s / 4.5 s |
+
+It costs 2 Arabizi questions, both drafts (g161 and g165 drop out of the top 5), and
+nothing on the 14 reviewed Darija questions (three move up). Reports:
+`docs/results/eval-bench-bge-*2cpu.md`, `docs/results/provisional/eval-bench-dz-*-2cpu.md`.
+
+### Local 2-CPU estimate
+
+**Local 2-CPU estimate, not measured on a 2-vCPU host.** 5 December 2026, the development
+machine (8 physical cores) with the eval process pinned to 2 physical cores (CPU affinity) and 2
+threads, the int8 bge reranker, `SPACE_MODE` preset, 151 reviewed questions and the 30
+Darija and Arabizi ones, retrieval candidates from the cache (so the query embedding is not
+timed). Rerank time per question:
+
+| Local 2-CPU estimate | Median | p90 |
+|---|---|---|
+| French and Arabic (137 reranked) | 3.2 s | 5.2 s |
+| Darija and Arabizi, `RERANK_QUERY=rewrites` (2 passes) | 8.0 s | 8.9 s |
+| Darija and Arabizi, `RERANK_QUERY=msa` (1 pass, the preset) | 4.0 s | 4.5 s |
+
+Add the query embedding (one query for French and Arabic, three for a Gemini rewrite) and,
+for Darija and Arabizi, the Gemini call (1 to 4 s when it was tried live; it falls back to
+the lexicon after `GEMINI_TIMEOUT`, 8 s). So expect roughly 4 s for a French or Arabic
+question and 6 to 9 s for a Darija or Arabizi one on 2 cores as fast as the development machine's;
+a shared vCPU or an Ampere core may be slower. Measure on the host (`LATENCY_PROBE`) before
+quoting a figure.
+
+### A smaller reranker: jina-reranker-v2-base-multilingual (benchmarked, not adopted)
+
+`jinaai/jina-reranker-v2-base-multilingual` (278M parameters against 568M), the int8 ONNX
+file its repo ships (`RERANKER_BACKEND=onnx-hub`), same settings and 2 cores as above.
+Refusals at the default threshold (0.05, tuned for bge) are not comparable, so the last row
+compares both at the threshold where each refuses 25 of the 27 no-answer questions:
+
+| Local 2-CPU estimate | bge-reranker-v2-m3 (int8) | jina-reranker-v2 (int8) |
+|---|---|---|
+| Recall@5, 151 reviewed | 109/124 | 107/124 |
+| Recall@5, 30 Darija and Arabizi | 24/26 | 22/26 |
+| MRR | 0.789 | 0.687 |
+| Citation accuracy (extractive) | 74% | 55% |
+| Rerank, French and Arabic, median / p90 | 3.2 s / 5.2 s | 1.4 s / 1.7 s |
+| Rerank, Darija and Arabizi (2 passes), median / p90 | 8.0 s / 8.9 s | 3.4 s / 3.8 s |
+| False refusals at 25/27 correct refusals | 21 (threshold 0.05) | 11 (threshold 0.15) |
+| License | Apache-2.0 | CC-BY-NC-4.0 (non-commercial) |
+
+Recall@5 is within 2 questions, and it reranks about 2.3 times faster, but it puts the
+right article first less often (MRR -0.10, citation accuracy -19 points, the answer cites
+the first article) and its license forbids commercial use. bge stays the default. The jina
+runs had less free memory on the development machine (under 2 GB) than the bge ones; that could only
+slow jina. Reports: `docs/results/eval-bench-jina-2cpu.md`,
+`docs/results/provisional/eval-bench-dz-jina-2cpu.md`.
 
 ## Measured in the container
 

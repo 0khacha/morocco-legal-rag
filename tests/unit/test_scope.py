@@ -175,3 +175,27 @@ def test_indexed_laws_are_never_blocked(scope_file: Path) -> None:
 def test_no_scope_file_keeps_the_plain_refusal(tmp_path: Path) -> None:
     missing = answer("impôt sur le revenu ?", tmp_path / "none.yaml", score=0.01)
     assert missing.refusal_kind == "not_found"
+
+
+def test_an_llm_rewrite_is_checked_too(scope_file: Path) -> None:
+    """An Arabizi question with no domain term matches through its French rewrite."""
+    darija = "ch7al khasni nkhles kol 3am 3la lkhlsa dyali?"
+    retriever = StubRetriever(
+        [chunk(Language.FR, HOURS_FR), chunk(Language.AR, HOURS_AR)], score=0.3
+    )
+    answerer = Answerer(Settings(scope_file=scope_file), retriever, MockLLM())  # type: ignore[arg-type]
+    plain = retriever.search(darija)
+    assert answerer.scope_match(darija, plain) is None
+    rewritten = retriever.search(darija)
+    rewritten.rewrite_kinds = ["llm"]
+    rewritten.rewrite_queries = [
+        "كم الضريبة على أجري؟",
+        "Combien d'impôt sur le revenu sur mon salaire ?",
+    ]
+    match = answerer.scope_match(darija, rewritten)
+    assert match is not None and match.domain.id == "fiscalite" and match.strong
+    refused = answerer.answer(darija, rewritten)
+    assert refused.refused and refused.refusal_kind == "out_of_scope"
+    # A lexicon rewrite is not checked.
+    rewritten.rewrite_kinds = ["darija"]
+    assert answerer.scope_match(darija, rewritten) is None

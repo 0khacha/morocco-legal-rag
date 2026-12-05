@@ -22,10 +22,36 @@ def manifest_digest(settings: Settings) -> str:
     return hashlib.sha256((settings.index_dir / MANIFEST).read_bytes()).hexdigest()
 
 
-def cache_key(query: str, settings: Settings, rewritten: str | None, digest: str) -> str:
-    """The key of ``query``'s candidates (``rewritten``: the rewrite searched with it)."""
+def cache_key(
+    query: str, settings: Settings, rewritten: str | None, digest: str, *, arabizi: bool = False
+) -> str:
+    """The key of ``query``'s candidates (``rewritten``: the rewrite searched with it).
+
+    ``arabizi``: the query is searched on both BM25 indexes although it is Latin script, so
+    its candidates differ from the same query's French-only ones (keys of other queries are
+    unchanged).
+    """
     parts = [query, rewritten or "", digest, str(settings.retrieve_top_n), str(settings.rrf_k)]
+    if arabizi:
+        parts.append("bm25:ar+fr")
     return hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
+
+
+def candidates_key(candidates: Candidates, settings: Settings, digest: str) -> str:
+    """The key of candidates as they were searched (their own query and rewrites).
+
+    Store under this key, not under one worked out before the search: a rewriter can give
+    another rewrite at search time (an LLM rewrite that fell back to the lexicon), and its
+    candidates must not be filed under the rewrite that was not searched.
+    """
+    rewrites = candidates.queries[1:]
+    return cache_key(
+        candidates.query,
+        settings,
+        "".join(rewrites) if rewrites else None,
+        digest,
+        arabizi=candidates.darija.is_arabizi,
+    )
 
 
 def cache_meta(settings: Settings) -> dict[str, object]:
@@ -74,6 +100,22 @@ class CandidateCache:
         else:
             self.hits += 1
         return found
+
+    def valid(self, key: str, settings: Settings, digest: str) -> bool:
+        """Whether ``key`` holds candidates whose own search gives ``key``.
+
+        An entry filed under another rewrite than the one searched (an LLM rewrite that fell
+        back to the lexicon while the key was worked out with the LLM rewrite) is not valid.
+        """
+        found = self._entries.get(key)
+        return found is not None and candidates_key(found, settings, digest) == key
+
+    def lookup(self, key: str, settings: Settings, digest: str) -> Candidates | None:
+        """Like :meth:`get`, but an entry that is not :meth:`valid` is a miss."""
+        if not self.valid(key, settings, digest):
+            self.misses += 1
+            return None
+        return self.get(key)
 
     def put(self, key: str, candidates: Candidates) -> None:
         """Store and append to the file at once, so an interrupted run keeps its work."""

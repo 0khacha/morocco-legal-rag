@@ -1,0 +1,227 @@
+# Rewrite gold: Darija and Arabizi questions with the MSA question a human would search with.
+#
+# mlrag eval-rewrite checks a rewriter's MSA rewrite of each question against msa_reference:
+#   - key legal terms kept: every key_terms entry appears in the rewrite; when key_terms is
+#     empty, at least 60 % of msa_reference's words do;
+#   - every number of msa_reference appears in the rewrite (write numbers as digits);
+#   - no number is added (one in neither the question nor the reference).
+# Pairs with an empty msa_reference are skipped.
+#
+# Fields:
+#   id:            r + 3 digits
+#   golden_id:     the golden-set entry the question comes from
+#   language:      darija | arabizi
+#   question:      the question as a user typed it
+#   msa_reference: a short, neutral legal question in Modern Standard Arabic (to fill)
+#   key_terms:     optional legal terms the rewrite must keep, e.g. ["المشغل", "مبرر مقبول"]
+schema_version: 1
+pairs:
+  - id: r001
+    golden_id: g015
+    language: darija
+    question: "مراتي غادي تولد قريب، شحال من سيمانة ديال الكونجي كيعطيها القانون؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r002
+    golden_id: g016
+    language: darija
+    question: "خرجت من الخدمة والباطرون باقي ما عطانيش شهادة العمل، شحال عندو ديال الوقت باش يعطيهالي؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r003
+    golden_id: g077
+    language: darija
+    question: "شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r004
+    golden_id: g078
+    language: darija
+    question: "أنا خدام فالشانطي والباطرون كيخلصني غير مرة فالشهر، واش هادشي قانوني؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r005
+    golden_id: g079
+    language: darija
+    question: "واش يقدر الباطرون يجريني بلا ما يسمع ليا ولا يعطيني الفرصة باش ندافع على راسي؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r006
+    golden_id: g080
+    language: darija
+    question: "تزاد ليا ولد البارح، شحال عندي ديال النهارات باش نبقى معاه؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r007
+    golden_id: g081
+    language: darija
+    question: "كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r008
+    golden_id: g082
+    language: darija
+    question: "جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r009
+    golden_id: g083
+    language: darija
+    question: "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r010
+    golden_id: g084
+    language: darija
+    question: "الباطرون كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r011
+    golden_id: g103
+    language: darija
+    question: "خدام فالجماعة كموظف، واش عندي الحق نخدم حتى فشركة خاصة فالعشية؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r012
+    golden_id: g108
+    language: darija
+    question: "بغيت نعرف شحال غادي نشد فالروتريت إلا خدمت عشرين عام فالقطاع الخاص؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r013
+    golden_id: g146
+    language: darija
+    question: "راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r014
+    golden_id: g147
+    language: darija
+    question: "مراتي بغات تطلق وأنا ما بغيتش، واش تقدر تطلق بلا رضايا؟"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r015
+    golden_id: g152
+    language: arabizi
+    question: "chhal dyal sa3at khasni nkhdem f simana 3la 7sab l9anon?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r016
+    golden_id: g153
+    language: arabizi
+    question: "wach lpatron y9der yjrini bla sbab?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r017
+    golden_id: g154
+    language: arabizi
+    question: "mrati wldat, ch7al mn simana dyal congé de maternité 3ndha?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r018
+    golden_id: g155
+    language: arabizi
+    question: "tzad liya wld lbare7, ch7al mn nhar 3ndi dyal conge?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r019
+    golden_id: g156
+    language: arabizi
+    question: "kmlt 3am f charika, ch7al 3ndi dyal conge payé?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r020
+    golden_id: g157
+    language: arabizi
+    question: "lpatron ma bghach y3tini l'attestation de travail, ch7al 3ndo dyal lw9t?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r021
+    golden_id: g158
+    language: arabizi
+    question: "khdmt des heures sup f lil mn 10 l 12, b ch7al khasshom yzidouni?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r022
+    golden_id: g159
+    language: arabizi
+    question: "bghit ndir démission mn CDI, wach khasni n3ti préavis 9bel ma nkhrj?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r023
+    golden_id: g160
+    language: arabizi
+    question: "rajli bgha yzewej 3liya mra khra, wach khasso l'accord dyali?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r024
+    golden_id: g161
+    language: arabizi
+    question: "ila tl9na, chkon li ghadi yakhod lwlad?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r025
+    golden_id: g162
+    language: arabizi
+    question: "rajli l9dim ma kaykhallasch nafa9a dyal lwlad hadi 3 chhour, chno ndir?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r026
+    golden_id: g163
+    language: arabizi
+    question: "3ndi 17 3am w bghit ntzewej, wach momkin?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r027
+    golden_id: g164
+    language: arabizi
+    question: "chi charika katsiftli des SMS publicitaires bla ma n9bel, wach 3ndhom l7a9?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r028
+    golden_id: g165
+    language: arabizi
+    question: "mat bba, kifach kayt9sem lwert bin lwlad w lbnat?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r029
+    golden_id: g166
+    language: arabizi
+    question: "ch7al ghadi nkhalas d l'impôt 3la salaire dyali ila kan 6000 dh?"
+    msa_reference: ""
+    key_terms: []
+
+  - id: r030
+    golden_id: g167
+    language: arabizi
+    question: "kifach ndir passeport l weldi li 3ndo 8 snin?"
+    msa_reference: ""
+    key_terms: []

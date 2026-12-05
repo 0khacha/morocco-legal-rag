@@ -1,0 +1,37 @@
+name: Data error in a law text
+description: An article is wrong, missing, split badly, or its metadata (dates, numbers, sources) is wrong.
+labels: [data]
+body:
+  - type: dropdown
+    id: law
+    attributes:
+      label: Law
+      options:
+        - Code du travail
+        - Code de la famille
+        - Loi 09-08 (personal data)
+        - Décret 2-09-165
+        - data/manifest.yaml (metadata)
+    validations:
+      required: true
+  - type: input
+    id: article
+    attributes:
+      label: Article and language
+      placeholder: Article 39, Arabic
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: Quote the text as the project shows it (the page, `mlrag ask -v`, or `GET /articles/{law}/{number}`), and what it should be.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source
+      description: Bulletin Officiel number and page, or a link to the official text. Corrections are applied only from an official source.
+    validations:
+      required: true

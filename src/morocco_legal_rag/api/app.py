@@ -7,9 +7,10 @@ why it is not ready, so a container's health check shows the cause.
 
 Endpoints: ``GET /health`` (alive), ``GET /ready`` (models and index loaded), ``GET /laws``
 (the indexed texts, their titles and version labels), ``POST /ask`` (an answer with its
-sources, or a refusal), ``GET /articles/{law_id}/{number}`` (an article in every indexed
-language), ``GET /queue`` (busy / waiting), and ``POST /search`` only when ``DEBUG_SEARCH``
-is true.
+sources, or a refusal), ``POST /ask/stream`` (the same, as JSON lines with progress steps),
+``GET /articles/{law_id}/{number}`` (an article in every indexed language), ``GET /queue``
+(busy / waiting), and ``POST /search`` only when ``DEBUG_SEARCH`` is true. A repeated
+question is answered from memory (``ANSWER_CACHE_SIZE``).
 
 One question is answered at a time (the models are CPU-bound and memory is the limit):
 others wait, and ``/queue`` says so. ``/ask`` is rate-limited per client IP
@@ -20,8 +21,11 @@ and timings, never the question text.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import os
+import time
+from collections import OrderedDict
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
@@ -29,9 +33,10 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from morocco_legal_rag import __version__
+from morocco_legal_rag.api.probe import probe_path, start_probe
 from morocco_legal_rag.api.ratelimit import RateLimiter
 from morocco_legal_rag.api.schemas import (
     ArticleOut,
@@ -51,6 +56,38 @@ from morocco_legal_rag.generate.llm import MockLLM
 from morocco_legal_rag.schemas import Language
 
 log = logging.getLogger(__name__)
+
+
+class AnswerCache:
+    """The last answers, by question (spaces and case folded), least recently used out."""
+
+    def __init__(self, size: int) -> None:
+        """Keep at most ``size`` answers (0: none)."""
+        self.size = size
+        self._entries: OrderedDict[str, AskResponse] = OrderedDict()
+
+    @staticmethod
+    def key(question: str) -> str:
+        """The same question typed with other spaces or case is the same key."""
+        return " ".join(question.split()).casefold()
+
+    def get(self, question: str) -> AskResponse | None:
+        """The cached answer, marked ``cached``, or None."""
+        found = self._entries.get(self.key(question))
+        if found is None:
+            return None
+        self._entries.move_to_end(self.key(question))
+        return found.model_copy(update={"question": question, "cached": True})
+
+    def put(self, question: str, answer: AskResponse) -> None:
+        """Keep ``answer``, dropping the least recently used beyond ``size``."""
+        if self.size <= 0:
+            return
+        self._entries[self.key(question)] = answer
+        self._entries.move_to_end(self.key(question))
+        while len(self._entries) > self.size:
+            self._entries.popitem(last=False)
+
 
 if TYPE_CHECKING:
     from morocco_legal_rag.index.models import Embedder, Reranker
@@ -83,6 +120,7 @@ def load_service(settings: Settings, *, fake: bool = False) -> Service:
     from morocco_legal_rag.retrieve.search import Retriever
 
     service = Service(settings.for_models(fake=fake), fake)
+    started = time.perf_counter()
     try:
         service.embedder, service.reranker = _models(service.settings, fake)
         service.retriever = Retriever.open(service.settings, service.embedder, service.reranker)
@@ -91,6 +129,7 @@ def load_service(settings: Settings, *, fake: bool = False) -> Service:
         return service
     service.answerer = Answerer(service.settings, service.retriever, MockLLM())
     service.laws = describe_laws(service)
+    log.info("service loaded in %.1f s (models and index)", time.perf_counter() - started)
     return service
 
 
@@ -147,6 +186,10 @@ def create_app(
         owned = service is None
         app.state.service = service or load_service(settings or Settings(), fake=fake)
         app.state.limiter = RateLimiter(app.state.service.settings.rate_limit_per_minute)
+        app.state.answers = AnswerCache(app.state.service.settings.answer_cache_size)
+        questions = probe_path(os.environ.get("LATENCY_PROBE", ""))
+        if questions is not None:  # a diagnostic for a Space: see api/probe.py
+            start_probe(app.state.service, questions)
         try:
             yield
         finally:
@@ -194,6 +237,8 @@ def create_app(
             "laws": [law["law_id"] for law in svc.laws],
             "chunks": len(svc.retriever.chunks),
             "fake_models": svc.fake,
+            # Darija and Arabizi questions go to Gemini (the UI then shows a privacy note).
+            "llm_rewriting": svc.settings.active_rewriter.startswith("gemini"),
         }
 
     @app.get("/laws", response_model=None)
@@ -211,9 +256,8 @@ def create_app(
         """Whether a question is being answered, and how many are waiting."""
         return QueueOut(busy=queue["busy"] > 0, waiting=queue["waiting"])
 
-    @app.post("/ask")
-    async def ask(body: AskRequest, request: Request) -> AskResponse:
-        """Answer a question with exact citations, or refuse with the reason."""
+    def check_question(body: AskRequest, request: Request) -> tuple[Service, str]:
+        """The question, stripped, after the length check and the rate limit."""
         svc = svc_or_503()
         question = body.question.strip()
         if len(question) > svc.settings.max_question_chars:
@@ -229,6 +273,20 @@ def create_app(
                 headers={"Retry-After": str(int(retry) + 1)},
             )
         assert svc.answerer is not None and svc.retriever is not None
+        return svc, question
+
+    async def answer_steps(svc: Service, question: str) -> AsyncIterator[str | AskResponse]:
+        """The progress steps ("searching", "ranking", "writing"), then the answer.
+
+        One question at a time (the lock); a repeated question is answered from the
+        answer cache at once.
+        """
+        assert svc.answerer is not None and svc.retriever is not None
+        answers: AnswerCache = app.state.answers
+        cached = answers.get(question)
+        if cached is not None:
+            yield cached
+            return
         queue["waiting"] += 1
         started = False
         try:
@@ -237,7 +295,12 @@ def create_app(
                 queue["waiting"] -= 1
                 queue["busy"] += 1
                 try:
-                    answer = await run_in_threadpool(svc.answerer.ask, question)
+                    yield "searching"
+                    found = await run_in_threadpool(svc.retriever.candidates, question)
+                    yield "ranking"
+                    result = await run_in_threadpool(svc.retriever.rerank, found)
+                    yield "writing"
+                    answer = await run_in_threadpool(svc.answerer.answer, question, result)
                 finally:
                     queue["busy"] -= 1
         finally:
@@ -252,7 +315,34 @@ def create_app(
             sorted({s.law_id for s in out.sources if s.quote}),
             sum(out.timings_ms.values()),
         )
-        return out
+        # A rewrite that fell back (Gemini down or out of quota) is not kept: the next
+        # asking may get the better answer.
+        if answer.retrieval is None or "fallback" not in answer.retrieval.rewrite_kinds:
+            answers.put(question, out)
+        yield out
+
+    @app.post("/ask")
+    async def ask(body: AskRequest, request: Request) -> AskResponse:
+        """Answer a question with exact citations, or refuse with the reason."""
+        svc, question = check_question(body, request)
+        async for item in answer_steps(svc, question):
+            if isinstance(item, AskResponse):
+                return item
+        raise HTTPException(status_code=500, detail="no answer")  # pragma: no cover
+
+    @app.post("/ask/stream")
+    async def ask_stream(body: AskRequest, request: Request) -> StreamingResponse:
+        """``/ask`` as JSON lines: ``{"step": ...}`` for each stage, then ``{"answer": ...}``."""
+        svc, question = check_question(body, request)
+
+        async def lines() -> AsyncIterator[str]:
+            async for item in answer_steps(svc, question):
+                if isinstance(item, AskResponse):
+                    yield json.dumps({"answer": item.model_dump(mode="json")}) + "\n"
+                else:
+                    yield json.dumps({"step": item}) + "\n"
+
+        return StreamingResponse(lines(), media_type="application/x-ndjson")
 
     @app.get("/articles/{law_id}/{number}")
     def article(law_id: str, number: str) -> ArticleOut:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -21,7 +23,7 @@ class ApiError(Exception):
 
 
 class ApiClient:
-    """Calls /ask, /queue, /laws and /articles."""
+    """Calls /ask, /queue, /laws, /ready and /articles."""
 
     def __init__(self, base_url: str, transport: httpx.BaseTransport | None = None) -> None:
         """``transport`` replaces the network in tests."""
@@ -33,13 +35,18 @@ class ApiClient:
         except httpx.HTTPError as error:
             raise ApiError(0, str(error)) from error
         if response.status_code >= 400:
-            try:
-                detail = str(response.json().get("detail", response.text))
-            except ValueError:
-                detail = response.text
-            retry = response.headers.get("Retry-After")
-            raise ApiError(response.status_code, detail, int(retry) if retry else None)
+            self._raise(response)
         return response.json()
+
+    @staticmethod
+    def _raise(response: httpx.Response) -> None:
+        """The API's error as an :class:`ApiError`."""
+        try:
+            detail = str(response.json().get("detail", response.text))
+        except ValueError:
+            detail = response.text
+        retry = response.headers.get("Retry-After")
+        raise ApiError(response.status_code, detail, int(retry) if retry else None)
 
     def ask(self, question: str) -> dict[str, Any]:
         """An answer or a refusal."""
@@ -47,9 +54,38 @@ class ApiClient:
         assert isinstance(result, dict)
         return result
 
+    def ask_steps(self, question: str, on_step: Callable[[str], None]) -> dict[str, Any]:
+        """An answer or a refusal from ``/ask/stream``, calling ``on_step`` at each stage.
+
+        The stages are "searching", "ranking" and "writing"; a cached answer has none.
+        """
+        try:
+            with self._http.stream("POST", "/ask/stream", json={"question": question}) as response:
+                if response.status_code >= 400:
+                    response.read()
+                    self._raise(response)
+                for line in response.iter_lines():
+                    if not line:
+                        continue
+                    item = json.loads(line)
+                    if "answer" in item:
+                        answer = item["answer"]
+                        assert isinstance(answer, dict)
+                        return answer
+                    on_step(str(item.get("step", "")))
+        except httpx.HTTPError as error:
+            raise ApiError(0, str(error)) from error
+        raise ApiError(0, "the answer stream ended without an answer")
+
     def queue(self) -> dict[str, Any]:
         """``{"busy": bool, "waiting": int}``."""
         result = self._call("GET", "/queue")
+        assert isinstance(result, dict)
+        return result
+
+    def ready(self) -> dict[str, Any]:
+        """The API's readiness (``ApiError`` with status 503 while it is starting)."""
+        result = self._call("GET", "/ready")
         assert isinstance(result, dict)
         return result
 

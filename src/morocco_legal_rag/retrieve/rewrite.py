@@ -7,9 +7,13 @@ The retriever searches with both the original query and its rewrite and fuses th
 rewrite can add evidence but never hide what the original query matched.
 
 * :class:`MockRewriter` (default, key-free, deterministic): Darija terms are replaced from
-  the reviewed lexicon entries, and a long question (``min_words`` or more) is condensed to
-  its last interrogative sentence, cut after a ``:`` that introduces it.
-* :class:`GeminiRewriter`: a stub for phase 10 (an LLM rewrite); it makes no call yet.
+  the reviewed lexicon entries, Arabizi (Darija in Latin letters) becomes an MSA query
+  built from the reviewed Arabizi variants (:mod:`~morocco_legal_rag.lang.arabizi`), and a
+  long question (``min_words`` or more) is condensed to its last interrogative sentence,
+  cut after a ``:`` that introduces it.
+* :class:`~morocco_legal_rag.retrieve.llm_rewrite.GeminiRewriter` (``QUERY_REWRITER=gemini``):
+  Darija and Arabizi rewritten by Gemini into an MSA and a French query, cached on disk,
+  with this lexicon rewriter as the fallback (``gemini+lexicon`` searches both).
 """
 
 from __future__ import annotations
@@ -26,7 +30,7 @@ from morocco_legal_rag.schemas import Language
 if TYPE_CHECKING:
     from morocco_legal_rag.config import Settings
 
-RewriteKind = Literal["darija", "condensed"]
+RewriteKind = Literal["darija", "arabizi", "condensed", "llm", "fallback"]
 
 CONDENSE_MIN_WORDS = 15
 _MIN_CONDENSED_WORDS = 4
@@ -40,10 +44,27 @@ _QUESTION_MARK = re.compile(r"[?؟]")
 
 @dataclass(frozen=True)
 class Rewrite:
-    """A rewritten query and what was done to it."""
+    """A rewritten query and what was done to it.
+
+    ``text`` is the main rewrite (MSA for Darija), shown to the user as how the question
+    was understood. ``extra`` holds more queries searched with it (an LLM's French rewrite,
+    the lexicon rewrite); ``french`` is the French rewrite, shown with a French answer.
+    """
 
     text: str
     kinds: tuple[RewriteKind, ...]
+    extra: tuple[str, ...] = ()
+    french: str | None = None
+
+    @property
+    def queries(self) -> list[str]:
+        """Every rewritten query searched, main first, without duplicates."""
+        return list(dict.fromkeys(q for q in (self.text, *self.extra) if q.strip()))
+
+    @property
+    def cache_text(self) -> str:
+        """The rewritten queries as one string, for cache keys (one query: its text)."""
+        return "".join(self.queries)
 
 
 class QueryRewriter(Protocol):
@@ -106,7 +127,7 @@ class MockRewriter:
         kinds: list[RewriteKind] = []
         if darija.rewritten:
             text = darija.rewritten
-            kinds.append("darija")
+            kinds.append("arabizi" if darija.is_arabizi else "darija")
         if self.condense:
             short = condense_question(text, self.min_words)
             if short is not None:
@@ -115,37 +136,28 @@ class MockRewriter:
         return Rewrite(text, tuple(kinds)) if kinds else None
 
 
-class GeminiRewriter:
-    """Phase 10: rewrite with Gemini (Darija to MSA, a situation to its legal question).
-
-    A stub: it can be configured but makes no LLM call yet.
-    """
-
-    PROMPT = (
-        "Rewrite the user's question for searching Moroccan law texts. If it is in Darija, "
-        "translate it into one Modern Standard Arabic sentence. If it describes a situation, "
-        "reduce it to the legal question it asks, keeping every fact that matters legally. "
-        "Never answer the question. Return only the rewritten question."
-    )
-
-    @property
-    def name(self) -> str:
-        """``gemini(stub)`` until phase 10 picks the model."""
-        return "gemini(stub)"
-
-    def rewrite(self, query: str, darija: DarijaAnalysis) -> Rewrite | None:
-        """Not available before phase 10."""
-        msg = "GeminiRewriter is a phase 10 stub: query rewriting with an LLM is not wired yet"
-        raise NotImplementedError(msg)
-
-
 def make_rewriter(settings: Settings) -> QueryRewriter | None:
-    """The rewriter ``QUERY_REWRITER`` names (None for ``off``)."""
-    if settings.query_rewriter == "off":
+    """The rewriter ``QUERY_REWRITER`` names (None for ``off``; ``auto`` resolved)."""
+    mode = settings.active_rewriter
+    if mode == "off":
         return None
-    if settings.query_rewriter == "gemini":
-        return GeminiRewriter()
-    return MockRewriter(condense=settings.rewrite_condense)
+    lexicon = MockRewriter(condense=settings.rewrite_condense)
+    if not mode.startswith("gemini"):
+        return lexicon
+    from morocco_legal_rag.retrieve.llm_rewrite import GeminiRewriter, RewriteCache
+
+    assert settings.gemini_api_key is not None  # checked by Settings
+    return GeminiRewriter(
+        settings.gemini_api_key.get_secret_value(),
+        model=settings.gemini_model,
+        fallback=lexicon,
+        cache=RewriteCache(settings.rewrite_cache),
+        timeout=settings.gemini_timeout,
+        rate_limit_wait=settings.gemini_rate_limit_wait,
+        prompt=settings.rewrite_prompt,
+        with_lexicon=mode == "gemini+lexicon",
+        long_questions=settings.rewrite_llm_long_french,
+    )
 
 
 def rewrite_query(

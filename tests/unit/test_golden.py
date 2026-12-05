@@ -162,7 +162,7 @@ def test_committed_golden_batch_one_is_balanced() -> None:
     batch = golden.batch(1)
     types = [e.type for e in batch]
     assert types.count("multi_article") >= 2
-    # g020 became answerable in phase 7 (the Code de la famille is indexed): one left, g019.
+    # g020 became answerable once the Code de la famille was indexed: one left, g019.
     assert types.count("no_answer") >= 1
     assert types.count("named_article") >= 2
     assert sum(e.language == "darija" for e in batch) >= 2
@@ -182,3 +182,15 @@ def test_review_statuses() -> None:
     assert [e.id for e in golden.at_least("reviewed")] == ["g001"]
     assert [e.id for e in golden.at_least("ai-reviewed")] == ["g001", "g002"]
     assert golden.at_least("draft") == golden.runnable
+
+
+def test_at_least_filters_languages() -> None:
+    golden = GoldenSet(
+        entries=[
+            entry(id="g001", status="reviewed"),
+            entry(id="g002", language="arabizi", question="wach lpatron y9der yjrini?"),
+        ]
+    )
+    assert [e.id for e in golden.at_least("draft", ["arabizi"])] == ["g002"]
+    assert [e.id for e in golden.at_least("draft", ["fr", "arabizi"])] == ["g001", "g002"]
+    assert golden.at_least("reviewed", ["arabizi"]) == []

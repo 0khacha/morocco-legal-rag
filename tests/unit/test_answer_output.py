@@ -193,3 +193,55 @@ def test_other_answers_have_no_lawyer_line() -> None:
     for c in (marriage, labour):
         answer = Answerer(settings, StubRetriever([c], score=0.9), MockLLM()).ask("Question ?")  # type: ignore[arg-type]
         assert not answer.refused and answer.personal_note is None
+
+
+def _arabizi_retriever(french_words: list[str]) -> StubRetriever:
+    from morocco_legal_rag.lang.darija import DarijaAnalysis
+
+    retriever = StubRetriever(
+        [chunk(Language.AR, HOURS_AR)], score=0.9, corpus=[chunk(Language.FR, HOURS_FR)]
+    )
+    retriever._result.darija = DarijaAnalysis(
+        is_darija=True, is_arabizi=True, french_words=french_words
+    )
+    return retriever
+
+
+def test_arabizi_with_french_words_gets_one_french_line_after_the_msa_answer() -> None:
+    answerer = Answerer(Settings(), _arabizi_retriever(["heures"]), MockLLM())  # type: ignore[arg-type]
+    answer = answerer.ask("ch7al mn heures khasni nkhdem f simana?")
+    assert not answer.refused
+    assert answer.answer_language is Language.AR
+    assert answer.french_note is not None
+    assert answer.french_note.startswith("En français (article 184, Code du travail) : « ")
+    assert "\n" not in answer.french_note and len(answer.french_note) < 260
+    assert answer.french_note in format_answer(answer)
+
+
+def test_arabizi_without_french_words_has_no_french_line() -> None:
+    answerer = Answerer(Settings(), _arabizi_retriever([]), MockLLM())  # type: ignore[arg-type]
+    assert answerer.ask("ch7al mn sa3a khasni nkhdem f simana?").french_note is None
+    fr = Answerer(Settings(), StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9), MockLLM())  # type: ignore[arg-type]
+    assert fr.ask("Combien d'heures par semaine ?").french_note is None
+
+
+def test_a_rewritten_question_says_how_it_was_understood() -> None:
+    from morocco_legal_rag.generate.answer import understood_as
+
+    retriever = _arabizi_retriever([])
+    retriever._result.rewritten = "كم ساعة عمل في الأسبوع؟"
+    answer = Answerer(Settings(), retriever, MockLLM()).ask("ch7al mn sa3a f simana?")  # type: ignore[arg-type]
+    assert answer.understood_as == "فهمت سؤالك هكذا: كم ساعة عمل في الأسبوع؟"
+    assert answer.understood_as in format_answer(answer)
+    # A French answer shows the French rewrite when the LLM gave one.
+    result = retriever._result
+    result.rewrite_fr = "Combien d'heures de travail par semaine ?"
+    assert understood_as(result, Language.FR) == (
+        "J'ai compris votre question ainsi : Combien d'heures de travail par semaine ?"
+    )
+    result.rewritten = None
+    assert understood_as(result, Language.AR) is None
+    plain = Answerer(
+        Settings(), StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9), MockLLM()
+    )  # type: ignore[arg-type]
+    assert plain.ask("Combien d'heures par semaine ?").understood_as is None

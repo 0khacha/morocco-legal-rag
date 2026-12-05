@@ -16,7 +16,7 @@ gitignored.
 manifest: a new or changed law is re-embedded (its Qdrant points deleted by `law_id`, then
 added) and its BM25 index rebuilt; a removed law is deleted; the others are left alone. A
 change of the BM25 analyzer switches rebuilds the BM25 indexes only. Everything is
-re-embedded only for a new embedder, or with `mlrag index --full`. An index in the phase 4
+re-embedded only for a new embedder, or with `mlrag index --full`. An index in the format 1
 layout (one BM25 index per language) is converted on the next `mlrag index` without
 re-embedding; until then, searches refuse it as stale. Each law's BM25 scores come from its
 own corpus, so merged BM25 ranks are approximate across laws; fusion and the reranker
@@ -37,7 +37,8 @@ Models are pinned in `config.py`: `BAAI/bge-m3` at `5617a9f6…` and
 fp32 (checked at load). The reranker runs by default as int8 ONNX (`RERANKER_BACKEND=onnx-int8`:
 exported and quantized once into `data/models/onnx/`, then run by onnxruntime);
 `RERANKER_BACKEND=fp32` (or `--reranker-backend fp32` on `mlrag eval`) runs it in PyTorch
-fp32 instead and needs only `--extra ml`. Both use `TORCH_THREADS` CPU threads (default: physical cores, 8 on the test machine). Each command loads them once and releases
+fp32 instead and needs only `--extra ml`. `RERANKER_BACKEND=onnx-hub` loads the int8 ONNX file a
+model's Hub repo ships, to benchmark other rerankers (docs/DEPLOY.md). All use `TORCH_THREADS` CPU threads (default: physical cores, 8 on the test machine). Each command loads them once and releases
 them at the end; `mlrag samples --smoke-out …` runs the smoke set and the sample answers in
 one process.
 
@@ -72,8 +73,114 @@ against both and keeps the higher score, so a rewrite only adds evidence. `mock`
 key-free) replaces Darija terms from the reviewed lexicon entries and, with
 `REWRITE_CONDENSE` (off by default), condenses a question of 15 words or more to its last interrogative
 sentence (after a `:` that introduces it), when that keeps enough content words to stand
-alone. `gemini` is a stub for phase 10 (it raises: no LLM call yet), `off` searches the query
-as typed. A rewritten query costs a second reranking pass.
+alone. `off` searches the query as typed. Each rewritten query costs one more reranking pass.
+
+`gemini` (`retrieve/llm_rewrite.py`, needs `GEMINI_API_KEY`) sends Darija and Arabizi
+questions (and long French or Arabic ones with `REWRITE_LLM_LONG_FRENCH`) to Gemini
+(`GEMINI_MODEL`), which returns JSON `{language, msa_query, fr_query, confidence}`: a short,
+neutral legal question in MSA and in French that keeps every fact (who, durations,
+amounts), adds nothing and never answers. The original, `msa_query` and `fr_query` are all
+searched and fused (`*_rewritten`, `*_rewritten2` rankings); `gemini+lexicon` also searches
+the lexicon rewrite. Other questions keep the `mock` behaviour.
+
+**The default is `auto`**: `gemini` when `GEMINI_API_KEY` is set, `mock` otherwise (tests,
+CI, a deployment without a key). So with a key, Darija and Arabizi are rewritten by Gemini
+alone, and the lexicon only steps in when Gemini fails. On the 30 Darija and Arabizi
+questions of the golden set (provisional: the 16 Arabizi ones are drafts; reports in
+`docs/results/provisional/eval-rewriter-*.md`):
+
+| 26 answerable, 4 no-answer | Lexicon only | Gemini | Gemini + lexicon |
+|---|---|---|---|
+| Recall@5, Darija (12) | 50% | 92% | 92% |
+| Recall@5, Arabizi (14) | 71% | 100% | 100% |
+| MRR | 0.45 | 0.87 | 0.87 |
+| False refusals | 18/26 | 0/26 | 0/26 |
+| Correct refusals | 4/4 | 3/4 | 3/4 |
+| Median rerank time per question (laptop CPU during the runs, ONNX int8) | 6.7 s | 17.1 s | 22.0 s |
+
+Gemini alone and Gemini + lexicon find the same articles; the lexicon query adds nothing but
+one more reranking pass, so Gemini alone is the default. Both answer the no-answer trap
+g103 (a civil servant working for a private company), with a top score of 0.059, just over
+the refusal threshold (0.05); see [`EVAL_LOG.md`](EVAL_LOG.md).
+
+**Reranker queries** (`RERANK_QUERY`). The candidates of all the queries are fused into one
+pool; the reranker then scores the pool against some of the queries and keeps each chunk's
+best score. On the 30 questions, prompt v1:
+
+| `RERANK_QUERY` | Queries scored | Recall@5 | MRR | False refusals | Median rerank |
+|---|---|---|---|---|---|
+| `all` | typed question, MSA, French (3 passes) | 25/26 | 0.865 | 0/26 | 8.6 s |
+| **`rewrites`** (default) | MSA, French (2 passes) | 25/26 | 0.865 | 0/26 | **5.8 s** |
+| `msa` | MSA (1 pass) | 23/26 | 0.84 | 0/26 | 5.2 s\* |
+
+`rewrites` gave the same rank for every question as `all`: the typed Darija or Arabizi
+question adds nothing to the reranker once both rewrites are scored, and it costs a third of
+the time, so `rewrites` is the default (the typed question is still searched by BM25 and
+dense). `msa` lost g078 and g165, more than one question. French and Arabic questions have
+no LLM rewrite and are scored once in every mode. (\*`all` and `rewrites` were measured back
+to back; `msa` in an earlier run, under more memory pressure, where `all` took 17.1 s.)
+
+**The scope check reads the rewrite too.** Out-of-scope domain terms are written in MSA and
+French, so a Darija or Arabizi question often matches only through its LLM rewrite. The
+check now reads the typed question and the MSA and French rewrites, and keeps the strongest
+match. On the 30 questions this refuses g103 (its French rewrite says "fonctionnaire", a
+strong `fonction_publique` term) and changes nothing else: correct refusals 4/4, false
+refusals 0/26. Lexicon rewrites, only partly translated, are not checked.
+
+**Prompt v2** (`REWRITE_PROMPT=v2`) asks Gemini to keep what each party did, failed to do or
+refused, without generalising, and gives three examples (none from the golden set; one is
+close to g146). Against v1, with three reranking passes:
+
+| 26 answerable, 4 no-answer | v1 (default) | v2 |
+|---|---|---|
+| Recall@5 (Darija 12, Arabizi 14) | 25/26 (11, 14) | 25/26 (11, 14) |
+| MRR | 0.87 | 0.79 |
+| False refusals | 0/26 | 2/26 (g083, g164) |
+| Correct refusals | 3/4 | 4/4 (g103 now refused) |
+| Citation accuracy | 77% | 62% |
+
+v2's literal wording matches the law's abstract terms less well. v1 asks about "the legal
+minimum age for employing minors", the law's own words, where v2 asks about "a
+14-year-old child in a factory in summer": the right article still ranks first but every
+score falls to 0.017, under the threshold. "Legal working time per week" (v1) finds article
+184 first; "the number of legal weekly working hours" (v2) fourth. So v1 stays the default.
+
+### Known gap: g146, "refuses to pay" against "stops paying"
+
+**g146** (the ex-husband does not pay the children's support; expected articles 202 and
+198) is a known vocabulary gap, left open on purpose: it is not chased with prompts. Both
+prompts miss it:
+
+- v1 generalises: "what are the legal means to claim child support after a divorce?";
+  article 202 is not retrieved.
+- v2 keeps the fact: "the husband **refused** to provide for his children after the
+  divorce: what can be done?". BM25 now ranks article 198 (how long the father pays)
+  first, but the reranker scores it 0.024, and 202 is still not retrieved.
+- Article 202 says "**stops** paying (توقف ... عن الأداء)". A question with that verb, "what
+  if the divorced father stops paying his children's support?", ranks 202 first and 198
+  fifth.
+
+The gap is between the user's verb (refuses, does not give) and the law's (stops paying):
+faithful wording does not reach it, and the cross-encoder does not bridge it. A prompt
+written for g146 would be tuned on the evaluation set. Ways forward, if more questions show
+the same gap: a third query in the law's vocabulary, or a few verb pairs (refuse / stop, not
+give / stop paying) in the lexicon, checked on questions other than g146.
+
+- Rewrites are cached in `REWRITE_CACHE` (`data/cache/rewrites.jsonl`), keyed by the
+  question, the model and the prompt version (`REWRITE_PROMPT`), so an evaluation run twice
+  calls the API once.
+- An API error, a timeout (`GEMINI_TIMEOUT`, 8 s), a rate limit or an unusable answer falls
+  back to the lexicon rewrite, with a warning in the log; the rewrite is then marked
+  `fallback`. With `GEMINI_RATE_LIMIT_WAIT` (0 by default; 60 s in `mlrag eval` and
+  `eval-rewrite`) a rate limit (HTTP 429) or an overload (503) is first retried with
+  exponential backoff (2, 4, 8, 16 s and so on), each retry logged, so an evaluation scores
+  Gemini and not the fallback.
+- The key is sent in a header, never in a URL, a log line or the cache.
+- Tests and CI never call the API: they use `mock` or a fake HTTP call, and `conftest.py`
+  blocks the real one.
+
+When a rewrite was searched, the answer starts with how the question was understood ("J'ai
+compris votre question ainsi : …" / "فهمت سؤالك هكذا: …"; API field `understood_as`).
 
 A French hit flagged `fr_version_mismatch` brings its Arabic counterpart in just before it
 (marked "added for …"), because answers must rely on the Arabic text.
@@ -103,8 +210,8 @@ budget stand (8 Arabic and 9 French articles split).
 
 `data/eval/smoke.yaml`: 12 queries (4 French, 4 Arabic, 2 Darija, 2 with no answer in the
 corpus; two of the eight FR/AR ones name an article). `mlrag smoke` runs them with the BM25
-analyzers on and off and writes `samples/phase4_smoke.md` and `.json` (gitignored). A
-dozen queries show gross failures only; the evaluation set comes in phase 6.
+analyzers on and off and writes `samples/smoke.md` and `.json` (gitignored). A
+dozen queries show gross failures only; the evaluation set is in [EVAL.md](EVAL.md).
 
 Results (2 December 2026; BGE-M3 and bge-reranker-v2-m3 at the pinned revisions, 30
 reranked candidates, CPU: AMD Ryzen 9 270, 8 PyTorch threads). Rank = first position of
@@ -133,7 +240,7 @@ dense).
 
 - **Analyzers:** no effect on the final results here; they move Arabic BM25 ranks both ways
   (231: 21 → 5, 152: not found → 6, 143: 16 → 35). Too few queries to decide; kept on, to
-  re-check on the phase 6 set.
+  re-check on the golden set.
 - **Darija fails at every stage:** its vocabulary (السوايع, الخدمة, السيمانة, الباطرون) is not
   in the corpus and BGE-M3 does not map it to MSA (a strict `xfail` in
   `tests/integration/test_real_models.py` records this). Its top scores (0.000, 0.001) look
@@ -151,19 +258,19 @@ already loaded):
 | 0.0 / 0.2 | 0.3 / 1.3 | 112 / 133 | 0.1 / 0.1 | 10 483 / 13 159 | ~10 600 / 13 265 |
 
 Reranking 30 candidates of up to 512 tokens is about 99% of the time (about 0.35 s per
-pair on this CPU). Loading the models takes about 17.5 s (BGE-M3) and 4.5 s (reranker),
+pair on the development machine, 8 cores). Loading the models takes about 17.5 s (BGE-M3) and 4.5 s (reranker),
 once per process. Building the index took 409 s for 1,200 chunks.
 
-### Phase 5 settings (15 candidates, 256 tokens)
+### Fewer candidates and shorter pairs (15 candidates, 256 tokens)
 
-Measured on 3 December 2026 (`samples/phase5_smoke.md`, same CPU, 4 PyTorch threads):
+Measured on 3 December 2026 (`samples/smoke.md`, same CPU, 4 PyTorch threads):
 recall@5 is unchanged (final 8/10, BM25 5/10, dense 7/10 with the analyzers on; 8/10,
 4/10, 7/10 off).
 
 | | Rerank median | Rerank p90 | Per pair |
 |---|---|---|---|
-| Phase 4: 30 candidates, 512 tokens, 8 threads | 10 483 ms | - | ~0.35 s |
-| Phase 5: 15 candidates, 256 tokens, 4 threads (10 reranked queries) | 7 131 ms | 8 097 ms | ~0.48 s |
+| First settings: 30 candidates, 512 tokens, 8 threads | 10 483 ms | - | ~0.35 s |
+| 15 candidates, 256 tokens, 4 threads (10 reranked queries) | 7 131 ms | 8 097 ms | ~0.48 s |
 | Same 15 pairs, 8 threads (micro-benchmark, median of 3) | 4 342 ms | - | ~0.29 s |
 | Same 15 pairs, 4 threads (micro-benchmark, median of 3) | 7 266 ms | - | ~0.48 s |
 
@@ -172,7 +279,7 @@ that loads both models and runs the smoke set and the 7 sample answers: 4,681 Mi
 
 ### Default reranker: int8 ONNX (3 December 2026)
 
-The reranker runs as int8 ONNX by default. On the provisional phase 6 evaluation (100 draft
+The reranker runs as int8 ONNX by default. On a provisional evaluation (100 draft
 golden questions, 15 candidates, 8 threads; `docs/results/provisional/`) it keeps the fp32
 ranking quality at about half the time and memory:
 
@@ -181,7 +288,7 @@ ranking quality at about half the time and memory:
 | fp32 (PyTorch) | 88% | 0.754 | 38% | 7 064 ms | 3,210 MiB |
 | int8 ONNX (default) | 87% | 0.758 | 40% | 3 938 ms | 1,528 MiB |
 
-Smoke set with int8 (`samples/phase5_smoke.md`, 8 threads): the same ranks as fp32 for
+Smoke set with int8 (`samples/smoke.md`, 8 threads): the same ranks as fp32 for
 every query (final 8/10, BM25 5/10, dense 7/10 with the analyzers on); answered FR/AR
 queries score 0.880 or more, no-answer and Darija queries 0.004 or less; rerank median
 2 778 ms, p90 2 960 ms over 10 reranked queries. Peak memory of the smoke run: 3,168 MiB.

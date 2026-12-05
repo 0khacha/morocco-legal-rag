@@ -140,7 +140,7 @@ def test_phase_4_layout_is_converted_without_embedding(processed: Path, tmp_path
     embedder = CountingEmbedder()
     manifest, _ = _update(processed, tmp_path, embedder)
     index = tmp_path / "index"
-    # Rewrite it as a phase 4 index: one BM25 per language, one chunks.jsonl, format 1.
+    # Rewrite it as a format 1 index: one BM25 per language, one chunks.jsonl, format 1.
     chunks = [
         c for law in sorted(manifest.laws) for c in read_chunks(index / "chunks" / f"{law}.jsonl")
     ]

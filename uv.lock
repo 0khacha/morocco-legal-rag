@@ -731,6 +731,7 @@ ml = [
 ]
 onnx = [
     { name = "onnx" },
+    { name = "onnxruntime" },
     { name = "onnxscript" },
 ]
 ui = [
@@ -756,6 +757,7 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'ui'", specifier = "==0.29.0" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "onnx", marker = "extra == 'onnx'", specifier = "==1.23.2" },
+    { name = "onnxruntime", marker = "extra == 'onnx'", specifier = "==1.32.0" },
     { name = "onnxscript", marker = "extra == 'onnx'", specifier = "==0.7.2" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pydantic-settings", specifier = "==2.16.3" },

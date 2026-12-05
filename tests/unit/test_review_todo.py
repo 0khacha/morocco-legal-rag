@@ -93,5 +93,5 @@ def test_committed_review_todo_is_up_to_date() -> None:
         Lexicon.load(REPO / "data" / "lexicons" / "darija_msa.yaml"),
         (REPO / "docs" / "VERIFY.md").read_text(encoding="utf-8"),
     )
-    actual = (REPO / "REVIEW_TODO.md").read_text(encoding="utf-8")
-    assert actual == expected, "REVIEW_TODO.md is stale: run `mlrag review-todo`"
+    actual = (REPO / "docs" / "REVIEW_TODO.md").read_text(encoding="utf-8")
+    assert actual == expected, "docs/REVIEW_TODO.md is stale: run `mlrag review-todo`"

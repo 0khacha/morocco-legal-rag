@@ -1,177 +1,166 @@
 # morocco-legal-rag
 
-Retrieval-augmented question answering over Moroccan law, in French, Arabic and Darija.
-Every answer cites the exact article it relies on, or says it could not find one.
+[![CI](https://github.com/0khacha/morocco-legal-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/0khacha/morocco-legal-rag/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-> **Status: phase 8 of 10 (API, demo page, Docker).** Answers are extractive: direct
-> quotes from the official texts, chosen by retrieval, with no rephrasing by a language
-> model yet (phase 10). Claims in this README are limited to what tests or evaluation
-> numbers back up.
-
-## Principles
-
-- **No hallucinated law.** Every legal claim cites a retrieved chunk (law, number, article,
-  source). Without relevant retrieval, the system refuses.
-- **Arabic is authoritative.** French texts are translations; both are stored and linked by article.
-- **Versioned sources.** Each document records its publication date, Bulletin Officiel number,
-  amending texts and status (`in_force` / `amended` / `repealed`).
-- **Official sources only**, recorded in [`data/manifest.yaml`](data/manifest.yaml).
-  Unchecked facts are marked `TODO:verify` and tracked in [`docs/VERIFY.md`](docs/VERIFY.md).
-- **Key-free by default.** All development and tests use a mock LLM.
-
-## Roadmap
-
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Scaffold, tooling, CI | done |
-| 2 | Ingestion + manifest (Code du travail) | done |
-| 3 | Structure-aware chunking + metadata | done |
-| 4 | Hybrid index (BM25 + dense, Qdrant) + reranker | done |
-| 5 | Generation with MockLLM + citation enforcement | done |
-| 6 | Evaluation harness + golden set | done (golden set AI-reviewed, 20 human-reviewed; see REVIEW_TODO.md) |
-| 7 | More laws (law 09-08, decree 2-09-165, Code de la famille), Darija handling | done (lexicon AI-reviewed, 6 terms human-reviewed) |
-| 8 | API, UI, Docker (demo on the current 4 texts) | done |
-| 9 | Corpus expansion: Dahir des obligations et contrats, Constitution | planned |
-| 10 | Gemini integration, final evaluation | planned |
-
-## Results
-
-> Golden set: 151 questions, AI-reviewed, human spot-check 20/20 sampled, 20/20 agreement
-> (124 answerable, 27 with no answer in the texts; review in
-> [`samples/review_report.md`](samples/review_report.md)). The refusal threshold was chosen
-> on the same questions, hence the held-out figure below. Full report:
-> [`docs/results/eval-ai-reviewed.md`](docs/results/eval-ai-reviewed.md) (`mlrag eval
-> --min-status ai-reviewed`); analysis in [`RECOMMENDATIONS.md`](RECOMMENDATIONS.md).
-
-| Measure | Value |
-|---|---|
-| Recall@5 (expected article in the top 5), hybrid + rerank | 83% (Arabic 88%, French 89%, Darija 33%) |
-| Correct refusals (no-answer questions refused), held out | **82-89%** (93% on the questions the threshold was chosen on) |
-| False refusals (answerable questions refused) | 25% (Arabic 9%, French 27%, Darija 92%) |
-| Citation accuracy (cited article is an expected one) | 75% |
-| Key-fact coverage (expected facts found in the quote; a lexical proxy) | 47% |
-| Latency per question, in the container (16 CPUs, warm; not yet measured on a 2-vCPU Space) | median 1.9 s, p90 2.1 s |
-| Memory of the API container | about 2.0 GiB (models and index loaded, after 38 questions) |
-
-The held-out range comes from leave-one-out (89%) and 50/50 splits (82% on average): expect
-that, not 93%, on new no-answer questions. Darija stays weak: only human-reviewed lexicon
-terms rewrite queries, and 6 of 64 are.
-
-## Demo
-
-A FastAPI service and a Streamlit page (French or Arabic labels; Arabic shown right to left).
-Each source opens the full article in Arabic and French side by side.
+**Ask a question about Moroccan law in French, Arabic or Darija; get the exact article that
+answers it, quoted and cited, or an honest "not found".**
 
 ![Demo: a French and an Arabic question, an article opened in both languages, the Arabic labels](docs/demo.gif)
 
-```bash
-uv sync --extra ml --extra onnx --extra api --extra ui
-uv run mlrag index            # once: builds the index from data/processed
-uv run mlrag serve            # API on http://127.0.0.1:8010 (docs at /docs)
-uv run mlrag ui               # page on http://127.0.0.1:8510
+## Key features
+
+- **Cited or refused.** Every answer quotes a retrieved article, and each quote is checked
+  against the article's text; low-confidence and out-of-scope questions are refused.
+- **Bilingual, Arabic first.** Official Arabic and French texts are paired article by
+  article; Arabic is authoritative, and outdated French translations are flagged.
+- **Darija and Arabizi.** Questions in Moroccan Arabic (Arabic or Latin script) are
+  rewritten into legal MSA and French by Gemini, with a human-reviewed lexicon as fallback.
+- **Hybrid retrieval.** BM25 per law and language plus BGE-M3 dense vectors, fused, then
+  reranked by bge-reranker-v2-m3 in int8 ONNX; named articles ("article 39") are looked up
+  directly.
+- **Measured.** A 167-question golden set and `mlrag eval`: recall, MRR, refusal rates,
+  citation accuracy, per language and per law, with every report committed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Offline
+        A[Official PDFs<br/>AR + FR] --> B[Ingest<br/>text order, OCR,<br/>AR/FR pairing]
+        B --> C[Chunk<br/>by article and alinéa]
+        C --> D[(Hybrid index<br/>BM25 + BGE-M3 in Qdrant)]
+    end
+    subgraph Query
+        Q[Question<br/>FR / AR / Darija] --> R[Darija rewrite<br/>Gemini or lexicon]
+        R --> S[Search<br/>BM25 + dense, RRF]
+        D --> S
+        S --> T[Rerank<br/>bge-reranker-v2-m3 int8]
+        T --> U{Score and<br/>scope check}
+        U -- below threshold --> X[Refusal]
+        U -- ok --> G[Generate<br/>quote-based answer]
+        G --> V{Citation check}
+        V -- quotes verified --> Y[Answer + sources]
+        V -- fails twice --> X
+    end
 ```
 
-The ports come from `API_PORT` and `UI_PORT` in `.env` (defaults 8010 and 8510).
-Or with Docker: `docker compose up --build` (same host ports). The image also runs
-as a Hugging Face Space. See [`docs/DEPLOY.md`](docs/DEPLOY.md).
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). All documentation:
+[docs/](docs/README.md).
 
-API: `POST /ask` (answer with sources, or a refusal with its reason), `GET /articles/{law}/{number}`,
-`GET /laws`, `GET /queue`, `GET /health`, `GET /ready`. One question is answered at a
-time; `/ask` allows 10 questions per minute per IP. `POST /search` (retrieval only) exists
-only with `DEBUG_SEARCH=true`.
+## Results
+
+**AI-reviewed golden set:** 151 questions (124 answerable, 27 with no answer in the texts).
+An AI reviewer checked every question against its articles; a human checked a sample of 20,
+with 20/20 agreement ([review](docs/results/review_report.md)). Default settings, extractive
+MockLLM answers. Report: [eval-full-default.md](docs/results/eval-full-default.md).
+
+| Measure | Overall (n=124) | French (n=56) | Arabic (n=56) | Darija (n=12) |
+|---|---|---|---|---|
+| Recall@5 (expected article in the top 5) | 89% (110/124) | 89% | 88% | 92% |
+| MRR | 0.794 | 0.799 | 0.780 | 0.833 |
+| False refusals (answerable questions refused) | 16% | 27% | 9% | 0% |
+| Correct refusals (no-answer questions refused), held out | 82-89% | | | |
+| Citation accuracy (cited article is an expected one) | 74% | | | |
+
+n counts answerable questions; correct refusals are measured on the 27 no-answer ones.
+The refusal threshold was tuned on these questions (93% correct refusals there); the
+held-out range comes from leave-one-out and 50/50 splits. The Darija column uses the Gemini
+rewriter (the default when `GEMINI_API_KEY` is set).
+
+**Provisional, Darija and Arabizi:** 30 questions, 14 Darija (reviewed) and 16 Arabizi
+(drafts, not yet reviewed). Too few for more than a direction.
+
+| 26 answerable questions | Lexicon only | Gemini rewrite (default) |
+|---|---|---|
+| Recall@5, Darija / Arabizi | 50% / 71% | 92% / 100% |
+| False refusals | 18/26 | 0/26 |
+
+**Serving:** in the API container (16 CPUs), median 1.9 s per French or Arabic question; on
+2 cores (a local estimate for free hosting), about 4 s, and 6 to 9 s for Darija. Memory about
+2 GiB. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Quickstart
 
-Requires [uv](https://docs.astral.sh/uv/). uv installs the pinned Python 3.12 itself.
-
-### System requirements
-
-- **Tesseract OCR 5** with the Arabic (`ara`) and French (`fra`) language data. It is only
-  used for PDF pages that have no text layer; the current corpus needs none. Without it,
-  ingesting a scanned page fails with a clear error, and the OCR tests are skipped.
-  - Windows: install from [UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki),
-    then put `ara.traineddata` and `fra.traineddata` from
-    [tessdata](https://github.com/tesseract-ocr/tessdata) in its `tessdata` folder.
-  - Debian/Ubuntu: `sudo apt install tesseract-ocr tesseract-ocr-ara tesseract-ocr-fra`
-  - macOS: `brew install tesseract tesseract-lang`
-  - Check with `tesseract --list-langs`. If the binary is not on `PATH` (or in
-    `C:\Program Files\Tesseract-OCR`), set `TESSERACT_CMD` to its full path.
+Requires [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and, for the demo,
+Docker. The source PDFs are not in the repository: `mlrag fetch` downloads them from the
+official URLs in [`data/manifest.yaml`](data/manifest.yaml) and checks their SHA-256.
 
 ```bash
-uv sync --frozen            # add --extra ml --extra onnx for the models (CPU PyTorch, ~1 GB),
-                            # --extra api --extra ui for the demo
-uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
-cp .env.example .env    # optional; defaults work without it
+git clone https://github.com/0khacha/morocco-legal-rag && cd morocco-legal-rag
+uv sync --frozen --extra ml --extra onnx --extra api --extra ui
+uv run mlrag fetch          # the official PDFs into data/raw/, checksums verified
+uv run mlrag ingest && uv run mlrag chunk && uv run mlrag index   # builds data/index, data/qdrant
+
+# run with uv
+uv run mlrag ask "Quelle est la durée de la période d'essai ?"
+uv run mlrag serve          # API on http://127.0.0.1:8010 (docs at /docs)
+uv run mlrag ui             # page on http://127.0.0.1:8510
+
+# or with docker compose (mounts ./data)
+docker compose up --build   # API on :8010, page on :8510
 ```
 
-## Tasks
+Optional: set `GEMINI_API_KEY` in `.env` (see [`.env.example`](.env.example)) for Gemini
+rewriting of Darija questions; without it, the reviewed lexicon is used. Development:
+`uv sync`, then `make check` (see [CONTRIBUTING.md](CONTRIBUTING.md)); tests use fake models
+and need neither the PDFs nor a key.
 
-Every task has a `make` target and an equivalent `uv` command, so nothing depends on make
-(useful on Windows).
-
-| Task | make | Without make |
-|---|---|---|
-| Install | `make install` | `uv sync --frozen --extra api --extra ui`, then `uv run pre-commit install --hook-type pre-commit --hook-type commit-msg` |
-| Lint | `make lint` | `uv run ruff check .` and `uv run ruff format --check .` |
-| Format | `make format` | `uv run ruff check --fix .` and `uv run ruff format .` |
-| Type-check | `make typecheck` | `uv run mypy` |
-| Test | `make test` | `uv run pytest --cov --cov-report=term-missing` |
-| All checks | `make check` | lint, then type-check, then test |
-| Pre-commit | `make precommit` | `uv run pre-commit run --all-files` |
-| Ingest | `make ingest` | `uv run python -m morocco_legal_rag.cli ingest` (`--law`, `--dry-run`, `--preview 1,6`) |
-| Chunk | `make chunk` | `uv run python -m morocco_legal_rag.cli chunk` (`--law`, `--budget 250`, `--preview 39`) |
-| Index | `make index` | `uv run python -m morocco_legal_rag.cli index` (`--fake`: no model) |
-| Search | | `uv run python -m morocco_legal_rag.cli search "…"` (`--verbose`, `--top-k`, `--candidates`) |
-| Smoke set | `make smoke` | `uv run python -m morocco_legal_rag.cli smoke` (writes `samples/phase5_smoke.md`) |
-| Ask | | `uv run python -m morocco_legal_rag.cli ask "…"` (`--verbose`, `--fault MODE`, `--out FILE`, `--fake`) |
-| Samples | `make samples` | `uv run python -m morocco_legal_rag.cli samples --smoke-out samples/phase5_smoke.md` (sample answers + smoke set, one process) |
-| Evaluate | `make eval` | `uv run python -m morocco_legal_rag.cli eval` |
-| Serve API | `make serve` | `uv run python -m morocco_legal_rag.cli serve` (`--host`, `--port`, `--fake`) |
-| Demo page | `make ui` | `uv run python -m morocco_legal_rag.cli ui` (`--api-url`, `--port`) |
-| Download models | | `uv run python -m morocco_legal_rag.cli warmup` (containers, Spaces) |
-
-`ingest` reads the PDFs listed in `data/manifest.yaml` from `data/raw/` (not committed: download
-them from the `source_url` of each entry) and writes `data/processed/`; `chunk` then reads `articles.jsonl` and writes `chunks.jsonl`
-(see `docs/DATA.md`); `index` builds `data/index/` and `data/qdrant/` from the chunks (see
-`docs/RETRIEVAL.md`); `ask` answers with checked citations (see `docs/GENERATION.md`).
-`chunk`, `index`, `search`, `smoke` and `ask` use BGE-M3 and
-bge-reranker-v2-m3, downloaded once at pinned revisions, and need
-`uv sync --extra ml --extra onnx` (the reranker runs as int8 ONNX by default;
-`RERANKER_BACKEND=fp32` uses PyTorch and needs only `--extra ml`).
-Tests that need the PDFs are skipped when they are missing; tests that need the models are
-marked `slow` and run with `uv run pytest -m slow`. `--fake` commands use separate
-`data/index-fake/` and `data/qdrant-fake/` directories and never touch the real index;
-`TORCH_THREADS` (default: the number of physical cores) sets the CPU threads of the models.
-
-`LLM_PROVIDER=gemini` exits with code 2 and a "not implemented yet" message (phase 10).
-
-## Repository layout
+## Project structure
 
 ```
-data/          raw/ (gitignored sources) · processed/ · index/ · eval/ · manifest.yaml
 src/morocco_legal_rag/
-  ingest/      PDF → text, OCR fallback, AR/FR normalisation
-  chunking/    Livre > Titre > Chapitre > Article chunks
-  index/       BM25 + dense embeddings in local Qdrant
-  retrieve/    RRF fusion + cross-encoder reranking
-  generate/    LLM interface, prompts, citation enforcement
-  lang/        language detection, Darija query rewriting
-  api/         FastAPI service
-  ui/          Streamlit demo page (a client of the API)
-eval/          golden set and metrics
-tests/         pytest suite
-docker/        container entrypoint (Dockerfile and docker-compose.yml at the root)
-scripts/space/ index archive for the Docker build / Hugging Face Space
-docs/          ARCHITECTURE · DATA · RETRIEVAL · EVAL · VERIFY · DEPLOY
+├── ingest/       PDF text in logical order, OCR fallback, articles, AR/FR alignment
+├── chunking/     article and alinéa chunks, token cap, report
+├── index/        BM25 analyzers, BGE-M3 embedder, rerankers, hybrid index store
+├── retrieve/     hybrid search, law resolution, Darija/Arabizi query rewriting, caches
+├── lang/         script detection, Darija lexicon, Arabizi spellings
+├── generate/     prompt, MockLLM, citation enforcement, scope check
+├── evaluation/   golden set, eval harness, review checklist
+├── api/          FastAPI service, rate limit, latency probe
+├── ui/           Streamlit page (French / Arabic)
+└── cli.py        the `mlrag` commands
+data/             manifest, parse profiles, lexicon, scope list, golden set (sources and indexes gitignored)
+docs/             design docs, deployment guides, evaluation reports (docs/results/)
+tests/            unit and integration tests, fixture PDFs
+docker/, Dockerfile, docker-compose.yml
 ```
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the design.
+## Limitations
 
-## Disclaimer
+- **Small corpus.** Four texts: Code du travail, Code de la famille, law 09-08 and decree
+  2-09-165. The DOC and the Constitution are not ingested; questions about them are refused.
+- **French false refusals (27%).** In 12 of the 15, the right article is in the top 5 but
+  the reranker scores it below the refusal threshold; 3 retrieve the wrong article.
+- **Older French versions.** The French texts predate the consolidated Arabic ones (Code du
+  travail: 2011 against 2026); articles whose versions differ are flagged.
+- **Darija and Arabizi are thinly evaluated.** 12 reviewed Darija questions; the 16 Arabizi
+  questions are unreviewed drafts. Darija relies on Gemini (on the free tier, Google may use
+  the questions) or a 64-term lexicon.
+- **Extractive answers.** Answers quote articles; no model rephrases them yet, and key-fact
+  coverage is a lexical proxy, not a faithfulness judge.
+- **No live demo.** Free Docker hosting on Hugging Face ended; a free Oracle Cloud guide is
+  written but not deployed.
 
-This project is not legal advice. Answers come from a limited set of indexed texts that
-may be outdated. Check the official texts, or consult a qualified professional.
+## Roadmap
+
+- Ingest the Dahir des Obligations et Contrats and the Constitution
+- Review the Arabizi golden questions and fill the rewrite references
+- Close the "refuses to pay" / "stops paying" vocabulary gap (g146) without tuning on it
+- Deploy the demo on Oracle Cloud Always Free
+- Answers written by an LLM, checked by the citation enforcer and an LLM judge
+
+Released versions: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The legal texts belong to their official publishers and are not
+redistributed here.
+
+## Not legal advice
+
+This is a research and portfolio project. Answers can be wrong or out of date, and laws
+change. Check the official text and consult a lawyer (or an adoul for family matters)
+before acting on anything it says.

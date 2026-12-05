@@ -221,7 +221,7 @@ def write_preview(articles: list[Article], numbers: list[str], path: Path) -> No
     by_number = {a.article_number: a for a in articles}
     flagged = [a.article_number for a in articles if a.fr_version_mismatch]
     out = [
-        "# Phase 2 check: parsed articles",
+        "# Ingest preview: parsed articles",
         "",
         f"{len(articles)} articles aligned; {len(flagged)} flagged `fr_version_mismatch`: "
         + ", ".join(flagged),

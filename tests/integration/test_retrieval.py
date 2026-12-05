@@ -18,7 +18,7 @@ from typer.testing import CliRunner
 from morocco_legal_rag.chunking.build import build_chunks, write_chunks
 from morocco_legal_rag.cli import app
 from morocco_legal_rag.config import Settings
-from morocco_legal_rag.index.models import HashEmbedder, OverlapReranker
+from morocco_legal_rag.index.models import HashEmbedder, OverlapReranker, Vectors
 from morocco_legal_rag.index.store import (
     IndexUnavailableError,
     build_index,
@@ -203,7 +203,7 @@ def test_stale_french_hit_brings_its_arabic_counterpart(retriever: Retriever) ->
 
 def test_verbose_format_shows_stages_and_ranks(retriever: Retriever) -> None:
     text = format_result(retriever.search("المادة 39"), verbose=True)
-    assert "latency (ms): lookup" in text
+    assert "latency (ms): rewrite" in text
     assert "rerank" in text
     assert "[lookup]" in text
 
@@ -372,6 +372,70 @@ def test_darija_query_is_searched_as_typed_and_rewritten(data_dir: Path, tmp_pat
     text = format_result(result, verbose=True)
     assert "is_darija: True" in text
     assert "rewritten query: شحال ديال الساعات" in text
+
+
+ARABIZI_HOURS = "chhal dyal sa3at dyal lkhedma f simana?"
+
+
+def test_arabizi_query_is_rewritten_to_msa_and_searched_on_both_indexes(
+    data_dir: Path, tmp_path: Path
+) -> None:
+    path = tmp_path / "lexicon.yaml"
+    entries = [
+        {
+            "darija": "شحال",
+            "msa": "كم",
+            "fr": "combien",
+            "status": "reviewed",
+            "arabizi": ["chhal"],
+            "arabizi_status": "reviewed",
+        },
+        {
+            "darija": "السوايع",
+            "msa": "الساعات",
+            "fr": "heures",
+            "status": "reviewed",
+            "arabizi": ["sa3at"],
+            "arabizi_status": "reviewed",
+        },
+        {
+            "darija": "الخدمة",
+            "msa": "الشغل",
+            "fr": "travail",
+            "status": "reviewed",
+            "arabizi": ["khedma"],
+            "arabizi_status": "reviewed",
+        },
+        {
+            "darija": "السيمانة",
+            "msa": "الأسبوع",
+            "fr": "semaine",
+            "status": "reviewed",
+            "arabizi": ["simana"],
+            "arabizi_status": "unreviewed",
+        },
+    ]
+    path.write_text(
+        yaml.safe_dump({"schema_version": 1, "entries": entries}, allow_unicode=True),
+        encoding="utf-8",
+    )
+    retriever = Retriever.open(
+        _settings(data_dir, darija_lexicon=path), HashEmbedder(), CountingReranker()
+    )
+    try:
+        result = retriever.search(ARABIZI_HOURS)
+        french = retriever.search("Combien d'heures par semaine pour le travail ?")
+    finally:
+        retriever.close()
+    assert result.script == "fr"
+    assert result.darija.is_arabizi and result.darija.is_darija
+    # Reviewed variants become MSA; "simana" is unreviewed and stays; markers are dropped.
+    assert result.rewritten == "كم الساعات الشغل simana"
+    assert result.rewrite_kinds == ["arabizi"]
+    assert {"bm25_ar", "bm25_fr", "bm25_ar_rewritten", "bm25_fr_rewritten"} <= set(result.rankings)
+    assert "is_arabizi: True" in format_result(result, verbose=True)
+    assert not french.darija.is_arabizi
+    assert sorted(k for k in french.rankings if k.startswith("bm25")) == ["bm25_fr"]
 
 
 def test_unreviewed_lexicon_detects_but_does_not_rewrite(data_dir: Path, tmp_path: Path) -> None:
@@ -664,6 +728,20 @@ def test_cli_eval_needs_reviewed_entries_or_drafts(
     assert len(ai_saved["rows"]) == 2
     result = runner.invoke(app, [*EVAL, "--fake", "--golden", str(golden), "--min-status", "x"])
     assert result.exit_code == 2
+    # --language keeps only those questions; an unknown language is refused.
+    only = tmp_path / "results-only"
+    result = runner.invoke(
+        app, [*args, "--language", "fr", "--out-dir", str(only), "--label", "fr"]
+    )
+    assert result.exit_code == 0, result.output
+    only_saved = json.loads((only / "eval-fr.json").read_text(encoding="utf-8"))
+    assert only_saved["languages"] == ["fr"]
+    assert len(only_saved["rows"]) == 2
+    assert "only fr questions." in (only / "eval-fr.md").read_text(encoding="utf-8")
+    result = runner.invoke(app, [*args, "--language", "arabizi", "--out-dir", str(only)])
+    assert result.exit_code == 1  # no arabizi question in this golden set
+    result = runner.invoke(app, [*args, "--language", "klingon"])
+    assert result.exit_code == 2
     assert set(saved["summary"]["threshold_sweep"][0]["by_language"]) == {"fr"}
     assert "By language (correct refusal / false refusal" in text
 
@@ -894,3 +972,141 @@ def test_each_ranking_top_reaches_the_reranker_with_pool_extra(data_dir: Path) -
     tops = {c for name, r in wide.rankings.items() if name != "fused" for c in r[:2]}
     assert tops <= set(wide.candidate_scores)
     assert set(narrow.candidate_scores) <= set(wide.candidate_scores)
+
+
+def test_every_rewritten_query_is_searched_and_scored(data_dir: Path) -> None:
+    from morocco_legal_rag.retrieve.rewrite import Rewrite
+
+    class TwoQueries:
+        name = "two-queries"
+
+        def rewrite(self, query: str, darija: object) -> Rewrite:
+            return Rewrite(
+                "الفصل دون مبرر مقبول",
+                ("llm",),
+                extra=("licenciement sans motif valable",),
+                french="licenciement sans motif valable",
+            )
+
+    class Recording(CountingReranker):
+        def __init__(self) -> None:
+            super().__init__()
+            self.queries: list[str] = []
+
+        def score(self, query: str, texts: list[str]) -> list[float]:
+            self.queries.append(query)
+            return super().score(query, texts)
+
+    reranker = Recording()
+    retriever = Retriever.open(_settings(data_dir, rerank_query="all"), HashEmbedder(), reranker)
+    retriever.rewriter = TwoQueries()  # type: ignore[assignment]
+    try:
+        result = retriever.search("wach lpatron y9der yjrini?")
+    finally:
+        retriever.close()
+    assert {"dense", "dense_rewritten", "dense_rewritten2"} <= set(result.rankings)
+    assert {"bm25_ar_rewritten", "bm25_fr_rewritten2"} <= set(result.rankings)
+    assert reranker.queries == [
+        "wach lpatron y9der yjrini?",
+        "الفصل دون مبرر مقبول",
+        "licenciement sans motif valable",
+    ]
+    assert result.rewrite_queries == ["الفصل دون مبرر مقبول", "licenciement sans motif valable"]
+    assert result.rewrite_fr == "licenciement sans motif valable"
+    assert "also searched: licenciement sans motif valable" in format_result(result, verbose=True)
+    # RERANK_QUERY=msa: the same fused candidates, scored once, against the MSA rewrite.
+    once = Recording()
+    single = Retriever.open(_settings(data_dir, rerank_query="msa"), HashEmbedder(), once)
+    single.rewriter = TwoQueries()  # type: ignore[assignment]
+    try:
+        found = single.candidates("wach lpatron y9der yjrini?")
+        msa = single.rerank(found)
+    finally:
+        single.close()
+    assert once.queries == ["الفصل دون مبرر مقبول"]
+    assert set(msa.candidate_scores) == set(result.candidate_scores)
+    # RERANK_QUERY=rewrites: the MSA and French rewrites, not the typed question.
+    twice = Recording()
+    two = Retriever.open(_settings(data_dir, rerank_query="rewrites"), HashEmbedder(), twice)
+    two.rewriter = TwoQueries()  # type: ignore[assignment]
+    try:
+        two.rerank(two.candidates("wach lpatron y9der yjrini?"))
+    finally:
+        two.close()
+    assert twice.queries == ["الفصل دون مبرر مقبول", "licenciement sans motif valable"]
+
+
+def test_candidates_filed_under_another_rewrite_are_not_reused(
+    retriever: Retriever, tmp_path: Path
+) -> None:
+    from dataclasses import replace
+
+    from morocco_legal_rag.retrieve.cache import CandidateCache, cache_key, candidates_key
+
+    settings, digest = retriever.settings, "d"
+    query = "durée du travail par semaine"
+    found = retriever.candidates(query)
+    cache = CandidateCache(tmp_path / "c.jsonl")
+    # Filed under its own search: valid, and its key is the one worked out from the rewrite.
+    cache.put(candidates_key(found, settings, digest), found)
+    assert candidates_key(found, settings, digest) == cache_key(query, settings, None, digest)
+    assert cache.lookup(cache_key(query, settings, None, digest), settings, digest) is found
+    # An LLM rewrite fell back at search time, but the key used the LLM rewrite: a miss.
+    llm_key = cache_key(query, settings, "durée hebdomadaire\x1eweekly hours", digest)
+    cache.put(llm_key, found)
+    assert not cache.valid(llm_key, settings, digest)
+    assert cache.lookup(llm_key, settings, digest) is None
+    searched = replace(found, rewrite_queries=["durée hebdomadaire", "weekly hours"])
+    assert candidates_key(searched, settings, digest) == llm_key
+
+
+def test_the_pool_cap_limits_the_reranked_chunks(data_dir: Path) -> None:
+    capped = Retriever.open(
+        _settings(data_dir, rerank_candidates=10, rerank_pool_extra=3, rerank_pool_max=4),
+        HashEmbedder(),
+        CountingReranker(),
+    )
+    try:
+        result = capped.search("durée du travail par semaine")
+    finally:
+        capped.close()
+    assert len(result.candidate_scores) == 4
+
+
+class CountingEmbedder(HashEmbedder):
+    """Counts the texts it embeds."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.texts: list[str] = []
+
+    def encode(self, texts: list[str]) -> Vectors:
+        self.texts += texts
+        return super().encode(texts)
+
+
+def test_query_embeddings_are_cached(data_dir: Path) -> None:
+    embedder = CountingEmbedder()
+    cached = Retriever.open(
+        _settings(data_dir, embedding_cache_size=8), embedder, CountingReranker()
+    )
+    try:
+        first = cached.search("durée du travail par semaine")
+        again = cached.search("durée du travail par semaine")
+    finally:
+        cached.close()
+    assert embedder.texts == ["durée du travail par semaine"]  # embedded once
+    assert [h.chunk.chunk_id for h in again.hits] == [h.chunk.chunk_id for h in first.hits]
+
+
+def test_the_embedding_cache_can_be_off(data_dir: Path) -> None:
+    embedder = CountingEmbedder()
+    uncached = Retriever.open(
+        _settings(data_dir, embedding_cache_size=0), embedder, CountingReranker()
+    )
+    try:
+        uncached.search("durée du travail")
+        uncached.search("durée du travail")
+    finally:
+        uncached.close()
+    assert embedder.texts == ["durée du travail", "durée du travail"]

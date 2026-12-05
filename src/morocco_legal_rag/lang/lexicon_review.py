@@ -14,6 +14,15 @@ so that a sheet older than the file is refused rather than applied to the wrong 
 - ``delete``: the entry is removed.
 - empty: the entry is left as it is.
 
+An **Arabizi sheet** (``samples/arabizi_review.csv``) reviews the Latin-letter spellings
+instead; it has an ``arabizi`` column (the variants, separated by ``,``) and the decisions
+apply to the variants only, never to the term:
+
+- ``ok``: ``arabizi_status`` becomes ``reviewed`` (the variants now rewrite queries).
+- ``fix``: ``my_fix`` is the complete new list of variants (``khedma, khdma, lkhedma``),
+  then ``reviewed``.
+- ``delete``: the term keeps no variants.
+
 The lexicon file is edited line by line, so its comments and sections stay as they are.
 """
 
@@ -31,6 +40,16 @@ import yaml
 from morocco_legal_rag.lang.darija import Lexicon, LexiconEntry
 
 COLUMNS = ["id", "darija", "msa", "fr", "example_question", "ai_note", "my_decision", "my_fix"]
+ARABIZI_COLUMNS = [
+    "id",
+    "darija",
+    "msa",
+    "arabizi",
+    "example_question",
+    "ai_note",
+    "my_decision",
+    "my_fix",
+]
 DECISIONS = {"ok", "fix", "delete", ""}
 FIX_FIELDS = ("darija", "msa", "fr")
 _ENTRY_LINE = re.compile(r'^  - \{darija: ("(?:[^"\\]|\\.)*")')
@@ -57,6 +76,7 @@ class ImportPlan:
     changes: list[Change] = field(default_factory=list)
     unchanged: int = 0
     text: str = ""
+    arabizi: bool = False  # an Arabizi sheet: decisions apply to the variants
 
     def count(self, decision: str) -> int:
         """Changes with this decision."""
@@ -108,6 +128,30 @@ def parse_fix(fix: str) -> dict[str, str]:
     return updates
 
 
+def parse_variants(text: str) -> list[str]:
+    """An Arabizi cell as a list of variants: separated by ``,`` (or ``|``), deduplicated."""
+    variants = [v.strip().lower() for v in text.replace("|", ",").split(",")]
+    return list(dict.fromkeys(v for v in variants if v))
+
+
+def _arabizi_updates(entry: LexiconEntry, decision: str, fix: str) -> dict[str, object]:
+    """The entry fields an Arabizi-sheet decision changes."""
+    if decision == "delete":
+        return {"arabizi": [], "arabizi_status": "unreviewed"}
+    if decision == "ok":
+        return {"arabizi_status": "reviewed"}
+    variants = parse_variants(fix)
+    if not variants:
+        msg = f"bad fix {fix!r}: give the variants separated by commas"
+        raise ReviewSheetError(msg)
+    note = f"Human Arabizi fix: {', '.join(entry.arabizi)} -> {', '.join(variants)}."
+    return {
+        "arabizi": variants,
+        "arabizi_status": "reviewed",
+        "review_note": f"{entry.review_note} {note}" if entry.review_note else note,
+    }
+
+
 def render_entry(entry: LexiconEntry) -> str:
     """One lexicon line in the file's flow style."""
     fields = (
@@ -127,7 +171,7 @@ def plan_import(lexicon_path: Path, rows: list[dict[str, str]]) -> ImportPlan:
     """Check every row against the lexicon and build the new file text (nothing written)."""
     lexicon = Lexicon.load(lexicon_path)
     by_id = {entry_id(i): e for i, e in enumerate(lexicon.entries)}
-    plan = ImportPlan()
+    plan = ImportPlan(arabizi=any("arabizi" in row for row in rows))
     replace: dict[str, str | None] = {}  # darija -> new line (None: delete)
     seen: set[str] = set()
     errors: list[str] = []
@@ -150,6 +194,20 @@ def plan_import(lexicon_path: Path, rows: list[dict[str, str]]) -> ImportPlan:
         seen.add(rid)
         if not decision:
             plan.unchanged += 1
+            continue
+        if plan.arabizi:
+            if decision == "fix" and not row.get("my_fix"):
+                errors.append(f"{where}: decision fix needs my_fix")
+                continue
+            try:
+                after = entry.model_copy(
+                    update=_arabizi_updates(entry, decision, row.get("my_fix", ""))
+                )
+            except ReviewSheetError as error:
+                errors.append(f"{where}: {error}")
+                continue
+            plan.changes.append(Change(rid, decision, entry, after))
+            replace[entry.darija] = render_entry(after)
             continue
         if decision == "delete":
             plan.changes.append(Change(rid, decision, entry, None))
@@ -202,6 +260,8 @@ def plan_import(lexicon_path: Path, rows: list[dict[str, str]]) -> ImportPlan:
 
 def summary(plan: ImportPlan) -> list[str]:
     """The plan as lines to show before writing."""
+    if plan.arabizi:
+        return _arabizi_summary(plan)
     lines = [
         f"{plan.count('ok')} ok -> reviewed, {plan.count('fix')} fixed -> reviewed, "
         f"{plan.count('delete')} deleted, {plan.unchanged} left as they are",
@@ -218,6 +278,25 @@ def summary(plan: ImportPlan) -> list[str]:
             lines.append(f"  fix    {c.id} {c.before.darija}: {'; '.join(diffs)}")
         else:
             lines.append(f"  ok     {c.id} {c.before.darija} -> {c.before.msa}")
+    return lines
+
+
+def _arabizi_summary(plan: ImportPlan) -> list[str]:
+    lines = [
+        f"Arabizi variants: {plan.count('ok')} ok -> reviewed, {plan.count('fix')} fixed -> "
+        f"reviewed, {plan.count('delete')} removed, {plan.unchanged} left as they are",
+    ]
+    for c in plan.changes:
+        after = c.after.arabizi if c.after else []
+        if c.decision == "delete":
+            lines.append(f"  remove {c.id} {c.before.darija}: {', '.join(c.before.arabizi)}")
+        elif c.decision == "fix":
+            lines.append(
+                f"  fix    {c.id} {c.before.darija}: {', '.join(c.before.arabizi)} -> "
+                f"{', '.join(after)}"
+            )
+        else:
+            lines.append(f"  ok     {c.id} {c.before.darija}: {', '.join(after)}")
     return lines
 
 

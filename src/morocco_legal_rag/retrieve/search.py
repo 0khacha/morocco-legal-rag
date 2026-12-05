@@ -18,6 +18,7 @@ counterpart in just before it, since answers must rely on the Arabic text.
 from __future__ import annotations
 
 import time
+from collections import OrderedDict
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
@@ -50,7 +51,7 @@ from morocco_legal_rag.schemas import Chunk, Language
 if TYPE_CHECKING:
     from qdrant_client import QdrantClient
 
-STAGES: tuple[str, ...] = ("lookup", "bm25", "dense", "fusion", "rerank")
+STAGES: tuple[str, ...] = ("rewrite", "lookup", "bm25", "embed", "dense", "fusion", "rerank")
 
 
 @dataclass(frozen=True)
@@ -96,6 +97,10 @@ class SearchResult:
     rewritten: str | None = None
     """The rewrite searched alongside the query (see :mod:`~.rewrite`), if any."""
     rewrite_kinds: list[str] = field(default_factory=list)
+    rewrite_queries: list[str] = field(default_factory=list)
+    """Every rewritten query searched (main first); more than one with an LLM rewriter."""
+    rewrite_fr: str | None = None
+    """The French rewrite, shown with a French answer."""
     named_laws: list[str] = field(default_factory=list)
     """Laws the query names (see :mod:`~.laws`): lookup and candidates are restricted to them."""
     ambiguous_articles: dict[str, list[str]] = field(default_factory=dict)
@@ -121,6 +126,14 @@ class Candidates:
     timings_ms: dict[str, float] = field(default_factory=dict)
     rewritten: str | None = None
     rewrite_kinds: list[str] = field(default_factory=list)
+    rewrite_queries: list[str] = field(default_factory=list)
+    rewrite_fr: str | None = None
+
+    @property
+    def queries(self) -> list[str]:
+        """The original query, then every rewrite searched with it."""
+        rewrites = self.rewrite_queries or ([self.rewritten] if self.rewritten else [])
+        return [self.query, *rewrites]
 
     def to_json(self) -> dict[str, object]:
         """A plain dict for the cache file."""
@@ -149,6 +162,13 @@ def rrf_scores(rankings: list[list[str]], k: int) -> dict[str, float]:
         for rank, chunk_id in enumerate(ranking, start=1):
             scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
     return scores
+
+
+def _suffix(index: int) -> str:
+    """Ranking-name suffix of the ``index``-th query: "", "_rewritten", "_rewritten2"..."""
+    if index == 0:
+        return ""
+    return "_rewritten" if index == 1 else f"_rewritten{index}"
 
 
 def bm25_languages(script: Script) -> list[Language]:
@@ -188,6 +208,24 @@ class Retriever:
         self.lexicon = lexicon
         self.rewriter = rewriter
         self.law_aliases = law_aliases
+        self._vectors: OrderedDict[str, Any] = OrderedDict()
+
+    def encode(self, queries: list[str]) -> list[Any]:
+        """The query vectors, from the embedding cache when a query was seen recently.
+
+        Keeps ``EMBEDDING_CACHE_SIZE`` vectors, least recently used out (0: no cache).
+        """
+        size = self.settings.embedding_cache_size
+        missing = [q for q in dict.fromkeys(queries) if q not in self._vectors]
+        fresh = dict(zip(missing, self._embedder.encode(missing), strict=True)) if missing else {}
+        vectors = [fresh[q] if q in fresh else self._vectors[q] for q in queries]
+        if size > 0:
+            for query, vector in zip(queries, vectors, strict=True):
+                self._vectors[query] = vector
+                self._vectors.move_to_end(query)
+            while len(self._vectors) > size:
+                self._vectors.popitem(last=False)
+        return vectors
 
     @classmethod
     def open(
@@ -277,15 +315,30 @@ class Retriever:
         return found
 
     def _score(self, found: Candidates, chunk_ids: list[str]) -> dict[str, float]:
-        """Rerank scores, each the best against the query and its rewrite."""
+        """Rerank scores, each the best against the query and its rewrites.
+
+        An LLM rewrite's candidates (already fused from every query) are scored against
+        fewer queries with ``RERANK_QUERY=rewrites`` (its MSA and French rewrites) or
+        ``msa`` (the MSA rewrite only); ``all`` adds the question as typed.
+        """
         if not chunk_ids:
             return {}
         texts = [self.chunks[cid].embed_text for cid in chunk_ids]
-        scores = self._reranker.score(found.query, texts)
-        if found.rewritten:
-            rewritten = self._reranker.score(found.rewritten, texts)
-            scores = [max(a, b) for a, b in zip(scores, rewritten, strict=True)]
+        queries = self.rerank_queries(found)
+        scores = self._reranker.score(queries[0], texts)
+        for query in queries[1:]:
+            other = self._reranker.score(query, texts)
+            scores = [max(a, b) for a, b in zip(scores, other, strict=True)]
         return dict(zip(chunk_ids, scores, strict=True))
+
+    def rerank_queries(self, found: Candidates) -> list[str]:
+        """The queries the reranker scores ``found`` against (``RERANK_QUERY``)."""
+        mode = self.settings.rerank_query
+        if mode == "all" or "llm" not in found.rewrite_kinds or not found.rewritten:
+            return found.queries
+        if mode == "msa":
+            return [found.rewritten]
+        return found.queries[1:]
 
     def search(
         self, query: str, *, top_k: int | None = None, rerank_candidates: int | None = None
@@ -311,17 +364,20 @@ class Retriever:
         top_n = self.settings.retrieve_top_n
         timings: dict[str, float] = {}
         script = detect_script(query)
-        darija, rewrite = self.rewrite(query)
-        queries = [query] + ([rewrite.text] if rewrite else [])
+        with _timer(timings, "rewrite"):  # the Gemini call, when there is one
+            darija, rewrite = self.rewrite(query)
+        queries = [query] + (rewrite.queries if rewrite else [])
 
         with _timer(timings, "lookup"):
             refs = [r.number for r in find_article_refs(query)]
 
-        languages = bm25_languages(script)
+        # Arabizi is Latin script but Darija: its MSA rewrite needs the Arabic index, and its
+        # French words the French one, so both are searched for the query and its rewrite.
+        languages = bm25_languages("mixed" if darija.is_arabizi else script)
         rankings: dict[str, list[str]] = {}
         with _timer(timings, "bm25"):
             for index, text in enumerate(queries):
-                suffix = "_rewritten" if index else ""
+                suffix = _suffix(index)
                 for language in languages:
                     tokens = tokens_for(
                         language,
@@ -332,13 +388,14 @@ class Retriever:
                     found = self._bm25[language].search(tokens, top_n)
                     rankings[f"bm25_{language.value}{suffix}"] = [cid for cid, _ in found]
 
+        with _timer(timings, "embed"):
+            vectors = self.encode(queries)
         with _timer(timings, "dense"):
-            vectors = self._embedder.encode(queries)
             for index, vector in enumerate(vectors):
                 points = self.client.query_points(
                     COLLECTION, query=vector.tolist(), limit=top_n
                 ).points
-                name = "dense_rewritten" if index else "dense"
+                name = f"dense{_suffix(index)}"
                 rankings[name] = [str((p.payload or {})["chunk_id"]) for p in points]
 
         with _timer(timings, "fusion"):
@@ -354,6 +411,8 @@ class Retriever:
             timings_ms=timings,
             rewritten=rewrite.text if rewrite else None,
             rewrite_kinds=list(rewrite.kinds) if rewrite else [],
+            rewrite_queries=rewrite.queries if rewrite else [],
+            rewrite_fr=rewrite.french if rewrite else None,
         )
 
     def rerank(
@@ -425,6 +484,9 @@ class Retriever:
                     if cid not in candidates:
                         candidates.append(cid)
 
+        if self.settings.rerank_pool_max:
+            candidates = candidates[: self.settings.rerank_pool_max]
+
         score_of: dict[str, float] = {}
         with _timer(timings, "rerank"):
             # A named article answers the query: its chunks are returned without reranking,
@@ -449,8 +511,8 @@ class Retriever:
                 for rank, cid in enumerate(ranking, start=1):
                     bm25_ranks[cid] = min(rank, bm25_ranks.get(cid, rank))
         dense_ranks: dict[str, int] = {}
-        for name in ("dense", "dense_rewritten"):
-            for rank, cid in enumerate(rankings.get(name, []), start=1):
+        for name in [n for n in rankings if n.startswith("dense")]:
+            for rank, cid in enumerate(rankings[name], start=1):
                 dense_ranks[cid] = min(rank, dense_ranks.get(cid, rank))
 
         def hit(cid: str, *, lookup: bool = False) -> Hit:
@@ -481,6 +543,8 @@ class Retriever:
             candidate_scores=score_of,
             rewritten=found.rewritten,
             rewrite_kinds=list(found.rewrite_kinds),
+            rewrite_queries=found.queries[1:],
+            rewrite_fr=found.rewrite_fr,
             named_laws=named,
         )
 
@@ -520,8 +584,13 @@ def format_result(result: SearchResult, *, verbose: bool = False) -> str:
                 if result.article_refs and result.hits and result.hits[0].lookup
                 else ""
             ),
-            f"is_darija: {result.darija.is_darija}"
+            f"is_darija: {result.darija.is_darija}; is_arabizi: {result.darija.is_arabizi}"
             + (f"; markers: {', '.join(result.darija.markers)}" if result.darija.markers else "")
+            + (
+                f"; French words: {', '.join(result.darija.french_words)}"
+                if result.darija.french_words
+                else ""
+            )
             + (f"; lexicon terms: {', '.join(result.darija.terms)}" if result.darija.terms else "")
             + (
                 "; not rewritten as Darija (no reviewed lexicon term)"
@@ -534,6 +603,7 @@ def format_result(result: SearchResult, *, verbose: bool = False) -> str:
                 if result.rewritten
                 else "none"
             ),
+            *[f"also searched: {q}" for q in result.rewrite_queries[1:]],
             "",
         ]
     for rank, hit in enumerate(result.hits, start=1):

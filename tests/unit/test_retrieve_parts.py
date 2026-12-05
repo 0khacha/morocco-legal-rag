@@ -120,7 +120,7 @@ def test_stale_manifest_is_refused(change: dict[str, object], message: str) -> N
 
 def test_an_index_in_the_phase_4_layout_is_refused() -> None:
     old = IndexManifest(**{**_manifest().__dict__, "format": 1})
-    with pytest.raises(IndexUnavailableError, match="phase 4 layout"):
+    with pytest.raises(IndexUnavailableError, match="format 1 layout"):
         check_manifest(
             old,
             files={"code-du-travail": "a" * 64},

@@ -5,7 +5,6 @@ import pytest
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon, LexiconEntry
 from morocco_legal_rag.retrieve.rewrite import (
-    GeminiRewriter,
     MockRewriter,
     Rewrite,
     condense_question,
@@ -79,14 +78,25 @@ def test_rewrite_query_uses_reviewed_lexicon_terms() -> None:
     assert rewrite_query("شحال من ساعة فالسيمانة؟", lexicon, None)[1] is None
 
 
-def test_make_rewriter_and_the_gemini_stub() -> None:
+def test_make_rewriter() -> None:
+    from morocco_legal_rag.retrieve.llm_rewrite import GeminiRewriter
+
     assert make_rewriter(Settings()).name == "mock(no-condense)"  # type: ignore[union-attr]
     assert make_rewriter(Settings(rewrite_condense=True)).name == "mock"  # type: ignore[union-attr]
     assert make_rewriter(Settings(query_rewriter="off")) is None
-    gemini = make_rewriter(Settings(query_rewriter="gemini"))
+    gemini = make_rewriter(
+        Settings(query_rewriter="gemini+lexicon", gemini_api_key="k", rewrite_cache=None)
+    )
     assert isinstance(gemini, GeminiRewriter)
-    with pytest.raises(NotImplementedError, match="phase 10"):
-        gemini.rewrite("question", DarijaAnalysis(is_darija=False))
+    assert gemini.name == "gemini:gemini-2.5-flash:v1+lexicon"
+    with pytest.raises(ValueError, match="requires GEMINI_API_KEY"):
+        Settings(query_rewriter="gemini")
+    # auto (the default): Gemini alone with a key, the lexicon without one (tests, CI).
+    assert Settings().query_rewriter == "auto"
+    assert Settings().active_rewriter == "mock"
+    keyed = make_rewriter(Settings(gemini_api_key="k", rewrite_cache=None))
+    assert isinstance(keyed, GeminiRewriter)
+    assert keyed.name == "gemini:gemini-2.5-flash:v1"
 
 
 def test_cached_candidates_from_before_rewriting_keep_their_darija_rewrite() -> None:

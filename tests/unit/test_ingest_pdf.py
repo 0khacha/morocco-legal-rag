@@ -112,7 +112,7 @@ class TestRowText:
     def test_hamza_lam_alef_ligature_after_the_article_is_repaired(
         self, hamza: str, word: str
     ) -> None:
-        # Phase 7 check: a lam + hamza-alef ligature right after the article's alef must not
+        # Regression check: a lam + hamza-alef ligature right after the article's alef must not
         # come out as "األ" / "اإل" (alef, hamza-alef, lam).
         tail = word[3:]  # the letters after the ligature
         stream = [

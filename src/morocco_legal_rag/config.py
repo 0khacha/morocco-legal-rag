@@ -14,13 +14,33 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from morocco_legal_rag.utils.cpu import physical_cores
 
+SPACE_PRESET: dict[str, object] = {
+    "rerank_query": "msa",
+    "rerank_candidates": 15,
+    "rerank_pool_extra": 1,
+    "rerank_pool_max": 20,
+}
+"""Defaults under ``SPACE_MODE=true`` (a slow CPU: a free Space, a 2-OCPU ARM instance):
+fewer reranked chunks. A setting given explicitly (environment, ``.env``, arguments) still
+wins.
+
+15 candidates and 1 pool extra per ranking instead of 3: within one question of the default
+Recall@5 on the 151 reviewed questions (109/124 against 110/124), about 16% fewer reranked
+pairs on Gemini questions. 10 or 12 candidates lost 6 or 4 questions. The cap (20) bounds
+the worst case; the largest pool measured was 19.
+
+``rerank_query=msa``: a Gemini rewrite is reranked once (against its MSA query) instead of
+twice. On 2 cores it halves the Darija and Arabizi rerank time (median 8.0 s to 4.0 s) for
+2 of 26 answerable Darija and Arabizi questions in Recall@5 (24 to 22, drafts included; no
+change on the 14 reviewed ones). See docs/DEPLOY.md."""
+
 # Hugging Face commits, pinned for reproducible indexes.
 EMBEDDING_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # pragma: allowlist secret
 RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"  # pragma: allowlist secret
 
 LLMProvider = Literal["mock", "gemini"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
-RerankerBackend = Literal["fp32", "onnx-int8"]
+RerankerBackend = Literal["fp32", "onnx-int8", "onnx-hub"]
 
 
 class Settings(BaseSettings):
@@ -69,10 +89,42 @@ class Settings(BaseSettings):
         description="Also rerank the top N chunks of each BM25 and dense ranking (0: off). "
         "3: recall@5 81% -> 82%, false refusals 26% -> 25%, correct refusals unchanged.",
     )
+    rerank_query: Literal["all", "rewrites", "msa"] = Field(
+        default="rewrites",
+        description="What the reranker scores the candidates against when an LLM rewrote the "
+        "query (best score kept): all (the question and each rewrite: 3 passes with Gemini); "
+        "rewrites (the MSA and French rewrites, not the typed question: 2 passes); msa (the "
+        "MSA rewrite only: 1 pass). The typed question is still searched (BM25, dense) in "
+        "every mode. Lexicon rewrites always use all.",
+    )
+    rerank_pool_max: int = Field(
+        default=0,
+        ge=0,
+        description="At most this many chunks go to the reranker, pool extras included, best "
+        "fused first (0: no cap).",
+    )
+    answer_cache_size: int = Field(
+        default=256,
+        ge=0,
+        description="The API keeps the last N answers in memory and answers a repeated "
+        "question from them (0: off). Answers made with a fallback rewrite are not kept.",
+    )
+    embedding_cache_size: int = Field(
+        default=1024,
+        ge=0,
+        description="Query embeddings kept in memory by the retriever (0: off).",
+    )
+    space_mode: bool = Field(
+        default=False,
+        description="Fast defaults for a slow CPU such as a free Hugging Face Space (see "
+        "SPACE_PRESET); settings given explicitly still win. The container sets it in space "
+        "mode.",
+    )
     reranker_backend: RerankerBackend = Field(
         default="onnx-int8",
-        description="onnx-int8 (needs the ml and onnx extras; exported once, cached) or fp32 "
-        "(PyTorch). 'torch' is accepted for fp32.",
+        description="onnx-int8 (needs the ml and onnx extras; exported once, cached), fp32 "
+        "(PyTorch), or onnx-hub (the int8 ONNX file the model's Hub repo ships, for models "
+        "such as jina-reranker-v2 that cannot be exported here). 'torch' is accepted for fp32.",
     )
     rerank_max_tokens: int = Field(
         default=256, ge=32, description="Query + chunk tokens seen by the reranker."
@@ -83,7 +135,7 @@ class Settings(BaseSettings):
         ge=0.0,
         le=1.0,
         description="Refuse when the top rerank score is below this (named articles bypass it). "
-        "0.05: the lowest threshold keeping correct refusals at 90% or more (RECOMMENDATIONS.md).",
+        "0.05: the lowest threshold keeping correct refusals at 90% or more (docs/EVAL_LOG.md).",
     )
     scope_file: Path | None = Field(
         default=Path("data") / "scope" / "out_of_scope.yaml",
@@ -96,10 +148,50 @@ class Settings(BaseSettings):
         description="A strong out-of-scope match refuses only when the top rerank score is "
         "below this (a confident in-scope hit always wins).",
     )
-    query_rewriter: Literal["mock", "gemini", "off"] = Field(
-        default="mock",
-        description="Rewrite queries before retrieval (the original is searched too): mock "
-        "(reviewed Darija lexicon terms, rule-based condensing), gemini (phase 10 stub), off.",
+    query_rewriter: Literal["auto", "mock", "gemini", "gemini+lexicon", "off"] = Field(
+        default="auto",
+        description="Rewrite queries before retrieval (the original is searched too): auto "
+        "(gemini when GEMINI_API_KEY is set, mock otherwise); mock (reviewed Darija lexicon "
+        "terms, rule-based condensing); gemini (Darija and Arabizi rewritten by Gemini into "
+        "an MSA and a French query, the lexicon as fallback); gemini+lexicon (both rewrites "
+        "searched); off. See docs/RETRIEVAL.md for why gemini alone is the default.",
+    )
+
+    @property
+    def active_rewriter(self) -> str:
+        """``QUERY_REWRITER`` with ``auto`` resolved: gemini with a key, mock without."""
+        if self.query_rewriter == "auto":
+            return "gemini" if self.gemini_api_key is not None else "mock"
+        return self.query_rewriter
+
+    gemini_model: str = Field(
+        default="gemini-2.5-flash", description="Gemini model of the query rewriter."
+    )
+    gemini_timeout: float = Field(
+        default=8.0, gt=0, description="Seconds before a Gemini rewrite falls back to the lexicon."
+    )
+    gemini_rate_limit_wait: float = Field(
+        default=0.0,
+        ge=0,
+        description="Seconds a Gemini rewrite may wait in all after a rate limit (HTTP 429), "
+        "retrying with exponential backoff, before falling back to the lexicon. 0: fall back "
+        "at once (normal use). mlrag eval and eval-rewrite wait up to 60 s.",
+    )
+    rewrite_prompt: Literal["v1", "v2"] = Field(
+        default="v1",
+        description="Prompt version of the Gemini rewriter: v1 (a short, neutral legal "
+        "question) or v2 (keeps what each party did or refused, with examples; lower MRR "
+        "on the Darija and Arabizi questions, see docs/RETRIEVAL.md).",
+    )
+    rewrite_cache: Path | None = Field(
+        default=Path("data") / "cache" / "rewrites.jsonl",
+        description="LLM rewrites cached on disk (question + model + prompt version), so "
+        "evaluations are reproducible and cheap. Empty: no cache.",
+    )
+    rewrite_llm_long_french: bool = Field(
+        default=False,
+        description="Also send long French or Arabic questions (15+ words) to the LLM "
+        "rewriter, not only Darija and Arabizi.",
     )
     rewrite_condense: bool = Field(
         default=False,
@@ -125,7 +217,7 @@ class Settings(BaseSettings):
         description="CPU threads used by the embedder and reranker (default: physical cores).",
     )
 
-    # API and demo page (phase 8)
+    # API and demo page
     api_port: int = Field(
         default=8010, ge=1, le=65535, description="Port of mlrag serve and compose's API."
     )
@@ -153,10 +245,27 @@ class Settings(BaseSettings):
         """Accept the old name ``torch`` for the fp32 backend."""
         return "fp32" if isinstance(value, str) and value.lower() == "torch" else value
 
+    @model_validator(mode="before")
+    @classmethod
+    def _space_preset(cls, data: object) -> object:
+        """Under ``SPACE_MODE``, fill the settings not given explicitly from the preset."""
+        if not isinstance(data, dict):
+            return data
+        flag = data.get("space_mode")
+        if flag is True or str(flag).strip().lower() in ("1", "true", "yes", "on"):
+            data = {**SPACE_PRESET, **data}
+        return data
+
     @model_validator(mode="after")
     def _require_key_for_gemini(self) -> Self:
         if self.llm_provider == "gemini" and self.gemini_api_key is None:
             msg = "LLM_PROVIDER=gemini requires GEMINI_API_KEY to be set (see .env.example)."
+            raise ValueError(msg)
+        if self.query_rewriter.startswith("gemini") and self.gemini_api_key is None:
+            msg = (
+                f"QUERY_REWRITER={self.query_rewriter} requires GEMINI_API_KEY to be set "
+                "(see .env.example)."
+            )
             raise ValueError(msg)
         return self
 

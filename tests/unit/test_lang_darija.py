@@ -88,7 +88,7 @@ def test_golden_questions_are_detected_exactly() -> None:
     wrong = [
         e.id
         for e in golden.entries
-        if (e.language == "darija") != analyze(e.question, lx).is_darija
+        if (e.language in ("darija", "arabizi")) != analyze(e.question, lx).is_darija
     ]
     assert wrong == []
 

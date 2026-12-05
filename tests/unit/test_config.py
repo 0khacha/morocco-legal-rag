@@ -73,3 +73,25 @@ def test_env_example_lists_every_setting(repo_root: Path) -> None:
     keys = {line.split("=", 1)[0] for line in example.splitlines() if "=" in line}
     expected = {name.upper() for name in Settings.model_fields}
     assert expected <= keys
+
+
+def test_space_mode_fills_only_the_settings_not_given() -> None:
+    from morocco_legal_rag.config import SPACE_PRESET
+
+    space = Settings(space_mode=True)
+    assert {k: getattr(space, k) for k in SPACE_PRESET} == SPACE_PRESET
+    assert Settings(space_mode=True, rerank_pool_extra=3).rerank_pool_extra == 3
+    plain = Settings()
+    assert (plain.rerank_query, plain.rerank_candidates, plain.rerank_pool_max) == (
+        "rewrites",
+        15,
+        0,
+    )
+
+
+def test_space_mode_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SPACE_MODE", "true")
+    monkeypatch.setenv("RERANK_POOL_MAX", "18")
+    settings = Settings()
+    assert settings.space_mode and settings.rerank_pool_extra == 1
+    assert settings.rerank_pool_max == 18  # the environment wins over the preset

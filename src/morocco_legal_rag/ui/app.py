@@ -43,6 +43,15 @@ def indexed_laws() -> list[dict[str, Any]]:
         return []
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def llm_rewriting() -> bool:
+    """Whether the API sends Darija and Arabizi questions to Gemini (False while starting)."""
+    try:
+        return bool(client().ready().get("llm_rewriting"))
+    except ApiError:
+        return False
+
+
 def error_text(error: ApiError, ui: UiLanguage) -> str:
     """A user-facing message for an API error."""
     labels = LABELS[ui]
@@ -62,13 +71,18 @@ def ask(question: str, ui: UiLanguage) -> None:
         busy = bool(client().queue().get("busy"))
     except ApiError:
         busy = False
-    with st.spinner(labels["queued"] if busy else labels["thinking"]):
+    with st.status(labels["queued"] if busy else labels["thinking"]) as status:
+
+        def show_step(step: str) -> None:
+            status.update(label=labels.get(f"step_{step}", labels["thinking"]))
+
         try:
-            st.session_state["answer"] = client().ask(question)
+            st.session_state["answer"] = client().ask_steps(question, show_step)
             st.session_state["error"] = None
         except ApiError as error:
             st.session_state["answer"] = None
             st.session_state["error"] = error_text(error, ui)
+        status.update(state="complete")
     st.session_state["opened"] = None
 
 
@@ -100,6 +114,10 @@ def show_answer(answer: dict[str, Any], ui: UiLanguage) -> None:
     """The answer (or refusal), its warnings and its sources."""
     labels = LABELS[ui]
     direction = answer["direction"]
+    if answer.get("understood_as"):
+        st.markdown(
+            block(answer["understood_as"], direction, style="small"), unsafe_allow_html=True
+        )
     if answer["refused"] and answer["message"]:
         st.markdown(block(answer["message"], direction), unsafe_allow_html=True)
     for number, laws in answer["ambiguous_articles"].items():
@@ -117,6 +135,8 @@ def show_answer(answer: dict[str, Any], ui: UiLanguage) -> None:
             st.markdown(block(warning, direction), unsafe_allow_html=True)
     if answer["personal_note"]:
         st.markdown(block(answer["personal_note"], direction, style="note"), unsafe_allow_html=True)
+    if answer.get("french_note"):
+        st.markdown(block(answer["french_note"], "ltr", style="note"), unsafe_allow_html=True)
     if answer["sources"]:
         st.markdown(f"**{labels['sources']}**")
     laws = {law["law_id"]: law for law in indexed_laws()}
@@ -158,11 +178,12 @@ def main() -> None:
             st.sidebar.markdown(f"- {law['title_ar'] if ui == 'ar' else law['title_fr']}")
 
     st.title(labels["title"])
-    st.markdown(banner(ui), unsafe_allow_html=True)
+    st.markdown(banner(ui, privacy=llm_rewriting()), unsafe_allow_html=True)
 
     st.markdown(f"**{labels['examples']}**")
-    for column, example in zip(st.columns(3) * 2, EXAMPLES, strict=True):
-        if column.button(example, key=f"example-{EXAMPLES.index(example)}"):
+    columns = st.columns(4)
+    for number, example in enumerate(EXAMPLES):
+        if columns[number % len(columns)].button(example, key=f"example-{number}"):
             st.session_state["pending"] = example
 
     pending = st.session_state.pop("pending", None)

@@ -1,9 +1,10 @@
-"""The Code du travail must parse byte-identical across parser changes (phase 7).
+"""The Code du travail must parse byte-identical across parser changes.
 
 Compares a digest of the full ingest (every article's fields) and of the chunks (IDs and
 text hashes, with the BGE-M3 tokenizer) with ``tests/fixtures/code-du-travail/parse_digest.yaml``,
-written from the phase 6 parser. Needs the full PDFs in ``data/raw/code-du-travail/``
-(skipped otherwise); the chunk check also needs the ml extra (marked slow).
+written from the parser before the multi-law changes. Needs the full PDFs in
+``data/raw/code-du-travail/`` (skipped otherwise); the chunk check also needs the ml extra
+(marked slow).
 
 Regenerate the baseline only for an intended change:
 ``uv run python tests/integration/test_parse_regression.py --write``.

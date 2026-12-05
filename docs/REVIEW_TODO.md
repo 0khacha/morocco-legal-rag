@@ -8,6 +8,7 @@ Regenerate it after each review session.
 |---|---|---|---|
 | Golden questions | 147 of 167 | `data/eval/golden.yaml` | set `status: reviewed` (or fix the entry first) |
 | Darija lexicon entries | 0 of 64 | `data/lexicons/darija_msa.yaml` | set `status: reviewed`, or fill `samples/lexicon_review.csv` and run `mlrag lexicon-import` |
+| Arabizi variants | 0 of 64 | `data/lexicons/darija_msa.yaml` (`arabizi`) | set `arabizi_status: reviewed`, or fill `samples/arabizi_review.csv` and run `mlrag lexicon-import` |
 | Facts to verify | 17 | `docs/VERIFY.md` and `data/manifest.yaml` | fix the value, remove the row, record the source |
 
 Until the golden set is reviewed, every evaluation is provisional (`docs/results/provisional/`). Reviewed Darija entries start rewriting queries at once, and the two Darija smoke tests turn into normal tests when their terms are reviewed.

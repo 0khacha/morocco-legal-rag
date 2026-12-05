@@ -17,7 +17,9 @@ case "$mode" in
   space)
     # One container: the API on localhost, the page on the Space port. /search stays off,
     # and the client IP for the rate limit comes from the Space proxy.
-    export DEBUG_SEARCH=false TRUST_FORWARDED_FOR=true
+    # SPACE_MODE: fewer reranked chunks on the shared CPU (a Space variable can turn it off).
+    echo "entrypoint: space mode, started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    export DEBUG_SEARCH=false TRUST_FORWARDED_FOR=true SPACE_MODE="${SPACE_MODE:-true}"
     mlrag serve --host 127.0.0.1 --port 8000 &
     mlrag ui --host 0.0.0.0 --port "${PORT:-7860}" --api-url http://127.0.0.1:8000 &
     wait -n  # stop the container when either process stops

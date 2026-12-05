@@ -71,7 +71,7 @@ def test_peak_ram_is_reported() -> None:
 
 
 def test_committed_samples_cover_the_requested_kinds() -> None:
-    samples = load_samples(REPO / "data" / "eval" / "phase5_samples.yaml")
+    samples = load_samples(REPO / "data" / "eval" / "samples.yaml")
     titles = [s.title for s in samples]
     assert len(samples) == 7
     assert sum(t.startswith("French") for t in titles) == 2

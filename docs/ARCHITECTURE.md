@@ -15,32 +15,31 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 
 ## Modules
 
-| Module | Responsibility | Phase |
-|---|---|---|
-| `config` | Typed settings from env / `.env` | 1 |
-| `schemas` | `ManifestEntry`, `Manifest`, `ChunkMetadata`, `LawStatus`, `Language` | 1 |
-| `manifest` | Load and validate `data/manifest.yaml` | 1 |
-| `utils.seed` | Seed every RNG in use | 1 |
-| `cli` | One sub-command per task | 1 |
-| `ingest.pdf` | Glyph-level PDF text (logical order for Arabic), footnotes, OCR fallback | 2 |
-| `ingest.ocr` | Tesseract OCR for pages without a text layer | 2 |
-| `ingest.normalize` | `clean_text` (stored text) and `search_text` (folded copy) | 2 |
-| `ingest.articles` | Article split and Livre > Titre > Chapitre > Section hierarchy | 2 |
-| `ingest.align` | AR/FR pairing and `fr_version_mismatch` | 2 |
-| `ingest.pipeline` | Checksum check, outputs, review preview | 2 |
-| `chunking.split` | Alinéa packing to a word budget, aligned AR/FR splits, list lead-ins | 3 |
-| `chunking.build` | Chunk IDs, `embed_text` headers, metadata, chunking report | 3 |
-| `article_ref` | Canonical article numbers; article references in queries (direct lookup) | 3 |
-| `lang.script` | Query script (Arabic / Latin / mixed) for BM25 routing | 4 |
-| `index.analyzers` | BM25 tokens: Arabic folding + light prefix strip; French accents, elisions, stopwords | 4 |
-| `index.models` | `Embedder` / `Reranker` interfaces: BGE-M3, bge-reranker-v2-m3, and fakes for tests | 4 |
-| `index.store` | Build and open the index (Qdrant + bm25s), index manifest and staleness check | 4 |
-| `retrieve.search` | Lookup, BM25, dense, RRF, rerank, stale-French substitution, stage timings | 4 |
-| `retrieve.smoke` | Retrieval smoke set, with and without the BM25 analyzers | 4 |
-| `generate` | LLM provider interface (`MockLLM`, later `GeminiLLM`), prompts, citation enforcement | 5, 9 |
-| `lang` (rest) | Language detection, Darija → MSA/FR query rewriting | 7 |
-| `api` | FastAPI: `/ask`, `/articles`, `/laws`, `/queue`, `/health`, `/ready`; `/search` only with `DEBUG_SEARCH`; per-IP rate limit, one question at a time | 8 |
-| `ui` | Streamlit demo page, a thin client of the API (FR/AR labels, right-to-left Arabic) | 8 |
+| Module | Responsibility |
+|---|---|
+| `config`, `log`, `utils` | Typed settings from env / `.env` (and the `SPACE_MODE` preset), logging, seeding, CPU count, peak memory |
+| `schemas`, `manifest` | `ManifestEntry`, `ChunkMetadata` and friends; load and validate `data/manifest.yaml` |
+| `cli` | The `mlrag` commands, one per task |
+| `ingest.pdf`, `ingest.ocr` | Glyph-level PDF text (logical order for Arabic), footnotes; Tesseract for pages without text |
+| `ingest.normalize` | `clean_text` (stored text) and `search_text` (folded copy) |
+| `ingest.articles`, `ingest.profile` | Article split and Livre > Titre > Chapitre > Section hierarchy, with a parse profile per law |
+| `ingest.align` | AR/FR pairing and `fr_version_mismatch` |
+| `ingest.checks`, `ingest.pipeline` | Checksum check, corpus checks (parse report), outputs, review preview |
+| `chunking.split`, `chunking.build` | Alinéa packing to a word budget, aligned AR/FR splits; chunk IDs, `embed_text` headers, report |
+| `article_ref` | Canonical article numbers; article references in queries (direct lookup) |
+| `lang.script` | Query script (Arabic / Latin / mixed) for BM25 routing |
+| `lang.darija`, `lang.arabizi`, `lang.lexicon_review` | Darija detection and lexicon rewriting to MSA, Arabizi spellings, lexicon review sheets |
+| `index.analyzers` | BM25 tokens: Arabic folding + light prefix strip; French accents, elisions, stopwords |
+| `index.models` | `Embedder` / `Reranker` interfaces: BGE-M3, bge-reranker-v2-m3 (int8 ONNX or fp32), fakes for tests |
+| `index.store` | Build, update (law by law) and open the index (Qdrant + bm25s); staleness check |
+| `retrieve.search` | Lookup, BM25, dense, RRF, rerank, stale-French substitution, stage timings |
+| `retrieve.laws` | Which law a query names; the law of an ambiguous article number |
+| `retrieve.rewrite`, `retrieve.llm_rewrite` | Query rewriting: lexicon, or Gemini with the lexicon as fallback |
+| `retrieve.cache`, `retrieve.smoke` | Candidate cache for evaluation runs; retrieval smoke set |
+| `generate` | Prompt, LLM interface and `MockLLM`, quote matching, citation enforcement, scope check, answers |
+| `evaluation` | Golden set and checks, `mlrag eval` harness, rewrite checks, review checklist |
+| `api` | FastAPI: `/ask`, `/ask/stream`, `/articles`, `/laws`, `/queue`, `/health`, `/ready` (`/search` only with `DEBUG_SEARCH`); rate limit, one question at a time, latency probe |
+| `ui` | Streamlit demo page, a thin client of the API (FR/AR labels, right-to-left Arabic) |
 
 ## Design decisions
 
@@ -57,7 +56,7 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
   rebuilt from glyph positions and stored in logical Unicode order (see `ingest/pdf.py`).
   Regression tests check code points, not rendered text.
 - **Authoritative language:** Arabic. Each article keeps both versions and a
-  `fr_version_mismatch` flag; generation (phase 5) must answer from the Arabic text for a
+  `fr_version_mismatch` flag; generation must answer from the Arabic text for a
   flagged article and say that the French translation may be outdated.
 - **Commit hygiene:** a `commit-msg` hook rejects AI-attribution trailers.
 - **Quote `text`, index `embed_text`:** a chunk's `text` is the exact printed span, so a

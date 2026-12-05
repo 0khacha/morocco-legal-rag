@@ -75,11 +75,17 @@ def paragraph(text: str, sources: list[int], direction: str) -> str:
     return f'<div class="{css}" dir="{direction}">{body} <span class="mlr-cite">{refs}</span></div>'
 
 
-def banner(ui: UiLanguage) -> str:
-    """The banner under the title, in the UI language."""
+def banner(ui: UiLanguage, *, privacy: bool = False) -> str:
+    """The banner under the title, in the UI language.
+
+    ``privacy``: questions may go to Gemini, so the banner says what Google may do with them.
+    """
     direction = "rtl" if ui == "ar" else "ltr"
     css = "mlr-banner " + ("mlr-rtl" if ui == "ar" else "mlr-ltr")
-    return f'<div class="{css}" dir="{direction}">{html.escape(LABELS[ui]["banner"])}</div>'
+    text = html.escape(LABELS[ui]["banner"])
+    if privacy:
+        text += "<br>" + html.escape(LABELS[ui]["privacy_gemini"])
+    return f'<div class="{css}" dir="{direction}">{text}</div>'
 
 
 def source_title(

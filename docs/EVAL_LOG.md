@@ -1,4 +1,13 @@
-# Recommendations after the phase 6 evaluation
+# Evaluation log
+
+> **Historical.** A dated log of the evaluation runs (3-5 December 2026) and the decisions
+> they led to: refusal threshold, Darija lexicon, scope check, query rewriting, quotes. Early
+> sections use draft questions, and later changes supersede some of their numbers. For the
+> current figures see [`results/eval-full-default.md`](results/eval-full-default.md) and the
+> [README](../README.md#results). "Phase" refers to the build steps in
+> [CHANGELOG.md](../CHANGELOG.md).
+
+## Recommendations after the first evaluation
 
 3 December 2026. **Provisional** up to "Quotes through lists": those numbers come from the
 draft golden questions; the last section, "Reviewed golden set", is the first run on the
@@ -74,7 +83,7 @@ Overall recall@5 goes from 87% to 90%. The French and Arabic numbers do not chan
 - **Not fixed:** g080 (paternity leave, "تزاد ليا ولد") and g083 (14-year-old working in a
   factory, "أربعطاش عام") still miss the article entirely, because their key terms are not
   in the lexicon.
-- **Next step:** review the 46 entries (REVIEW_TODO.md); only reviewed entries are used
+- **Next step:** review the 46 entries ([REVIEW_TODO.md](REVIEW_TODO.md)); only reviewed entries are used
   outside provisional runs. Add the missing terms (births and paternity, spelled-out
   numbers such as أربعطاش). See fix 1 below for the score.
 
@@ -255,7 +264,7 @@ change is in what is quoted, not in what is retrieved or cited.
 The golden set was AI-reviewed against the full text of every expected article (18 of 151
 entries fixed, none rejected), and a human spot-checked 20 sampled entries (all 14 Darija
 questions and 6 at random): 20/20 agreement, so those 20 are `reviewed` and the other 131
-`ai-reviewed`. Details: `samples/review_report.md`. In the lexicon, a human decided the 7
+`ai-reviewed`. Details: [`results/review_report.md`](results/review_report.md). In the lexicon, a human decided the 7
 uncertain terms (5 kept as reviewed, 2 deleted) and added الروتريت, the spelling of g108.
 
 Run: `mlrag eval --min-status ai-reviewed`, same settings and cached candidates as
@@ -282,3 +291,26 @@ and its held-out range are unchanged.
 Next steps: human review of the remaining 131 golden entries and 58 lexicon terms (Darija
 recall stays at 33% until more terms rewrite queries), and more no-answer questions to
 narrow the 82-89% estimate.
+
+## Gemini query rewriting: a near-threshold case (4 December 2026)
+
+With Gemini rewriting Darija and Arabizi (provisional 30-question run, see `docs/RETRIEVAL.md`,
+"Query rewriting"), one no-answer question gets through:
+
+- **g103** (Darija: a municipal civil servant asks whether he may also work for a private
+  company in the afternoons). The answer lies in the civil service statute, which is not in
+  the corpus. The rewrite leads to labour code articles on working hours (195, 172, 208)
+  with a top score of **0.059**, just over the 0.05 threshold. The lexicon rewriter scored
+  it lower and refused it.
+
+**Not acted on.** One question near the threshold is not a reason to move it: 0.05 was
+chosen on 151 questions with a held-out check, and moving it for g103 would fit the
+threshold to a single case. Keep g103 as a known near-threshold case.
+
+The scope check should have caught it: the `fonction_publique` out-of-scope domain exists,
+but it reads only the question as typed, and its terms miss the Darija wording
+(`فالجماعة`, the commune; `كموظف`, "as an employee", where the prefix hides `موظف`).
+Better fixes, in order: run the scope check on the MSA rewrite too (Gemini writes "الموظف
+في الجماعة"), and only then consider new terms, keeping in mind that terms added after a
+failing question are tuned on the evaluation set; re-run the threshold sweep once more
+Darija and Arabizi no-answer questions exist.

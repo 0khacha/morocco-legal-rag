@@ -64,6 +64,7 @@ class AskResponse(BaseModel):
     """An answer, or a refusal with its reason."""
 
     question: str
+    cached: bool = False  # answered from the answer cache (timings are the first answer's)
     answer_language: Language
     direction: Direction
     refused: bool
@@ -73,6 +74,8 @@ class AskResponse(BaseModel):
     sources: list[SourceOut]
     warnings: list[str]
     personal_note: str | None
+    french_note: str | None = None
+    understood_as: str | None = None
     disclaimer: str
     ambiguous_articles: dict[str, list[LawChoice]] = Field(
         description='For a "which law?" refusal: the laws that have each article number.'
@@ -117,6 +120,8 @@ def answer_out(
         sources=sources,
         warnings=list(answer.warnings),
         personal_note=answer.personal_note,
+        french_note=answer.french_note,
+        understood_as=answer.understood_as,
         disclaimer=answer.disclaimer,
         ambiguous_articles={
             number: [

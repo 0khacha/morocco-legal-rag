@@ -73,6 +73,10 @@ MESSAGES: dict[str, dict[Language, str]] = {
         "Articles les plus proches :",
         Language.AR: "لا تسمح المواد التي تم العثور عليها بالإجابة عن هذا السؤال. المواد الأقرب:",
     },
+    "understood_as": {
+        Language.FR: "J'ai compris votre question ainsi : {question}",
+        Language.AR: "فهمت سؤالك هكذا: {question}",
+    },
     "personal_case": {
         Language.FR: "Pour une situation personnelle, un avocat ou un adoul peut vous conseiller.",
         Language.AR: "لحالة شخصية، يمكن استشارة محام أو عدل.",
@@ -139,6 +143,37 @@ class Answer:
     disclaimer: str = ""
     scope_domain: str | None = None  # the out-of-scope domain, for an out_of_scope refusal
     personal_note: str | None = None  # divorce, custody, inheritance: see a lawyer or adoul
+    # An Arabizi question with French words in it: one line from the French text, after MSA.
+    french_note: str | None = None
+    # How the question was understood, when a rewrite was searched (shown before the answer).
+    understood_as: str | None = None
+
+
+def _opening(text: str, limit: int = 160) -> str:
+    """The first sentence of a printed text, cut at a word under ``limit`` characters."""
+    first = " ".join(text.split())
+    for end in (". ", " ; ", "; ", " : "):
+        if end in first:
+            first = first.split(end, 1)[0]
+            break
+    if len(first) <= limit:
+        return first.rstrip(".")
+    return first[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def understood_as(result: SearchResult, language: Language) -> str | None:
+    """The "J'ai compris votre question ainsi : ..." line when a rewrite was searched.
+
+    A French answer shows the French rewrite when there is one (an LLM rewrite), otherwise
+    the rewrite as searched; an Arabic answer shows the MSA rewrite.
+    """
+    if not result.rewritten:
+        return None
+    if language is Language.FR:
+        return MESSAGES["understood_as"][language].format(
+            question=result.rewrite_fr or result.rewritten
+        )
+    return MESSAGES["understood_as"][language].format(question=result.rewritten)
 
 
 def answer_language(question: str, is_darija: bool) -> Language:
@@ -166,10 +201,24 @@ class Answerer:
         self.scope = Scope.load(path, set(self.laws)) if path and path.is_file() else None
 
     def scope_match(self, question: str, result: SearchResult) -> ScopeMatch | None:
-        """The out-of-scope domain the question matches, unless an article is named."""
+        """The out-of-scope domain the question matches, unless an article is named.
+
+        An LLM rewrite (its MSA and French queries) is checked too, and the strongest match
+        kept (ties: the question as typed): domain terms are written in MSA and French, so
+        a Darija or Arabizi question often matches only through its rewrite. Lexicon
+        rewrites, only partly translated, are not checked.
+        """
         if self.scope is None or any(h.lookup for h in result.hits):
             return None
-        return self.scope.match(question)
+        texts = [question]
+        if "llm" in result.rewrite_kinds:
+            texts += result.rewrite_queries
+        best: ScopeMatch | None = None
+        for text in texts:
+            match = self.scope.match(text)
+            if match is not None and (best is None or match.score > best.score):
+                best = match
+        return best
 
     def scope_blocks(self, match: ScopeMatch | None, result: SearchResult) -> bool:
         """A strong match with no confident in-scope hit refuses whatever the threshold."""
@@ -195,6 +244,7 @@ class Answerer:
             refused=False,
             retrieval=result,
             disclaimer=MESSAGES["disclaimer"][language],
+            understood_as=understood_as(result, language),
         )
         if result.ambiguous_articles:
             return self._ask_which_law(answer, result.ambiguous_articles)
@@ -275,7 +325,35 @@ class Answerer:
             self._note_no_french(answer)
         if self._cites_personal_case(answer):
             answer.personal_note = MESSAGES["personal_case"][answer.answer_language]
+        answer.french_note = self._french_note(answer)
         return answer
+
+    def _french_note(self, answer: Answer) -> str | None:
+        """For Arabizi mixing in French words: the opening of the first cited article in French.
+
+        The answer stays in MSA (the language of the authoritative text); this one line,
+        printed French text, helps a reader who wrote "congé" or "préavis".
+        """
+        darija = answer.retrieval.darija if answer.retrieval else None
+        if darija is None or not darija.is_arabizi or not darija.french_words:
+            return None
+        for source in answer.sources:
+            if source.printed_quote is None:
+                continue  # listed, not cited
+            chunk = self.retriever.chunks[source.chunk_id]
+            ids = [chunk.chunk_id] + [
+                c for c in [chunk.aligned_counterpart_id, *chunk.counterpart_ids] if c
+            ]
+            for chunk_id in ids:
+                french = self.retriever.chunks.get(chunk_id)
+                if french is None or french.metadata.language is not Language.FR:
+                    continue
+                meta = french.metadata
+                return (
+                    f"En français (article {meta.article_number}, {meta.law_title_fr}) : "
+                    f"« {_opening(french.text)} »"
+                )
+        return None
 
     def _cites_personal_case(self, answer: Answer) -> bool:
         """An answer quotes an article from a sensitive part (divorce, custody, inheritance)."""
@@ -456,7 +534,10 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
             "w": "Avertissements",
         }
     )
-    lines = [f"**{labels['q']}:** {answer.question}", "", f"**{labels['a']}:**", ""]
+    lines = [f"**{labels['q']}:** {answer.question}", ""]
+    if answer.understood_as:
+        lines += [f"_{answer.understood_as}_", ""]
+    lines += [f"**{labels['a']}:**", ""]
     if answer.refused:
         lines += [answer.message or "", ""]
     for paragraph in answer.paragraphs:
@@ -491,6 +572,8 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
         lines.append("")
     if answer.personal_note:
         lines += [answer.personal_note, ""]
+    if answer.french_note:
+        lines += [answer.french_note, ""]
     lines += [f"_{answer.disclaimer}_", ""]
     if verbose:
         r = answer.retrieval
@@ -498,7 +581,8 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
             lines += [
                 "<details><summary>Retrieval and generation</summary>",
                 "",
-                f"- is_darija: {answer.is_darija}; rewritten query: "
+                f"- is_darija: {answer.is_darija}; is_arabizi: {r.darija.is_arabizi}; "
+                "rewritten query: "
                 f"{r.darija.rewritten or 'none'}; script: {r.script}; BM25 on: "
                 f"{', '.join(r.bm25_languages)}; "
                 f"named articles: {', '.join(r.article_refs) or 'none'}",

@@ -41,6 +41,7 @@ def test_health_and_ready(client: TestClient) -> None:
     assert ready["status"] == "ready"
     assert ready["laws"] == ["code-du-travail"]
     assert ready["fake_models"] is True
+    assert ready["llm_rewriting"] is False  # no GEMINI_API_KEY in tests
     assert ready["chunks"] > 0
 
 
@@ -155,3 +156,92 @@ def test_search_is_never_served_on_a_space(
     )
     with TestClient(create_app(service=debug)) as on_space:
         assert on_space.post("/search", json={"query": "durée du travail"}).status_code == 404
+
+
+# --- answer cache, streamed progress ----------------------------------------------------------
+
+import json  # noqa: E402
+
+from morocco_legal_rag.api.app import AnswerCache  # noqa: E402
+
+
+def test_a_repeated_question_is_answered_from_the_cache(client: TestClient) -> None:
+    first = client.post("/ask", json={"question": "Quelle est la durée du congé annuel ?"}).json()
+    again = client.post("/ask", json={"question": "  quelle est la durée du CONGÉ annuel ? "})
+    body = again.json()
+    assert first["cached"] is False and body["cached"] is True
+    assert body["question"] == "quelle est la durée du CONGÉ annuel ?"  # as typed this time
+    assert body["sources"] == first["sources"] and body["refused"] == first["refused"]
+
+
+def test_the_answer_cache_is_bounded_and_can_be_off() -> None:
+    from morocco_legal_rag.api.schemas import AskResponse
+
+    def made(question: str) -> AskResponse:
+        return AskResponse.model_construct(question=question, cached=False)
+
+    cache = AnswerCache(2)
+    for question in ("a", "b", "c"):
+        cache.put(question, made(question))
+    assert cache.get("a") is None  # least recently used, dropped
+    assert cache.get("B") is not None and cache.get("c") is not None
+    off = AnswerCache(0)
+    off.put("a", made("a"))
+    assert off.get("a") is None
+
+
+def test_the_stream_sends_the_steps_then_the_answer(client: TestClient) -> None:
+    question = {"question": "Quel est le préavis de licenciement ?"}
+    with client.stream("POST", "/ask/stream", json=question) as response:
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("application/x-ndjson")
+        lines = [json.loads(line) for line in response.iter_lines() if line]
+    assert [x["step"] for x in lines[:-1]] == ["searching", "ranking", "writing"]
+    answer = lines[-1]["answer"]
+    assert answer["question"] == question["question"] and answer["cached"] is False
+    with client.stream("POST", "/ask/stream", json=question) as response:
+        cached = [json.loads(line) for line in response.iter_lines() if line]
+    assert len(cached) == 1 and cached[0]["answer"]["cached"] is True
+
+
+def test_the_stream_checks_the_question_like_ask(client: TestClient) -> None:
+    assert client.post("/ask/stream", json={"question": "x" * 1001}).status_code == 422
+
+
+# --- latency probe -----------------------------------------------------------------------------
+
+from morocco_legal_rag.api import probe  # noqa: E402
+
+
+def test_the_probe_is_off_unless_asked() -> None:
+    assert probe.probe_path("") is None and probe.probe_path("0") is None
+    assert probe.probe_path("1") == probe.DEFAULT_QUESTIONS
+    assert probe.probe_path("q.jsonl") == Path("q.jsonl")
+
+
+def test_the_probe_times_each_stage_twice_and_logs_no_question(
+    service: Service, caplog: pytest.LogCaptureFixture
+) -> None:
+    questions = [
+        {"id": "q1", "language": "fr", "question": "durée du travail par semaine"},
+        {"id": "q2", "language": "ar", "question": "مدة الشغل العادية"},
+    ]
+    with caplog.at_level("INFO", logger="morocco_legal_rag.api.probe"):
+        rows = probe.run_probe(service, questions)
+    assert [(r["pass"], r["id"]) for r in rows] == [
+        ("first", "q1"),
+        ("first", "q2"),
+        ("repeat", "q1"),
+        ("repeat", "q2"),
+    ]
+    assert {"total", "rewrite", "embed", "retrieval", "rerank", "answer"} <= set(rows[0])
+    assert rows[0]["group"] == "fr/ar"
+    first, _repeat = probe.summary(rows)
+    assert first["pass"] == "first" and first["n"] == 2 and "median" in first["rerank"]  # type: ignore[operator]
+    assert "durée" not in caplog.text and "مدة" not in caplog.text
+
+
+def test_the_shipped_probe_questions_cover_every_language(repo_root: Path) -> None:
+    questions = probe.load_questions(repo_root / probe.DEFAULT_QUESTIONS)
+    assert len(questions) == 20
+    assert {q["language"] for q in questions} == {"fr", "ar", "darija", "arabizi"}

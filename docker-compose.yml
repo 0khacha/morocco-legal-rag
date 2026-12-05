@@ -13,6 +13,9 @@ services:
       - hf-cache:/home/user/.cache/huggingface
     environment:
       LOG_LEVEL: INFO
+      # Darija and Arabizi questions are rewritten by Gemini when set (from .env); empty:
+      # the lexicon rewriter.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     mem_limit: 4g
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]

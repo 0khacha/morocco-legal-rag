@@ -24,6 +24,11 @@ _SETTINGS_ENV_VARS = (
     "RRF_K",
     "RERANK_CANDIDATES",
     "RERANK_POOL_EXTRA",
+    "RERANK_QUERY",
+    "RERANK_POOL_MAX",
+    "SPACE_MODE",
+    "ANSWER_CACHE_SIZE",
+    "EMBEDDING_CACHE_SIZE",
     "TOP_K",
     "RERANK_MAX_TOKENS",
     "REFUSAL_THRESHOLD",
@@ -31,6 +36,12 @@ _SETTINGS_ENV_VARS = (
     "SCOPE_CONFIDENT_SCORE",
     "QUERY_REWRITER",
     "REWRITE_CONDENSE",
+    "GEMINI_MODEL",
+    "GEMINI_TIMEOUT",
+    "GEMINI_RATE_LIMIT_WAIT",
+    "REWRITE_CACHE",
+    "REWRITE_PROMPT",
+    "REWRITE_LLM_LONG_FRENCH",
     "LAWS_DIR",
     "LAW_ALIASES",
     "DARIJA_LEXICON",
@@ -48,6 +59,31 @@ _SETTINGS_ENV_VARS = (
 )
 
 
+def _no_network(*args: object, **kwargs: object) -> None:
+    msg = "tests never call the Gemini API: pass a fake post to GeminiRewriter"
+    raise AssertionError(msg)
+
+
+def _no_download(*args: object, **kwargs: object) -> bytes:
+    msg = "tests never download sources: pass a fake get to fetch_sources"
+    raise AssertionError(msg)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def isolated_session(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """The same isolation for module- and session-scoped fixtures, set up before any test.
+
+    Without it a module-scoped fixture (built before ``isolated_env``) reads the real
+    ``.env`` from the repository folder, Gemini key included.
+    """
+    with pytest.MonkeyPatch.context() as patch:
+        for name in _SETTINGS_ENV_VARS:
+            patch.delenv(name, raising=False)
+        patch.chdir(tmp_path_factory.mktemp("session-cwd"))
+        patch.setattr("morocco_legal_rag.retrieve.llm_rewrite.http_post", _no_network)
+        yield
+
+
 @pytest.fixture(autouse=True)
 def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     """Run each test in an empty temp dir with no project settings in the environment.
@@ -57,6 +93,8 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pa
     for name in _SETTINGS_ENV_VARS:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("morocco_legal_rag.retrieve.llm_rewrite.http_post", _no_network)
+    monkeypatch.setattr("morocco_legal_rag.ingest.fetch.urllib_get", _no_download)
     yield tmp_path
 
 

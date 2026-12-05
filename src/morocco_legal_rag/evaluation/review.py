@@ -1,4 +1,4 @@
-"""REVIEW_TODO.md: everything waiting on a human reviewer, in one file.
+"""docs/REVIEW_TODO.md: everything waiting on a human reviewer, in one file.
 
 Built from the sources of truth (the golden set, the Darija lexicon and docs/VERIFY.md) by
 ``mlrag review-todo``, so it can be regenerated after each review session.
@@ -54,6 +54,11 @@ def render_review_todo(golden: GoldenSet, lexicon: Lexicon | None, verify_md: st
     """The whole review checklist as Markdown."""
     drafts = [e for e in golden.entries if e.status != "reviewed"]
     unreviewed = [e for e in lexicon.entries if e.status != "reviewed"] if lexicon else []
+    arabizi = (
+        [e for e in lexicon.entries if e.arabizi and e.arabizi_status != "reviewed"]
+        if lexicon
+        else []
+    )
     verify = verify_items(verify_md)
     verify_rows = sum(1 for line in verify if "TODO:verify" in line)
     lines = [
@@ -70,6 +75,9 @@ def render_review_todo(golden: GoldenSet, lexicon: Lexicon | None, verify_md: st
         f"| Darija lexicon entries | {len(unreviewed)} of {len(lexicon.entries) if lexicon else 0} "
         "| `data/lexicons/darija_msa.yaml` | set `status: reviewed`, or fill "
         "`samples/lexicon_review.csv` and run `mlrag lexicon-import` |",
+        f"| Arabizi variants | {len(arabizi)} of {len(lexicon.entries) if lexicon else 0} "
+        "| `data/lexicons/darija_msa.yaml` (`arabizi`) | set `arabizi_status: reviewed`, or fill "
+        "`samples/arabizi_review.csv` and run `mlrag lexicon-import` |",
         f"| Facts to verify | {verify_rows} | `docs/VERIFY.md` and `data/manifest.yaml` "
         "| fix the value, remove the row, record the source |",
         "",

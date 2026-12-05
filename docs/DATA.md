@@ -8,7 +8,9 @@
 - The Arabic text is authoritative. French versions are translations.
 - Prefer consolidated versions. When none exists, record the amending texts and flag it.
 - Raw files live in `data/raw/` and are never committed. `data/manifest.yaml` records
-  where each one came from, when it was downloaded, and its SHA-256.
+  where each one came from, when it was downloaded, and its SHA-256. `mlrag fetch`
+  downloads the missing ones (`--law` for one law), keeps a file only if its SHA-256
+  matches, skips files already present, and retries transient errors with backoff.
 
 ## Manifest entry (`ManifestEntry`)
 
@@ -38,7 +40,7 @@
   OCR flag, for debugging and re-chunking.
 
 `mlrag ingest --law code-du-travail --dry-run --preview 1,6,16,39 --preview-out
-samples/phase2_check.md` parses without writing outputs and renders the listed articles to a
+samples/ingest_preview.md` parses without writing outputs and renders the listed articles to a
 UTF-8 Markdown file for review.
 
 ### Article (`Article`)
@@ -75,7 +77,7 @@ see `docs/VERIFY.md`.
 ## Chunks (`data/processed/<law_id>/chunks.jsonl`)
 
 `mlrag chunk` reads `articles.jsonl` and writes `chunks.jsonl` (one `Chunk` per line) and
-`chunk_report.json`. `--preview 39,335 --preview-out samples/phase3_check.md` renders the
+`chunk_report.json`. `--preview 39,335 --preview-out samples/chunk_preview.md` renders the
 chunks of the listed articles to a UTF-8 Markdown file for review.
 
 ### Rules
@@ -144,25 +146,42 @@ late.
 split at the same boundaries. Only one of them is long enough to split: 533 (French only, 2
 parts; the Arabic is one chunk). The other 38 are single chunks in both languages.
 
-Word counts are whitespace words. Phase 4 replaces them with BGE-M3 token counts and
-re-checks which articles split.
+Word counts are whitespace words. `mlrag chunk --tokens` counts BGE-M3 tokens instead and
+re-splits chunks over `TOKEN_CAP`.
 
 ## OCR
 
 Pages with no text layer (fewer than 20 visible characters) are OCR'd with Tesseract
 (`ara` or `fra`). Pages with a text layer are never OCR'd. Every OCR'd page is logged,
 flagged `ocr: true` in `pages_*.jsonl`, and propagates to `ocr_ar` / `ocr_fr` and the chunk
-metadata (`ocr`). The two Code du travail PDFs need no OCR.
+metadata (`ocr`). The current corpus needs no OCR.
+
+Installing Tesseract 5 with the Arabic (`ara`) and French (`fra`) data (only needed for
+scanned pages; without it, such a page fails with a clear error and the OCR tests are
+skipped):
+
+- Debian/Ubuntu: `sudo apt install tesseract-ocr tesseract-ocr-ara tesseract-ocr-fra`
+- macOS: `brew install tesseract tesseract-lang`
+- Windows: the [UB Mannheim build](https://github.com/UB-Mannheim/tesseract/wiki), plus
+  `ara.traineddata` and `fra.traineddata` from
+  [tessdata](https://github.com/tesseract-ocr/tessdata) in its `tessdata` folder.
+
+Check with `tesseract --list-langs`. If the binary is not on `PATH`, set `TESSERACT_CMD`.
 
 ## Corpus
 
 | Law | Status in corpus |
 |---|---|
-| Constitution (2011) | not yet ingested |
-| Code de la famille | not yet ingested |
 | Code du travail | AR (consolidated 2026-07-16) and FR (2011-10-26) ingested; see VERIFY.md |
-| Dahir des Obligations et Contrats | not yet ingested |
-| Protection des données personnelles | not yet ingested |
+| Code de la famille | AR (2021-07-29) and FR (2016-02-04) ingested |
+| Loi 09-08 (personal data) | AR and FR ingested |
+| Décret 2-09-165 (application of law 09-08) | AR only |
+| Dahir des Obligations et Contrats | not ingested ([open issue](../README.md#roadmap)) |
+| Constitution (2011) | not ingested ([open issue](../README.md#roadmap)) |
+
+The French versions are older than the Arabic ones; the Arabic text is authoritative, and
+articles whose versions differ carry a `fr_version_mismatch` flag (see
+[ARCHITECTURE.md](ARCHITECTURE.md)).
 
 Law numbers and references go into the manifest only after they are checked against the
 official source.
