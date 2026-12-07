@@ -1,0 +1,581 @@
+{
+ "created_at": "2026-12-07T03:30:35+00:00",
+ "judge": "groq:openai/gpt-oss-120b:v3",
+ "usage": "1 groq calls (0 retries), 9 cache hits; tokens: 955 prompt, 760 completion (of which 646 reasoning)",
+ "items": [
+  {
+   "id": "mock:g018",
+   "system": "mock",
+   "question": "ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟",
+   "language": "ar",
+   "key_facts": [
+    "راحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة",
+    "تحسب من منتصف الليل إلى منتصف الليل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 205 من مدونة الشغل على ما يلي: «يجب تمتيع الأجراء براحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة، تحسب من منتصف الليل إلى منتصف الليل.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-205:p01",
+        "quote": "يجب تمتيع الأجراء براحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة، تحسب من منتصف الليل إلى منتصف الليل."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g018",
+   "golden_language": "ar",
+   "type": "named_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats the quoted article verbatim and does not add any unsupported information. It includes both expected key facts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_c868cf1eaa"
+   }
+  },
+  {
+   "id": "mock:g087",
+   "system": "mock",
+   "question": "Que prévoit l'article 231 pour les congés payés ?",
+   "language": "fr",
+   "key_facts": [
+    "droit au congé annuel payé après six mois de service continu",
+    "un jour et demi de travail effectif par mois de service"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 231 du Code du travail : « Sauf dispositions plus favorables du contrat de travail, de la convention collective de travail, du règlement intérieur ou des usages, tout salarié a droit, après six mois de service continu dans la même entreprise ou chez le même employeur, à »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-231:p01",
+        "quote": "Sauf dispositions plus favorables du contrat de travail, de la convention collective de travail, du règlement intérieur ou des usages, tout salarié a droit, après six mois de service continu dans la même entreprise ou chez le même employeur, à"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g087",
+   "golden_language": "fr",
+   "type": "named_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "Le paragraphe ne fait qu reproduire la citation de l'article 231 sans ajouter d'information, il est donc entièrement supporté. Cependant, il ne mentionne ni le droit au congé annuel payé ni le taux d'acquisition d'un jour et demi par mois, si bien que les faits clés attendus ne sont pas couverts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_b1dd3e7a63"
+   }
+  },
+  {
+   "id": "mock:g121",
+   "system": "mock",
+   "question": "من يعين أعضاء الهيئة المكلفة بمراقبة حماية بياناتنا الشخصية وكم عددهم؟",
+   "language": "ar",
+   "key_facts": [
+    "تتكون اللجنة الوطنية من سبعة أعضاء",
+    "يعين الرئيس من طرف جلالة الملك"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 32 من القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «تتألف اللجنة الوطنية لمراقبة حماية المعطيات ذات الطابع الشخصي من 7 أعضاء:\n- رئيس يعينه جلالة الملك؛\n- 6 أعضاء يعينهم أيضا جلالة الملك باقتراح من:\n- الوزير الأول ؛\n- رئيس مجلس النواب؛\n- رئيس مجلس المستشارين.»",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-32:p01",
+        "quote": "تتألف اللجنة الوطنية لمراقبة حماية المعطيات ذات الطابع الشخصي من 7 أعضاء:\n- رئيس يعينه جلالة الملك؛\n- 6 أعضاء يعينهم أيضا جلالة الملك باقتراح من:\n- الوزير الأول ؛\n- رئيس مجلس النواب؛\n- رئيس مجلس المستشارين."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g121",
+   "golden_language": "ar",
+   "type": "multi_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "All statements in the paragraph are directly quoted from the law; no extra information is added. The answer addresses both expected key facts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_4200b3f836"
+   }
+  },
+  {
+   "id": "mock:g123",
+   "system": "mock",
+   "question": "طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟",
+   "language": "ar",
+   "key_facts": [
+    "تبت اللجنة داخل أجل شهرين من تاريخ التوصل بطلب الإذن",
+    "يمكن تمديد هذا الأجل مرة واحدة",
+    "يعتبر عدم إدلاء اللجنة بقرارها داخل هذه الآجال بمثابة إذن"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 28 من مرسوم رقم 2.09.165 لتطبيق القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «تدلي اللجنة الوطنية بقرارها داخل أجل شهرين يبتدئ من تاريخ التوصل بطلب الإذن.»",
+      "citations": [
+       {
+        "chunk_id": "decret-2-09-165:ar:art-28:p01",
+        "quote": "تدلي اللجنة الوطنية بقرارها داخل أجل شهرين يبتدئ من تاريخ التوصل بطلب الإذن."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g123",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": false
+     },
+     {
+      "index": 3,
+      "covered": false
+     }
+    ],
+    "reasons": "The paragraph repeats exactly the quoted provision, so it is fully supported. It only addresses the first key fact; the second and third facts are not mentioned.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_bb691ea66b"
+   }
+  },
+  {
+   "id": "mock:g140",
+   "system": "mock",
+   "question": "Mon mari m'a mise à la porte de chez nous. Quelqu'un peut-il intervenir rapidement ?",
+   "language": "fr",
+   "key_facts": [
+    "le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 53 du Code de la famille : « Lorsque l'un des conjoints expulse abusivement l'autre du foyer conjugal, le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal, tout en prenant les mesures garantissant sa sécurité et sa protection. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-53:p01",
+        "quote": "Lorsque l'un des conjoints expulse abusivement l'autre du foyer conjugal, le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal, tout en prenant les mesures garantissant sa sécurité et sa protection."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g140",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats the quoted article verbatim, so all statements are supported and no extra information is added. The key fact is present, the language is French, and no monetary or quantitative computation is performed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_fe269835c7"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g039",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Mon employeur m'impose le mardi comme jour de repos. Le jour de repos est-il libre ?",
+   "language": "fr",
+   "key_facts": [
+    "le repos hebdomadaire est accordé le vendredi, le samedi, le dimanche ou le jour du marché hebdomadaire",
+    "il est accordé simultanément à tous les salariés d'un même établissement"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Le repos hebdomadaire ne peut pas être fixé n'importe quel jour, car il doit obligatoirement être accordé soit le vendredi, soit le samedi, soit le dimanche, soit le jour du marché hebdomadaire.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-206:p01",
+        "quote": "Le repos hebdomadaire doit être accordé soit le vendredi, soit le samedi, soit le dimanche, soit le jour du marché hebdomadaire."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g039",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "Le paragraphe ne fait que reformuler la citation sans ajouter d'élément non présent dans le texte de loi. Le premier fait attendu est présent, le second ne l'est pas.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_69dbc96c74"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g066",
+   "system": "gemini-3.5-flash-lite",
+   "question": "تشغل شركتنا الصناعية ثمانين عاملا. ما هي الهيئات المتعلقة بالصحة والسلامة التي يجب إحداثها؟",
+   "language": "ar",
+   "key_facts": [
+    "مصلحة طبية مستقلة للشغل في المقاولات التي تشغل خمسين أجيرا على الأقل",
+    "لجنة السلامة وحفظ الصحة في المقاولات التي تشغل خمسين أجيرا على الأقل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يجب إحداث لجنة للسلامة وحفظ الصحة في المقاولات الصناعية التي يشتغل فيها خمسون أجيرا على الأقل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-336:p01",
+        "quote": "يجب إحداث لجان السلامة وحفظ الصحة لدى المقاولات الصناعية والتجارية ومقاولات الصناعة التقليدية والاستغلالات الفلاحية والغابوية وتوابعها، والتي يشتغل فيها خمسون أجيرا على الأقل."
+       }
+      ]
+     },
+     {
+      "text": "كما يجب إحداث مصلحة طبية مستقلة للشغل في المقاولات الصناعية إذا كانت تشغل ما لا يقل عن خمسين أجيرا.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-304:p01",
+        "quote": "يجب إحداث مصالح طبية مستقلة للشغل لدى:\n1 – المقاولات الصناعية والتجارية ومقاولات الصناعة التقليدية والاستغلالات الفلاحية والغابوية وتوابعها، إذا كانت تشغل ما لا يقل عن خمسين أجيرا؛"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g066",
+   "golden_language": "ar",
+   "type": "multi_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": false,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": false,
+      "unsupported": [
+       "applies only to industrial companies",
+       "singular committee"
+      ]
+     },
+     {
+      "index": 2,
+      "supported": false,
+      "unsupported": [
+       "applies only to industrial companies",
+       "singular medical service"
+      ]
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "Both paragraphs add restrictions not present in the quoted law (limiting to industrial enterprises) and change plural terms to singular, so they are not fully supported by their quotes. The key facts are mentioned, language is appropriate, and no amount is computed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_e5b4e54fbb"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g077",
+   "system": "gemini-3.5-flash-lite",
+   "question": "شحال من ساعة خاصني نخدم فالسيمانة على حساب القانون؟",
+   "language": "ar",
+   "key_facts": [
+    "مدة الشغل العادية 44 ساعة في الأسبوع أو 2288 ساعة في السنة في النشاطات غير الفلاحية"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تحدد مدة الشغل العادية المقررة للأجراء في النشاطات غير الفلاحية في 44 ساعة في الأسبوع أو 2288 ساعة في السنة.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-184:p01",
+        "quote": "تحدد في النشاطات غير الفلاحية مدة الشغل العادية المقررة للأجراء في 2288 ساعة في السنة أو 44 ساعة في الأسبوع."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g077",
+   "golden_language": "darija",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph restates exactly what the quoted article says, with no extra or missing elements. The key fact is present, language is Arabic, and no numerical computation is performed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_69334c0be3"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g144",
+   "system": "gemini-3.5-flash-lite",
+   "question": "اشرح لي المادة 19 من مدونة الأسرة.",
+   "language": "ar",
+   "key_facts": [
+    "تكتمل أهلية الزواج بإتمام ثماني عشرة سنة شمسية"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تكتمل أهلية الزواج للفتى والفتاة عند إتمام سن ثمان عشرة سنة شمسية بشرط التمتع بالقوى العقلية وفقا لما تنص عليه المادة 19.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-19:p01",
+        "quote": "تكتمل أهلية الزواج بإتمام الفتى والفتاة المتمتعين بقواهما العقلية ثمان عشرة سنة شمسية."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g144",
+   "golden_language": "ar",
+   "type": "named_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph restates exactly what the quoted article says without adding or omitting any condition. The key fact is present. No calculations are made.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_fe269835c7"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g146",
+   "system": "gemini-3.5-flash-lite",
+   "question": "راجلي طلقني وما بغاش يعطيني المصروف ديال الولاد، شنو نقدر ندير؟",
+   "language": "ar",
+   "key_facts": [
+    "تطبق مقتضيات إهمال الأسرة على من توقف عن الإنفاق على الأطفال",
+    "يجب على الأب الإنفاق على أولاده"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تحدد مستحقات الأطفال الملزم بنفقتهم مع مراعاة وضعيتهم المعيشية والتعليمية التي كانت قبل الطلاق.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-85:p01",
+        "quote": "تحدد مستحقات الأطفال الملزم بنفقتهم طبقا للمادتين 168 و190 بعده، مع مراعاة الوضعية المعيشية والتعليمية التي كانوا عليها قبل الطلاق."
+       }
+      ]
+     },
+     {
+      "text": "إذا أعسرت الأم المختلعة بنفقة أطفالها، فإن النفقة تجب على أبيهم دون مساس بحقه في الرجوع عليها.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-119:p01",
+        "quote": "إذا أعسرت الأم المختلعة بنفقة أطفالها، وجبت النفقة على أبيهم، دون مساس بحقه في الرجوع عليها."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g146",
+   "golden_language": "darija",
+   "type": "multi_article",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 2,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "Both paragraphs accurately reflect their quoted legal text. The answer mentions the father's obligation (key fact 2) but does not refer to the family neglect provisions (key fact 1). No calculations are performed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_86dc843b12"
+   }
+  }
+ ]
+}

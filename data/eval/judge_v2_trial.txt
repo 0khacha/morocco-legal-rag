@@ -1,0 +1,26 @@
+# Answers used to design judge prompt v2 (the v1-unfaithful set); excluded from calibration.
+mock:g010
+mock:g013
+mock:g022
+mock:g027
+mock:g037
+mock:g039
+mock:g048
+mock:g050
+mock:g051
+mock:g142
+gemini-3.5-flash-lite:g003
+gemini-3.5-flash-lite:g007
+gemini-3.5-flash-lite:g013
+gemini-3.5-flash-lite:g030
+gemini-3.5-flash-lite:g034
+gemini-3.5-flash-lite:g042
+gemini-3.5-flash-lite:g053
+gemini-3.5-flash-lite:g081
+gemini-3.5-flash-lite:g084
+gemini-3.5-flash-lite:g086
+gemini-3.5-flash-lite:g087
+gemini-3.5-flash-lite:g124
+gemini-3.5-flash-lite:g125
+gemini-3.5-flash-lite:g147
+gemini-3.5-flash-lite-v1:sample-art4

@@ -24,7 +24,7 @@ From Oracle's "Always Free Resources" page (5 December 2026):
 Two things to know before relying on it:
 
 - **Idle reclamation.** Oracle may reclaim an Always Free instance that is idle for 7 days:
-  95th-percentile CPU under 20%, network under 20%, and (A1 only) memory under 20%. A demo
+  95th-percentile CPU under 20%, network under 20%, and (A1 only) memory under 20%. A site
   with few visitors can match this. The API's resident memory (about 2 GiB of 12) is under
   20%. Watch for Oracle's warning email. Upgrading the account to Pay As You Go keeps the
   Always Free resources free and is the usual way out (it needs a card); check Oracle's

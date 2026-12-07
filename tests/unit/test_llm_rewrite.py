@@ -140,7 +140,7 @@ def test_rewrites_are_cached_on_disk(tmp_path: Path) -> None:
     assert KEY not in (tmp_path / "rewrites.jsonl").read_text(encoding="utf-8")
     # Another model or prompt version is another key.
     assert RewriteCache.key(DARIJA, "other") != RewriteCache.key(DARIJA, "gemini-test")
-    assert set(PROMPTS) == {"v1", "v2"}
+    assert set(PROMPTS) == {"v1"}
     assert RewriteCache.key(DARIJA, "gemini-test", "v2") != RewriteCache.key(DARIJA, "gemini-test")
 
 
@@ -262,16 +262,6 @@ def test_an_unwritable_cache_file_does_not_fail_the_question(
     assert "rewrite cache not written" in caplog.text
 
 
-def test_the_prompt_version_picks_the_prompt_and_the_cache_entry(tmp_path: Path) -> None:
-    v2 = FakePost(GOOD)
-    gemini = rewriter(v2, tmp_path, prompt="v2")
-    assert gemini.name == "gemini:gemini-test:v2"
-    gemini.rewrite(DARIJA, DarijaAnalysis(is_darija=True))
-    prompt = v2.calls[0][2]["systemInstruction"]["parts"][0]["text"]
-    assert prompt == PROMPTS["v2"] and "Examples" in prompt
-    # v1 is cached separately: a v1 rewriter on the same file calls the API again.
-    v1 = FakePost(GOOD)
-    rewriter(v1, tmp_path).rewrite(DARIJA, DarijaAnalysis(is_darija=True))
-    assert v1.calls[0][2]["systemInstruction"]["parts"][0]["text"] == PROMPTS["v1"]
+def test_an_unknown_prompt_version_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unknown rewrite prompt"):
-        rewriter(FakePost(), tmp_path, prompt="v9")
+        rewriter(FakePost(), tmp_path, prompt="v2")

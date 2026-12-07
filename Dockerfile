@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Moroccan law RAG: API + Streamlit demo, CPU only.
+# Moroccan law RAG: API + Streamlit page, CPU only.
 #
 #   docker build -t morocco-legal-rag .                                # models from a volume
 #   docker build --build-arg BAKE_MODELS=1 -t morocco-legal-rag .      # models in the image

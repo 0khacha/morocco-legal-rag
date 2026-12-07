@@ -368,3 +368,17 @@ def test_a_saved_row_takes_the_current_labels() -> None:
     fresh = relabel(saved, entry)
     assert fresh.expected == [f"{LAW}:277", f"{LAW}:281"] and fresh.type == "multi_article"
     assert fresh.ranks["final"] == 1  # 281, now expected, is ranked first
+
+
+def test_three_way_outcome_of_answerable_questions() -> None:
+    rows = [
+        row(id="g1"),  # cites an expected article
+        row(id="g2", cited=["185"]),  # answers from another article
+        row(id="g3", cited=["185", "184"]),  # one expected article among the cited is enough
+        row(id="g4", refused=True, refusal_kind="not_found", cited=[]),
+        row(id="g5", type="no_answer", expected=[], cited=["185"]),  # not answerable: left out
+    ]
+    assert [r.outcome for r in rows[:4]] == ["correct", "wrong", "correct", "refused"]
+    m = metrics(rows)
+    assert (m["answers_correct"], m["answers_wrong"], m["answers_refused"]) == (2, 1, 1)
+    assert m["wrong_answer_rate"] == 0.25

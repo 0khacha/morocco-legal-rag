@@ -154,7 +154,6 @@ def make_rewriter(settings: Settings) -> QueryRewriter | None:
         cache=RewriteCache(settings.rewrite_cache),
         timeout=settings.gemini_timeout,
         rate_limit_wait=settings.gemini_rate_limit_wait,
-        prompt=settings.rewrite_prompt,
         with_lexicon=mode == "gemini+lexicon",
         long_questions=settings.rewrite_llm_long_french,
     )

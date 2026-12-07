@@ -13,8 +13,8 @@ services:
       - hf-cache:/home/user/.cache/huggingface
     environment:
       LOG_LEVEL: INFO
-      # Darija and Arabizi questions are rewritten by Gemini when set (from .env); empty:
-      # the lexicon rewriter.
+      # Gemini writes the answers and rewrites Darija and Arabizi questions when set (from
+      # .env); empty: extractive answers (with a notice) and the lexicon rewriter.
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     mem_limit: 4g
     healthcheck:

@@ -1,4 +1,4 @@
-"""The Streamlit demo: ``streamlit run src/morocco_legal_rag/ui/app.py`` (or ``mlrag ui``).
+"""The Streamlit page: ``streamlit run src/morocco_legal_rag/ui/app.py`` (or ``mlrag ui``).
 
 A thin client over the API (``API_URL``, default the local ``API_PORT``, 8010): it never loads
 a model. Labels switch between French and Arabic; Arabic answers, quotes and articles are
@@ -9,7 +9,7 @@ Arabic and French side by side.
 from __future__ import annotations
 
 import os
-from typing import Any
+from typing import Any, Literal
 
 import streamlit as st
 
@@ -44,12 +44,18 @@ def indexed_laws() -> list[dict[str, Any]]:
 
 
 @st.cache_data(ttl=60, show_spinner=False)
-def llm_rewriting() -> bool:
-    """Whether the API sends Darija and Arabizi questions to Gemini (False while starting)."""
+def gemini_use() -> Literal["answers", "rewriting"] | None:
+    """What the API sends to Gemini (None while starting).
+
+    ``answers``: every question with its articles; ``rewriting``: Darija and Arabizi ones.
+    """
     try:
-        return bool(client().ready().get("llm_rewriting"))
+        ready = client().ready()
     except ApiError:
-        return False
+        return None
+    if ready.get("llm_answers"):
+        return "answers"
+    return "rewriting" if ready.get("llm_rewriting") else None
 
 
 def error_text(error: ApiError, ui: UiLanguage) -> str:
@@ -118,6 +124,8 @@ def show_answer(answer: dict[str, Any], ui: UiLanguage) -> None:
         st.markdown(
             block(answer["understood_as"], direction, style="small"), unsafe_allow_html=True
         )
+    if answer.get("notice"):
+        st.markdown(block(answer["notice"], direction, style="note"), unsafe_allow_html=True)
     if answer["refused"] and answer["message"]:
         st.markdown(block(answer["message"], direction), unsafe_allow_html=True)
     for number, laws in answer["ambiguous_articles"].items():
@@ -178,7 +186,7 @@ def main() -> None:
             st.sidebar.markdown(f"- {law['title_ar'] if ui == 'ar' else law['title_fr']}")
 
     st.title(labels["title"])
-    st.markdown(banner(ui, privacy=llm_rewriting()), unsafe_allow_html=True)
+    st.markdown(banner(ui, privacy=gemini_use()), unsafe_allow_html=True)
 
     st.markdown(f"**{labels['examples']}**")
     columns = st.columns(4)

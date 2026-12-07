@@ -52,7 +52,7 @@ from morocco_legal_rag.api.schemas import (
 from morocco_legal_rag.article_ref import canonical_article_number
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.generate.answer import Answerer, version_label
-from morocco_legal_rag.generate.llm import MockLLM
+from morocco_legal_rag.generate.llm import serving_llms
 from morocco_legal_rag.schemas import Language
 
 log = logging.getLogger(__name__)
@@ -127,7 +127,8 @@ def load_service(settings: Settings, *, fake: bool = False) -> Service:
     except (IndexUnavailableError, OSError, ImportError) as error:
         service.error = str(error)
         return service
-    service.answerer = Answerer(service.settings, service.retriever, MockLLM())
+    llm, fallback = serving_llms(service.settings)
+    service.answerer = Answerer(service.settings, service.retriever, llm, fallback)
     service.laws = describe_laws(service)
     log.info("service loaded in %.1f s (models and index)", time.perf_counter() - started)
     return service
@@ -239,6 +240,11 @@ def create_app(
             "fake_models": svc.fake,
             # Darija and Arabizi questions go to Gemini (the UI then shows a privacy note).
             "llm_rewriting": svc.settings.active_rewriter.startswith("gemini"),
+            # Questions and the retrieved excerpts go to Gemini, which writes the answers.
+            "llm_answers": svc.settings.active_llm == "gemini",
+            "answer_model": (
+                svc.settings.gemini_answer_model if svc.settings.active_llm == "gemini" else None
+            ),
         }
 
     @app.get("/laws", response_model=None)
@@ -315,9 +321,12 @@ def create_app(
             sorted({s.law_id for s in out.sources if s.quote}),
             sum(out.timings_ms.values()),
         )
-        # A rewrite that fell back (Gemini down or out of quota) is not kept: the next
-        # asking may get the better answer.
-        if answer.retrieval is None or "fallback" not in answer.retrieval.rewrite_kinds:
+        # A rewrite or an answer that fell back (Gemini down or out of quota) is not kept:
+        # the next asking may get the better answer.
+        rewrite_fell_back = (
+            answer.retrieval is not None and "fallback" in answer.retrieval.rewrite_kinds
+        )
+        if not rewrite_fell_back and answer.fallback != "unavailable":
             answers.put(question, out)
         yield out
 

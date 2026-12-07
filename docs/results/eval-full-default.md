@@ -1,7 +1,7 @@
 # Evaluation (full-default)
 
-2026-12-05T00:18:24+00:00. Golden set: 20 reviewed, 131 AI-reviewed, 16 other; 151 used (AI-reviewed and human-reviewed; 124 answerable, 27 no-answer).
-Embedder `BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181`, reranker `BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e+onnx-int8` (15 candidates, 256 tokens, 8 threads), top 5, refusal threshold 0.05, scope check e45244de1d30@0.5, LLM: MockLLM (extractive). Darija lexicon: 64 of 64 entries reviewed. Peak RAM 1,221 MiB. Candidate cache: 151 reused, 0 computed.
+2026-12-06T00:48:31+00:00. Golden set: 20 reviewed, 131 AI-reviewed, 16 other; 151 used (AI-reviewed and human-reviewed; 124 answerable, 27 no-answer).
+Embedder `BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181`, reranker `BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e+onnx-int8` (15 candidates, 256 tokens, 8 threads), top 5, refusal threshold 0.05, scope check e45244de1d30@0.5, answers: MockLLM (extractive). Darija lexicon: 64 of 64 entries reviewed. Peak RAM 1,224 MiB. Candidate cache: 151 reused, 0 computed.
 
 ## Retrieval (answerable questions)
 
@@ -43,8 +43,9 @@ MRR (final) 0.794; all expected articles in the top 5 for multi-article question
 
 ## Answers
 
+Answerable questions (124): **77 correct answers** (an expected article cited), **27 wrong answers** (no expected article cited; 22%), 20 refused.
 Correct refusal rate (no-answer questions refused): 93%. False refusal rate (answerable questions refused): 16%. Refusals by kind: not_found 26, out_of_scope 19.
-Citation accuracy (cited articles that are expected): 74%. Key-fact coverage (lexical proxy, MockLLM quotes one sentence): 45%.
+Citation accuracy (cited articles that are expected): 74%. Key-fact coverage (lexical proxy on the printed quotes; MockLLM quotes one sentence): 45%.
 
 The MockLLM cites one article, the top-1 reranked one, so citation accuracy here is the top-1 precision of retrieval. Of 104 cited articles, 77 are expected; 16 are not but the expected article is at rank 2-5 (a model choosing among the excerpts could cite it); 11 answer from a wrong top 5.
 
@@ -124,9 +125,10 @@ By language (correct refusal / false refusal; '-' = no such questions):
 | bm25 | 1 | 1 |
 | dense | 174 | 292 |
 | fusion | 0 | 0 |
+| generate | 2 | 3 |
 | lookup | 0 | 0 |
-| rerank | 1976 | 2826 |
-| total | 2124 | 2879 |
+| rerank | 2180 | 3077 |
+| total | 2340 | 3189 |
 
 ## Questions
 

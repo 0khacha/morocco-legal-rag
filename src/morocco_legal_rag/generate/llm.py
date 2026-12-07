@@ -1,10 +1,13 @@
-"""LLM providers behind one interface, and the deterministic MockLLM.
+"""LLM providers behind one interface, and the extractive MockLLM.
 
 A provider receives a :class:`GenerationRequest` (system and user prompts, plus the same
 excerpts in structured form) and returns raw text, expected to be the JSON object described
-in :mod:`morocco_legal_rag.generate.prompt`. Real providers (Gemini, not implemented yet) only
-read the prompts; :class:`MockLLM` reads the structured excerpts and answers extractively,
-which keeps tests deterministic and offline.
+in :mod:`morocco_legal_rag.generate.prompt`. Real providers (:class:`~.gemini.GeminiLLM`)
+only read the prompts; :class:`MockLLM` reads the structured excerpts and answers
+extractively: the fallback when the model is unavailable, and the provider of tests (offline,
+deterministic). A provider that cannot answer at
+all (quota, timeout, outage) raises :class:`LLMUnavailableError` instead of returning text,
+so the failure is not mistaken for a bad answer.
 
 MockLLM fault modes reproduce what citation enforcement must catch:
 
@@ -21,10 +24,13 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Literal, Protocol, TypedDict
+from typing import TYPE_CHECKING, Literal, Protocol, TypedDict
 
 from morocco_legal_rag.generate.quotes import through_list
 from morocco_legal_rag.schemas import Language
+
+if TYPE_CHECKING:
+    from morocco_legal_rag.config import Settings
 
 Fault = Literal[
     "invented_chunk",
@@ -88,6 +94,18 @@ class GenerationRequest:
     violations: list[str] = field(default_factory=list)
 
 
+class LLMUnavailableError(Exception):
+    """The provider could not produce any output (the reason is safe to log)."""
+
+
+class LLMStopError(Exception):
+    """The provider will not answer again soon (daily quota spent, model or key refused).
+
+    Not caught by the Answerer: the command (or evaluation) stops, and a rerun resumes from
+    what was saved and cached.
+    """
+
+
 class LLMProvider(Protocol):
     """Generates the raw answer text for a request."""
 
@@ -127,11 +145,27 @@ def first_sentence(text: str) -> str:
         return ""
     long_enough = [s for s in spans if len(text[s[0] : s[1]].split()) >= MIN_QUOTE_WORDS]
     start, end = (long_enough or spans)[0]
+    listed, _ = through_list(text, end, start)
+    if listed > end:  # a lead sentence comes with its list, whatever its length
+        return text[start:listed]
     words = list(re.finditer(r"\S+", text[start:end]))
     if len(words) > _MAX_QUOTE_WORDS:
-        return text[start : start + words[_MAX_QUOTE_WORDS - 1].end()]
-    end, _ = through_list(text, end, start)
+        return text[start : start + _clause_end(text[start:end], words)]
     return text[start:end]
+
+
+def _clause_end(sentence: str, words: list[re.Match[str]]) -> int:
+    """Where to cut a sentence over the word cap: after the last whole clause in the cap.
+
+    The cut falls before the last comma or semicolon within the first
+    :data:`_MAX_QUOTE_WORDS` words (at least :data:`MIN_QUOTE_WORDS` words in), so a quote
+    does not stop after a preposition; with no such clause, at the word cap.
+    """
+    capped = words[:_MAX_QUOTE_WORDS]
+    for index in range(len(capped) - 1, MIN_QUOTE_WORDS - 2, -1):
+        if capped[index].group().endswith((",", ";", "،", "؛")):
+            return capped[index].end() - 1
+    return capped[-1].end()
 
 
 class MockLLM:
@@ -212,3 +246,42 @@ class MockLLM:
         else:
             text = f"Selon l'article {number} ({title}) : « {quote} »"
         return {"text": text, "citations": [{"chunk_id": excerpt.chunk_id, "quote": quote}]}
+
+
+def make_llm(
+    settings: Settings, fault: Fault | None = None, *, transient_retry: bool = True
+) -> LLMProvider:
+    """The provider ``LLM_PROVIDER`` resolves to: GeminiLLM, or MockLLM without a key.
+
+    Args:
+        settings: Runtime settings (the Gemini key and answer model).
+        fault: A MockLLM fault mode; always answered by MockLLM, whatever the provider.
+        transient_retry: Gemini retries once after a timeout or server error.
+    """
+    if fault is not None or settings.active_llm == "mock":
+        return MockLLM(fault=fault)
+    from morocco_legal_rag.generate.gemini import GeminiLLM, GenerationCache
+
+    assert settings.gemini_api_key is not None  # active_llm is gemini only with a key
+    return GeminiLLM(
+        settings.gemini_api_key.get_secret_value(),
+        model=settings.gemini_answer_model,
+        cache=GenerationCache(settings.generation_cache),
+        timeout=settings.gemini_answer_timeout,
+        rate_limit_wait=settings.gemini_rate_limit_wait,
+        thinking_budget=settings.gemini_answer_thinking_budget,
+        transient_retry=transient_retry,
+    )
+
+
+def serving_llms(settings: Settings) -> tuple[LLMProvider, MockLLM]:
+    """The answer model and the extractive fallback, for the CLI, the API and the page.
+
+    The fallback answers when the model is unavailable (quota, timeout, outage) and, with
+    no key, every question; such answers carry a notice (see :class:`~.answer.Answerer`).
+    Gemini does not retry a timeout or a server error here: the fallback answers at once.
+    """
+    fallback = MockLLM()
+    if settings.active_llm == "mock":
+        return fallback, fallback
+    return make_llm(settings, transient_retry=False), fallback

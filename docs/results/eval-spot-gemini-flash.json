@@ -1,0 +1,2298 @@
+{
+ "created_at": "2026-12-05T21:43:17+00:00",
+ "provisional": false,
+ "golden_total": 167,
+ "golden_reviewed": 20,
+ "golden_draft": 16,
+ "used": 20,
+ "include_drafts": false,
+ "include_unreviewed_lexicon": false,
+ "lexicon": "64 of 64 entries reviewed",
+ "settings": {
+  "embedder": "BAAI/bge-m3@5617a9f61b028005a4858fdac845db406aefb181",
+  "reranker": "BAAI/bge-reranker-v2-m3@953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e+onnx-int8",
+  "rerank_candidates": 15,
+  "rerank_pool_extra": 3,
+  "rerank_query": "rewrites",
+  "rerank_pool_max": 0,
+  "rerank_max_tokens": 256,
+  "top_k": 5,
+  "refusal_threshold": 0.05,
+  "scope": "e45244de1d30@0.5",
+  "torch_threads": 8,
+  "bm25_ar_prefixes": true,
+  "bm25_fr_analyzer": true,
+  "llm": "gemini:gemini-2.5-flash:v2",
+  "article_ids": "law-qualified-v2",
+  "rewriter": "gemini:gemini-2.5-flash:v1"
+ },
+ "peak_ram_mib": 1210.125,
+ "label": "spot-gemini-flash",
+ "cache": {
+  "hits": 20,
+  "misses": 0
+ },
+ "min_status": "ai-reviewed",
+ "golden_ai_reviewed": 131,
+ "languages": null,
+ "llm_usage": "20 Gemini calls (0 retries after a rate limit, 0 failed), 0 cache hits; tokens: 27012 prompt, 3375 output, 0 thinking",
+ "summary": {
+  "overall": {
+   "questions": 20,
+   "answerable": 19,
+   "no_answer": 1,
+   "mrr": 0.8526315789473684,
+   "full_recall@5_multi": 1.0,
+   "multi_questions": 1,
+   "correct_refusal_rate": 1.0,
+   "false_refusal_rate": 0.05263157894736842,
+   "citation_accuracy": 0.8947368421052632,
+   "key_fact_coverage": 0.6470588235294118,
+   "recall@5_bm25": 0.42105263157894735,
+   "recall@5_dense": 0.7368421052631579,
+   "recall@5_fused": 0.7894736842105263,
+   "recall@5_final": 0.8947368421052632
+  },
+  "by_language": {
+   "ar": {
+    "questions": 10,
+    "answerable": 9,
+    "no_answer": 1,
+    "mrr": 0.8,
+    "full_recall@5_multi": 1.0,
+    "multi_questions": 1,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.1111111111111111,
+    "citation_accuracy": 0.8888888888888888,
+    "key_fact_coverage": 0.75,
+    "recall@5_bm25": 0.3333333333333333,
+    "recall@5_dense": 0.4444444444444444,
+    "recall@5_fused": 0.6666666666666666,
+    "recall@5_final": 0.8888888888888888
+   },
+   "darija": {
+    "questions": 2,
+    "answerable": 2,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 0.6666666666666666,
+    "recall@5_bm25": 0.5,
+    "recall@5_dense": 1.0,
+    "recall@5_fused": 1.0,
+    "recall@5_final": 1.0
+   },
+   "fr": {
+    "questions": 8,
+    "answerable": 8,
+    "no_answer": 0,
+    "mrr": 0.875,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 0.875,
+    "key_fact_coverage": 0.5333333333333333,
+    "recall@5_bm25": 0.5,
+    "recall@5_dense": 1.0,
+    "recall@5_fused": 0.875,
+    "recall@5_final": 0.875
+   }
+  },
+  "by_type": {
+   "multi_article": {
+    "questions": 1,
+    "answerable": 1,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": 1.0,
+    "multi_questions": 1,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 0.3333333333333333,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 1.0,
+    "recall@5_fused": 1.0,
+    "recall@5_final": 1.0
+   },
+   "named_article": {
+    "questions": 3,
+    "answerable": 3,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 0.6,
+    "recall@5_bm25": 1.0,
+    "recall@5_dense": 0.3333333333333333,
+    "recall@5_fused": 1.0,
+    "recall@5_final": 1.0
+   },
+   "no_answer": {
+    "questions": 1,
+    "answerable": 0,
+    "no_answer": 1,
+    "mrr": null,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": null,
+    "citation_accuracy": null,
+    "key_fact_coverage": null,
+    "recall@5_bm25": null,
+    "recall@5_dense": null,
+    "recall@5_fused": null,
+    "recall@5_final": null
+   },
+   "single": {
+    "questions": 15,
+    "answerable": 15,
+    "no_answer": 0,
+    "mrr": 0.8133333333333332,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.06666666666666667,
+    "citation_accuracy": 0.8666666666666667,
+    "key_fact_coverage": 0.6923076923076923,
+    "recall@5_bm25": 0.3333333333333333,
+    "recall@5_dense": 0.8,
+    "recall@5_fused": 0.7333333333333333,
+    "recall@5_final": 0.8666666666666667
+   }
+  },
+  "by_law": {
+   "code-de-la-famille": {
+    "questions": 3,
+    "answerable": 3,
+    "no_answer": 0,
+    "mrr": 0.3333333333333333,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.3333333333333333,
+    "citation_accuracy": 0.5,
+    "key_fact_coverage": 0.3333333333333333,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 0.6666666666666666,
+    "recall@5_fused": 0.3333333333333333,
+    "recall@5_final": 0.3333333333333333
+   },
+   "code-du-travail": {
+    "questions": 13,
+    "answerable": 13,
+    "no_answer": 0,
+    "mrr": 0.9384615384615385,
+    "full_recall@5_multi": 1.0,
+    "multi_questions": 1,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 0.6923076923076923,
+    "recall@5_bm25": 0.6153846153846154,
+    "recall@5_dense": 0.6923076923076923,
+    "recall@5_fused": 0.9230769230769231,
+    "recall@5_final": 1.0
+   },
+   "decret-2-09-165": {
+    "questions": 1,
+    "answerable": 1,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 1.0,
+    "key_fact_coverage": 0.6666666666666666,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 1.0,
+    "recall@5_fused": 0.0,
+    "recall@5_final": 1.0
+   },
+   "loi-09-08": {
+    "questions": 2,
+    "answerable": 2,
+    "no_answer": 0,
+    "mrr": 1.0,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.0,
+    "citation_accuracy": 0.6666666666666666,
+    "key_fact_coverage": 0.5,
+    "recall@5_bm25": 0.0,
+    "recall@5_dense": 1.0,
+    "recall@5_fused": 1.0,
+    "recall@5_final": 1.0
+   },
+   "none": {
+    "questions": 1,
+    "answerable": 0,
+    "no_answer": 1,
+    "mrr": null,
+    "full_recall@5_multi": null,
+    "multi_questions": 0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": null,
+    "citation_accuracy": null,
+    "key_fact_coverage": null,
+    "recall@5_bm25": null,
+    "recall@5_dense": null,
+    "recall@5_fused": null,
+    "recall@5_final": null
+   }
+  },
+  "threshold_sweep": [
+   {
+    "threshold": 0.0,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.05263157894736842,
+    "false_refusal_rate_non_darija": 0.058823529411764705,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.1111111111111111
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     }
+    }
+   },
+   {
+    "threshold": 0.005,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.05263157894736842,
+    "false_refusal_rate_non_darija": 0.058823529411764705,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.1111111111111111
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     }
+    }
+   },
+   {
+    "threshold": 0.01,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.05263157894736842,
+    "false_refusal_rate_non_darija": 0.058823529411764705,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.1111111111111111
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     }
+    }
+   },
+   {
+    "threshold": 0.02,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.05263157894736842,
+    "false_refusal_rate_non_darija": 0.058823529411764705,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.1111111111111111
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     }
+    }
+   },
+   {
+    "threshold": 0.05,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.05263157894736842,
+    "false_refusal_rate_non_darija": 0.058823529411764705,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.1111111111111111
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     }
+    }
+   },
+   {
+    "threshold": 0.1,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.21052631578947367,
+    "false_refusal_rate_non_darija": 0.23529411764705882,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.2222222222222222
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.25
+     }
+    }
+   },
+   {
+    "threshold": 0.15,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.2631578947368421,
+    "false_refusal_rate_non_darija": 0.29411764705882354,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.2222222222222222
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.375
+     }
+    }
+   },
+   {
+    "threshold": 0.2,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.3684210526315789,
+    "false_refusal_rate_non_darija": 0.4117647058823529,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.4444444444444444
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.375
+     }
+    }
+   },
+   {
+    "threshold": 0.3,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.42105263157894735,
+    "false_refusal_rate_non_darija": 0.47058823529411764,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.5555555555555556
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.375
+     }
+    }
+   },
+   {
+    "threshold": 0.4,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.42105263157894735,
+    "false_refusal_rate_non_darija": 0.47058823529411764,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.5555555555555556
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.375
+     }
+    }
+   },
+   {
+    "threshold": 0.5,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.42105263157894735,
+    "false_refusal_rate_non_darija": 0.47058823529411764,
+    "darija_refused": 0.0,
+    "by_language": {
+     "ar": {
+      "correct_refusal_rate": 1.0,
+      "false_refusal_rate": 0.5555555555555556
+     },
+     "darija": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.0
+     },
+     "fr": {
+      "correct_refusal_rate": null,
+      "false_refusal_rate": 0.375
+     }
+    }
+   }
+  ],
+  "candidate_recall@5": {
+   "5": 0.7894736842105263,
+   "10": 0.8947368421052632,
+   "15": 0.8947368421052632
+  },
+  "latency_ms": {
+   "bm25": {
+    "median": 0.940750032896176,
+    "p90": 1.5234999766107653
+   },
+   "dense": {
+    "median": 178.14604999148287,
+    "p90": 427.6083399599903
+   },
+   "fusion": {
+    "median": 0.04050001734867692,
+    "p90": 0.06412000511772933
+   },
+   "generate": {
+    "median": 1097.6258999999118,
+    "p90": 1867.2411699997665
+   },
+   "lookup": {
+    "median": 0.02164999023079872,
+    "p90": 0.044669985072687275
+   },
+   "rerank": {
+    "median": 3107.568600000377,
+    "p90": 5713.850960000129
+   },
+   "total": {
+    "median": 4205.303299904699,
+    "p90": 9756.110180015825
+   }
+  },
+  "false_refusals": {
+   "count": 1,
+   "answerable": 19,
+   "by_cause": {
+    "wrong_article": 1
+   },
+   "by_language": {
+    "ar": 1
+   },
+   "by_type": {
+    "single": 1
+   },
+   "by_language_and_cause": {
+    "ar/wrong_article": 1
+   },
+   "worst": [
+    {
+     "id": "g142",
+     "language": "ar",
+     "type": "single",
+     "question": "هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟",
+     "expected": [
+      "code-de-la-famille:280"
+     ],
+     "cause": "wrong_article",
+     "refusal_kind": "model_refused",
+     "expected_score": 0.015083972843567058,
+     "top3": [
+      {
+       "chunk_id": "code-de-la-famille:ar:art-226:p01",
+       "article": "code-de-la-famille:226",
+       "score": 0.06369364893059633
+      },
+      {
+       "chunk_id": "code-de-la-famille:ar:art-237:p01",
+       "article": "code-de-la-famille:237",
+       "score": 0.05871398848072608
+      },
+      {
+       "chunk_id": "code-de-la-famille:ar:art-238:p01",
+       "article": "code-de-la-famille:238",
+       "score": 0.05632539334763937
+      }
+     ]
+    }
+   ],
+   "worst_non_darija": [
+    {
+     "id": "g142",
+     "language": "ar",
+     "type": "single",
+     "question": "هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟",
+     "expected": [
+      "code-de-la-famille:280"
+     ],
+     "cause": "wrong_article",
+     "refusal_kind": "model_refused",
+     "expected_score": 0.015083972843567058,
+     "top3": [
+      {
+       "chunk_id": "code-de-la-famille:ar:art-226:p01",
+       "article": "code-de-la-famille:226",
+       "score": 0.06369364893059633
+      },
+      {
+       "chunk_id": "code-de-la-famille:ar:art-237:p01",
+       "article": "code-de-la-famille:237",
+       "score": 0.05871398848072608
+      },
+      {
+       "chunk_id": "code-de-la-famille:ar:art-238:p01",
+       "article": "code-de-la-famille:238",
+       "score": 0.05632539334763937
+      }
+     ]
+    }
+   ]
+  },
+  "citations": {
+   "cited": 19,
+   "expected": 17,
+   "expected_lower_in_top5": 1,
+   "expected_not_in_top5": 1
+  }
+ },
+ "rows": [
+  {
+   "id": "g001",
+   "language": "fr",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "Je viens d'être recruté comme cadre en CDI. Combien de temps peut durer ma période d'essai ?",
+   "expected": [
+    "code-du-travail:14"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:14",
+     "code-du-travail:13",
+     "code-du-travail:82",
+     "code-du-travail:329",
+     "code-du-travail:291"
+    ],
+    "dense": [
+     "code-du-travail:14",
+     "code-du-travail:502",
+     "code-du-travail:13",
+     "code-du-travail:500",
+     "code-du-travail:28"
+    ],
+    "fused": [
+     "code-du-travail:14",
+     "code-du-travail:13",
+     "code-du-travail:502",
+     "code-du-travail:80",
+     "code-du-travail:82"
+    ],
+    "final": [
+     "code-du-travail:14",
+     "code-du-travail:502",
+     "code-du-travail:13",
+     "code-du-travail:80"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8860495749198952,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:14"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.024999957531690598,
+    "bm25": 1.2444999883882701,
+    "dense": 1650.0804999959655,
+    "fusion": 0.04900002386420965,
+    "rerank": 3107.568600000377,
+    "generate": 956.8194000021322
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Pour un contrat à durée indéterminée, la période d'essai pour les cadres et assimilés est fixée à trois mois.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-14:p01",
+        "quote": "trois mois pour les cadres et assimilés"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g007",
+   "language": "fr",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "Je quitte mon entreprise à la fin du mois. Mon employeur a combien de jours pour me donner mon certificat de travail, et qu'est-ce qu'il doit y mettre ?",
+   "expected": [
+    "code-du-travail:72"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:316",
+     "code-du-travail:72",
+     "code-du-travail:510",
+     "code-du-travail:514",
+     "code-du-travail:253"
+    ],
+    "dense": [
+     "code-du-travail:72",
+     "code-du-travail:341",
+     "code-du-travail:160",
+     "code-du-travail:141",
+     "code-du-travail:271"
+    ],
+    "fused": [
+     "code-du-travail:72",
+     "code-du-travail:271",
+     "code-du-travail:160",
+     "code-du-travail:141",
+     "code-du-travail:514"
+    ],
+    "final": [
+     "code-du-travail:72",
+     "code-du-travail:271",
+     "code-du-travail:141",
+     "code-du-travail:160"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8474885256299551,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:72"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.019400031305849552,
+    "bm25": 0.7327999919652939,
+    "dense": 207.3831000016071,
+    "fusion": 0.04269997589290142,
+    "rerank": 3316.2797000004502,
+    "generate": 1282.1044999982405
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "L'employeur doit delivrer un certificat de travail dans un delai maximum de huit jours lors de la cessation du contrat de travail, sous peine de dommages-interets ou de versement d'un تعويض selon le texte arabe.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-72:p01",
+        "quote": "délivrer au salarié un certificat de travail, à la cessation du contrat de travail, dans un délai maximum de huit jours, sous peine de dommages-intérêts."
+       },
+       {
+        "chunk_id": "code-du-travail:ar:art-72:p01",
+        "quote": "أن يسلم الأجير شهادة شغل داخل أجل أقصاه ثمانية أيام."
+       }
+      ]
+     },
+     {
+      "text": "Le certificat doit exclusivement indiquer la date d'entree du salarie, sa sortie et les postes occupes, mais il peut comporter des mentions sur les qualifications et services rendus par accord entre les parties.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-72:p01",
+        "quote": "Le certificat de travail doit exclusivement indiquer la date de l'entrée du salarié dans l'entreprise, celle de sa sortie et les postes de travail qu'il a occupés. Toutefois, par accord entre les deux parties, le certificat de travail peut comporter des mentions relatives aux qualifications professionnelles du salarié et aux services qu'il a rendus."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g014",
+   "language": "ar",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟",
+   "expected": [
+    "code-du-travail:364"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:219",
+     "code-du-travail:369",
+     "code-du-travail:371",
+     "code-du-travail:367",
+     "code-du-travail:205"
+    ],
+    "dense": [
+     "code-du-travail:363",
+     "code-du-travail:91",
+     "code-du-travail:493",
+     "code-du-travail:52",
+     "code-du-travail:365"
+    ],
+    "fused": [
+     "code-du-travail:363",
+     "code-du-travail:369",
+     "code-du-travail:367",
+     "code-du-travail:493",
+     "code-du-travail:219"
+    ],
+    "final": [
+     "code-du-travail:364",
+     "code-du-travail:367",
+     "code-du-travail:354",
+     "code-du-travail:369",
+     "code-du-travail:219"
+    ]
+   },
+   "ranks": {
+    "bm25": 34,
+    "dense": 6,
+    "fused": 8,
+    "final": 1
+   },
+   "top_score": 0.20320073236307376,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:364"
+   ],
+   "key_facts_covered": 3,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.03559998003765941,
+    "bm25": 1.4870999730192125,
+    "dense": 208.0703999963589,
+    "fusion": 0.044199987314641476,
+    "rerank": 2739.9732999983826,
+    "generate": 1278.0189000004611
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "إذا تعلق الأمر بالشغل على أساس القطعة لإنجاز شغل يتطلب أزيد من خمسة عشر يوما، فإنه يمكن تحديد تواريخ أداء الأجر عن تراض بين الطرفين بشرط تقاضي أقساط مسبقة كل خمسة عشر يوما، واستيفاء الأجر كاملا خلال الخمسة عشر يوما الموالية لتسليم الشغل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-364:p01",
+        "quote": "إذا تعلق الأمر بالشغل على أساس القطعة، أو الشغل المؤدى، أو المردودية لإنجاز أي شغل يتطلب أزيد من خمسة عشر يوما، تحديد تواريخ أداء الأجر، عن تراض بين الطرفين، شرط أن يتقاضى الأجير وجوبا أقساطا مسبقة كل خمسة عشر يوما، بحيث يستوفي أجره كاملا خلال الخمسة عشر يوما الموالية لتسليمه الشغل الذي قام بإنجازه."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g018",
+   "language": "ar",
+   "type": "named_article",
+   "status": "ai-reviewed",
+   "question": "ماذا تنص عليه المادة 205 من مدونة الشغل بخصوص الراحة الأسبوعية؟",
+   "expected": [
+    "code-du-travail:205"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:205",
+     "code-du-travail:211",
+     "code-du-travail:216",
+     "code-du-travail:206",
+     "code-du-travail:208"
+    ],
+    "dense": [
+     "code-du-travail:211",
+     "code-du-travail:210",
+     "code-du-travail:209",
+     "code-du-travail:208",
+     "code-du-travail:206"
+    ],
+    "fused": [
+     "code-du-travail:211",
+     "code-du-travail:205",
+     "code-du-travail:206",
+     "code-du-travail:208",
+     "code-du-travail:216"
+    ],
+    "final": [
+     "code-du-travail:205"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 6,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:205"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.049799971748143435,
+    "bm25": 1.0323000024072826,
+    "dense": 195.4416999942623,
+    "fusion": 0.034800032153725624,
+    "rerank": 0.0011999982234556228,
+    "generate": 743.4109999994689
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يجب تمتيع الأجراء براحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة، تحسب من منتصف الليل إلى منتصف الليل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-205:p01",
+        "quote": "يجب تمتيع الأجراء براحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة، تحسب من منتصف الليل إلى منتصف الليل."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g022",
+   "language": "fr",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "Notre start-up vient d'ouvrir. Combien de temps peut-on garder un salarié en contrat à durée déterminée avant qu'il passe en CDI ?",
+   "expected": [
+    "code-du-travail:17"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:233",
+     "code-du-travail:83",
+     "code-du-travail:291",
+     "code-du-travail:347",
+     "code-du-travail:33"
+    ],
+    "dense": [
+     "code-du-travail:17",
+     "code-du-travail:14",
+     "code-du-travail:16",
+     "code-du-travail:34",
+     "code-du-travail:19"
+    ],
+    "fused": [
+     "code-du-travail:16",
+     "code-du-travail:17",
+     "code-du-travail:33",
+     "code-du-travail:83",
+     "code-du-travail:13"
+    ],
+    "final": [
+     "code-du-travail:17",
+     "code-du-travail:14",
+     "code-du-travail:16",
+     "code-du-travail:34",
+     "code-du-travail:119"
+    ]
+   },
+   "ranks": {
+    "bm25": 10,
+    "dense": 1,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": 0.1158719529010828,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:17"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.03170000854879618,
+    "bm25": 1.1473000049591064,
+    "dense": 227.87679999601096,
+    "fusion": 0.025500019546598196,
+    "rerank": 4043.7504000001354,
+    "generate": 5240.781100001186
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Lors de l'ouverture d'une entreprise pour la première fois, il est possible de conclure un contrat à durée déterminée pour une période maximum d'une année renouvelable une seule fois, et passé cette période le contrat devient dans tous les cas à durée indéterminée.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-17:p01",
+        "quote": "Lors de l'ouverture d'une entreprise pour la première fois ou d'un nouvel établissement au sein de l'entreprise ou lors du lancement d'un nouveau produit pour la première fois, dans les secteurs autres que le secteur agricole, il peut être conclu un contrat de travail à durée déterminée pour une période maximum d'une année renouvelable une seule fois. Passée cette période, le contrat devient dans tous les cas à durée indéterminée."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g035",
+   "language": "fr",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "Je suis enceinte de six mois. À partir de quand je peux arrêter de travailler avant l'accouchement ?",
+   "expected": [
+    "code-du-travail:154"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:154",
+     "code-du-travail:327",
+     "code-de-la-famille:136",
+     "code-du-travail:458",
+     "code-de-la-famille:196"
+    ],
+    "dense": [
+     "code-du-travail:154",
+     "code-du-travail:156",
+     "code-du-travail:159",
+     "code-du-travail:161",
+     "code-du-travail:153"
+    ],
+    "fused": [
+     "code-du-travail:154",
+     "code-du-travail:156",
+     "code-du-travail:153",
+     "code-du-travail:161",
+     "code-du-travail:13"
+    ],
+    "final": [
+     "code-du-travail:154",
+     "code-du-travail:156",
+     "code-du-travail:159",
+     "code-du-travail:153"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.8611606365345543,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:154"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.017300015315413475,
+    "bm25": 0.7268000044859946,
+    "dense": 150.81860002828762,
+    "fusion": 0.020099978428333998,
+    "rerank": 3403.0911999980162,
+    "generate": 5525.472499997704
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "La salariée a le droit de suspendre le contrat de travail pendant une période qui commence sept semaines avant la date présumée de l'accouchement.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-154:p01",
+        "quote": "La salariée a le droit de suspendre le contrat de travail pendant une période qui commence sept semaines avant la date présumée de l'accouchement"
+       },
+       {
+        "chunk_id": "code-du-travail:ar:art-154:p01",
+        "quote": "حق للمرأة الأجيرة، أن توقف سريان عقد الشغل فترة تبتدئ قبل تاريخ توقع الوضع بسبعة أسابيع"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g054",
+   "language": "ar",
+   "type": "multi_article",
+   "status": "ai-reviewed",
+   "question": "مرضت وأعطاني الطبيب شهادة توقف لمدة شهر. هل يمكن للمشغل أن يعتبر أنني تركت العمل؟",
+   "expected": [
+    "code-du-travail:32",
+    "code-du-travail:272",
+    "code-du-travail:271"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:202",
+     "code-du-travail:502",
+     "code-du-travail:72",
+     "code-du-travail:17",
+     "code-du-travail:14"
+    ],
+    "dense": [
+     "code-du-travail:272",
+     "code-du-travail:159",
+     "code-du-travail:271",
+     "code-du-travail:32",
+     "code-du-travail:72"
+    ],
+    "fused": [
+     "code-du-travail:72",
+     "code-du-travail:271",
+     "code-du-travail:272",
+     "code-du-travail:513",
+     "code-du-travail:156"
+    ],
+    "final": [
+     "code-du-travail:272",
+     "code-du-travail:271",
+     "code-du-travail:159",
+     "code-du-travail:32"
+    ]
+   },
+   "ranks": {
+    "bm25": 11,
+    "dense": 1,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": 0.16432693865260245,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:272"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.02359994687139988,
+    "bm25": 1.2791999615728855,
+    "dense": 206.01979998173192,
+    "fusion": 0.04379998426884413,
+    "rerank": 2822.1300000004703,
+    "generate": 1153.4806999989087
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يمكن للمشغل اعتبار الأجير في حكم المستقيل إذا زاد غيابه لمرض غير المرض المهني على مائة وثمانين يوما متوالية خلال فترة ثلاثة مائة وخمسة وستين يوما أو إذا فقد قدرته على الاستمرار في مزاولة شغله.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-272:p01",
+        "quote": "إذا زاد غيابه لمرض غير المرض المهني، أو لحادثة غير حادثة الشغل، على مائة وثمانين يوما متوالية خلال فترة ثلاثة مائة وخمسة وستين يوما، أو إذا فقد الأجير قدرته على الاستمرار في مزاولة شغله."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g061",
+   "language": "ar",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "عقدي محدد المدة وينتهي بعد شهرين ولم آخذ أي عطلة. ماذا يقول القانون؟",
+   "expected": [
+    "code-du-travail:233"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:83",
+     "code-du-travail:248",
+     "code-du-travail:17",
+     "code-de-la-famille:336",
+     "code-du-travail:221"
+    ],
+    "dense": [
+     "code-du-travail:251",
+     "code-du-travail:16",
+     "code-du-travail:159",
+     "code-du-travail:33",
+     "code-du-travail:43"
+    ],
+    "fused": [
+     "code-du-travail:17",
+     "code-du-travail:16",
+     "code-du-travail:52",
+     "code-du-travail:33",
+     "code-du-travail:233"
+    ],
+    "final": [
+     "code-du-travail:33",
+     "code-du-travail:17",
+     "code-du-travail:16",
+     "code-du-travail:83",
+     "code-du-travail:233"
+    ]
+   },
+   "ranks": {
+    "bm25": 46,
+    "dense": 6,
+    "fused": 5,
+    "final": 5
+   },
+   "top_score": 0.19636988832748278,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:233"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.016200006939470768,
+    "bm25": 0.8818999631330371,
+    "dense": 179.89539995323867,
+    "fusion": 0.04569999873638153,
+    "rerank": 3021.4788999983284,
+    "generate": 1131.0234000011405
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "إذا أبرم عقد شغل لمدة محددة، فإن القانون يوجب أن يكون الأجير قد استفاد من عطلته السنوية المؤدى عنها بكاملها قبل انتهاء أجل ذلك العقد.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-233:p01",
+        "quote": "إذا أبرم عقد شغل لمدة محددة، وجب أن يكون الأجير قد استفاد من عطلته السنوية المؤدى عنها بكاملها، قبل انتهاء أجل ذلك العقد."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g076",
+   "language": "ar",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟",
+   "expected": [
+    "code-du-travail:526"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:526",
+     "code-de-la-famille:65",
+     "code-du-travail:363",
+     "code-du-travail:91",
+     "code-de-la-famille:168"
+    ],
+    "dense": [
+     "code-du-travail:526",
+     "code-du-travail:60",
+     "code-du-travail:586",
+     "code-du-travail:528",
+     "code-du-travail:527"
+    ],
+    "fused": [
+     "code-du-travail:526",
+     "code-du-travail:272",
+     "code-de-la-famille:65",
+     "code-du-travail:363",
+     "code-du-travail:60"
+    ],
+    "final": [
+     "code-du-travail:526",
+     "code-du-travail:528",
+     "code-du-travail:60",
+     "code-du-travail:17"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.894644267851652,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:526"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.017799960914999247,
+    "bm25": 1.0183999547734857,
+    "dense": 188.08359996182844,
+    "fusion": 0.06210000719875097,
+    "rerank": 2392.2085000012885,
+    "generate": 932.1396999985154
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين، ولكن يمكن الاستمرار في الشغل بعد هذه السن بقرار من السلطة الحكومية المكلفة بالشغل بناء على طلب المشغل وموافقة الأجير.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين. غير أنه يمكن الاستمرار في الشغل، بعد تجاوز هذه السن، بناء على قرار تتخذه السلطة الحكومية المكلفة بالشغل، بطلب من المشغل وبموافقة الأجير."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g081",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "كملت عام فالشركة، شحال عندي ديال الكونجي مخلص؟",
+   "expected": [
+    "code-du-travail:231"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:239",
+     "loi-09-08:35",
+     "code-du-travail:190",
+     "code-du-travail:236",
+     "code-du-travail:1"
+    ],
+    "dense": [
+     "code-du-travail:231",
+     "code-du-travail:253",
+     "code-du-travail:264",
+     "code-du-travail:251",
+     "code-du-travail:79"
+    ],
+    "fused": [
+     "code-du-travail:231",
+     "code-du-travail:251",
+     "code-du-travail:253",
+     "code-du-travail:240",
+     "code-du-travail:238"
+    ],
+    "final": [
+     "code-du-travail:231",
+     "code-du-travail:251",
+     "code-du-travail:253",
+     "code-du-travail:264"
+    ]
+   },
+   "ranks": {
+    "bm25": 41,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9955599032434697,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:231"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.025500019546598196,
+    "bm25": 1.8511000089347363,
+    "dense": 291.7780999559909,
+    "fusion": 0.08229998638853431,
+    "rerank": 10949.41640000252,
+    "generate": 1081.5566000019317
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "llm"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يستحق الأجير الذي قضى ستة أشهر متصلة من الشغل عطلة سنوية مؤدى عنها تحدد بيوم ونصف يوم عن كل شهر، وترتفع إلى يومين عن كل شهر للأجراء الذين لا يتجاوز سنهم الثامنة عشرة.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-231:p01",
+        "quote": "يستحق كل أجير، قضى ستة أشهر متصلة من الشغل في نفس المقاولة أو لدى نفس المشغل، عطلة سنوية مؤدى عنها، تحدد مدتها على النحو أدناه، ما لم يتضمن عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي، أو العرف، مقتضيات أكثر فائدة:\n- يوم ونصف يوم من أيام الشغل الفعلي عن كل شهر من الشغل؛\n- يومان من أيام الشغل الفعلي عن كل شهر من الشغل، فيما يتعلق بالأجراء الذين لا يتجاوز سنهم الثامنة عشرة."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g084",
+   "language": "darija",
+   "type": "single",
+   "status": "reviewed",
+   "question": "الباطرون كيسبني قدام الناس ومرة ضربني، واش إلا خرجت من الخدمة نقدر نطالب بحقي؟",
+   "expected": [
+    "code-du-travail:40"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:40",
+     "code-du-travail:510",
+     "code-du-travail:351",
+     "code-du-travail:41",
+     "code-du-travail:377"
+    ],
+    "dense": [
+     "code-de-la-famille:177",
+     "code-du-travail:40",
+     "code-du-travail:41",
+     "code-du-travail:61",
+     "code-du-travail:90"
+    ],
+    "fused": [
+     "code-du-travail:40",
+     "code-du-travail:41",
+     "code-du-travail:39",
+     "code-du-travail:510",
+     "code-du-travail:62"
+    ],
+    "final": [
+     "code-du-travail:40",
+     "code-du-travail:41",
+     "code-du-travail:62",
+     "code-du-travail:39"
+    ]
+   },
+   "ranks": {
+    "bm25": 1,
+    "dense": 2,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9337817114718773,
+   "looked_up": false,
+   "is_darija": true,
+   "rewritten": true,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:40"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.037299992982298136,
+    "bm25": 1.8901999574154615,
+    "dense": 2603.79159997683,
+    "fusion": 0.17049995949491858,
+    "rerank": 8219.001800000115,
+    "generate": 1113.695199997892
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [
+    "llm"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تعتبر مغادرة الأجير لشغله بسبب أخطاء المشغل مثل السب الفادح أو العنف بمثابة فصل تعسفي في حالة ثبوتها.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-40:p01",
+        "quote": "وتعتبر مغادرة الأجير لشغله بسبب أحد الأخطاء الواردة في هذه المادة في حالة ثبوت ارتكاب المشغل لإحداها، بمثابة فصل تعسفي."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g089",
+   "language": "fr",
+   "type": "named_article",
+   "status": "ai-reviewed",
+   "question": "Article 526 : à quel âge un salarié doit-il partir à la retraite ?",
+   "expected": [
+    "code-du-travail:526"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:528",
+     "code-du-travail:526",
+     "code-du-travail:60",
+     "code-du-travail:527",
+     "code-du-travail:529"
+    ],
+    "dense": [
+     "code-du-travail:526",
+     "code-du-travail:528",
+     "code-du-travail:527",
+     "code-du-travail:60",
+     "code-du-travail:586"
+    ],
+    "fused": [
+     "code-du-travail:526",
+     "code-du-travail:528",
+     "code-du-travail:60",
+     "code-du-travail:527",
+     "code-du-travail:529"
+    ],
+    "final": [
+     "code-du-travail:526"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:526"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.050799979362636805,
+    "bm25": 0.8125000167638063,
+    "dense": 159.07100000185892,
+    "fusion": 0.04020001506432891,
+    "rerank": 0.0015999976312741637,
+    "generate": 836.36039999692
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Tout salarié qui atteint l'âge de soixante ans doit être mis à la retraite, tandis que l'âge est fixé à cinquante-cinq ans pour les salariés du secteur minier.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين."
+       },
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يحدد سن التقاعد في خمس وخمسين سنة، فيما يخص أجراء المناجم"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g090",
+   "language": "ar",
+   "type": "named_article",
+   "status": "ai-reviewed",
+   "question": "اشرح لي المادة 363 من مدونة الشغل.",
+   "expected": [
+    "code-du-travail:363"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:363",
+     "code-du-travail:363",
+     "code-du-travail:375",
+     "decret-2-09-165:15",
+     "code-de-la-famille:18"
+    ],
+    "dense": [
+     "code-du-travail:375",
+     "code-du-travail:586",
+     "code-du-travail:368",
+     "code-du-travail:103",
+     "code-du-travail:176"
+    ],
+    "fused": [
+     "code-du-travail:375",
+     "code-du-travail:363",
+     "code-du-travail:586",
+     "code-du-travail:368",
+     "code-du-travail:103"
+    ],
+    "final": [
+     "code-du-travail:363"
+    ]
+   },
+   "ranks": {
+    "bm25": 2,
+    "dense": null,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": null,
+   "looked_up": true,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-du-travail:363"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.04409998655319214,
+    "bm25": 0.9448000346310437,
+    "dense": 145.1420999947004,
+    "fusion": 0.03759999526664615,
+    "rerank": 0.0014999968698248267,
+    "generate": 1072.8247000006377
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يجب أداء أجر الععمال مرتين في الشهر على الأقل وبمدة أقصاها ستة عشر يوما بينهما، بينما يؤدى أجر المستخدمين مرة واحدة في الشهر على الأقل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-363:p01",
+        "quote": "يجب أداء الأجر للعمال على الأقل مرتين في الشهر، تفصل بينهما مدة أقصاها ستة عشر يوما، كما يجب أن يؤدى للمستخدمين أجرهم مرة في الشهر على الأقل."
+       }
+      ]
+     },
+     {
+      "text": "تؤدى العمولات المستحقة للوكلاء المتجولين والممثلين والوسطاء في التجارة والصناعة مرة كل ثلاثة أشهر على الأقل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-363:p01",
+        "quote": "يجب أداء العمولات المستحقة للوكلاء المتجولين، والممثلين، والوسطاء في التجارة والصناعة، مرة كل ثلاثة أشهر على الأقل."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g110",
+   "language": "ar",
+   "type": "no_answer",
+   "status": "ai-reviewed",
+   "question": "هل تعويضات التنقل التي يدفعها لي المشغل معفاة من الضريبة على الدخل؟",
+   "expected": [],
+   "articles": {
+    "bm25": [
+     "code-du-travail:76",
+     "code-du-travail:4",
+     "code-du-travail:301",
+     "code-du-travail:389",
+     "code-du-travail:57"
+    ],
+    "dense": [
+     "code-du-travail:76",
+     "code-du-travail:264",
+     "code-du-travail:85",
+     "code-du-travail:57",
+     "code-du-travail:265"
+    ],
+    "fused": [
+     "code-du-travail:76",
+     "code-du-travail:57",
+     "code-du-travail:389",
+     "code-du-travail:301",
+     "code-du-travail:382"
+    ],
+    "final": [
+     "code-du-travail:76",
+     "code-du-travail:389",
+     "code-du-travail:57",
+     "code-du-travail:382",
+     "code-du-travail:19"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": null,
+    "fused": null,
+    "final": null
+   },
+   "top_score": 0.5062759458740409,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "model_refused",
+   "attempts": 1,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 0,
+   "timings_ms": {
+    "lookup": 0.01829996472224593,
+    "bm25": 0.9077999857254326,
+    "dense": 161.71690000919625,
+    "fusion": 0.04080001963302493,
+    "rerank": 3309.546099997533,
+    "generate": 669.133100000181
+   },
+   "generation_refused": true,
+   "scope_domain": "fiscalite",
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": null
+  },
+  {
+   "id": "g119",
+   "language": "ar",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟",
+   "expected": [
+    "loi-09-08:9"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:271",
+     "code-du-travail:223",
+     "code-de-la-famille:89",
+     "code-du-travail:286",
+     "code-du-travail:492"
+    ],
+    "dense": [
+     "loi-09-08:10",
+     "loi-09-08:9",
+     "code-du-travail:480",
+     "loi-09-08:4",
+     "loi-09-08:24"
+    ],
+    "fused": [
+     "loi-09-08:10",
+     "loi-09-08:9",
+     "code-du-travail:145",
+     "code-de-la-famille:271",
+     "code-du-travail:223"
+    ],
+    "final": [
+     "loi-09-08:9",
+     "loi-09-08:10"
+    ]
+   },
+   "ranks": {
+    "bm25": 7,
+    "dense": 2,
+    "fused": 2,
+    "final": 1
+   },
+   "top_score": 0.07611646345742457,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "loi-09-08:10",
+    "loi-09-08:9"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.02039998071268201,
+    "bm25": 0.9848000481724739,
+    "dense": 173.30399999627843,
+    "fusion": 0.03969995304942131,
+    "rerank": 3122.1342999997432,
+    "generate": 1492.4033999996027
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يحق لك المعارضة ودون تحمل أي مصاريف في أن تُستعمل البيانات الخاصة بك لأغراض الاستقراء والتمويل التجاري من طرف مسؤول المعالجة.",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-10:p01",
+        "quote": "منع الاستقراء المباشر يمنع الاستقراء المباشر بواسطة آلية اتصال أو جهاز الاستنساخ البعدي أو بريد إلكتروني أو وسيلة تستخدم تكنولوجيا ذات طبيعة مماثلة باستعمال بيانات شخص ذاتي، في أي شكل من الأشكال، لم يعبر عن رضاه المسبق عن استقبال الاستقراءات المباشرة بهذه الوسيلة."
+       },
+       {
+        "chunk_id": "loi-09-08:fr:art-9:p01",
+        "quote": "Elle a le droit de s’opposer, sans frais, à ce que les données la concernant soient utilisées à des fins de prospection, notamment commerciale, par le responsable actuel du traitement ou celui d’un traitement ultérieur."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g122",
+   "language": "fr",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ?",
+   "expected": [
+    "loi-09-08:19"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:564",
+     "code-du-travail:551",
+     "code-du-travail:566",
+     "code-du-travail:565",
+     "code-du-travail:567"
+    ],
+    "dense": [
+     "loi-09-08:19",
+     "decret-2-09-165:28",
+     "decret-2-09-165:25",
+     "code-du-travail:541",
+     "loi-09-08:51"
+    ],
+    "fused": [
+     "loi-09-08:19",
+     "loi-09-08:27",
+     "loi-09-08:51",
+     "loi-09-08:28",
+     "loi-09-08:13"
+    ],
+    "final": [
+     "loi-09-08:19",
+     "loi-09-08:51",
+     "loi-09-08:27",
+     "loi-09-08:28"
+    ]
+   },
+   "ranks": {
+    "bm25": 17,
+    "dense": 1,
+    "fused": 1,
+    "final": 1
+   },
+   "top_score": 0.9949977249581462,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "loi-09-08:19"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.022899999748915434,
+    "bm25": 0.8265000069513917,
+    "dense": 176.39670002972707,
+    "fusion": 0.03200001083314419,
+    "rerank": 2756.095799999457,
+    "generate": 1213.3186999999452
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "La Commission nationale delivre un recepisse de la declaration dans un delai de 24 heures courant a compter de la date du depot.",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-19:p01",
+        "quote": "délivre, dans un délai de 24 heures courant à compter de la date du dépôt de la déclaration, un récépissé"
+       },
+       {
+        "chunk_id": "loi-09-08:ar:art-19:p01",
+        "quote": "تسلم اللجنة الوطنية داخل أجل 24 ساعة ابتداء من تاريخ إيداع التصريح وصلا عن التصريح المذكور"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g123",
+   "language": "ar",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "طلبت إذنا من اللجنة الوطنية لمعالجة معطيات حساسة. كم من الوقت لديها للرد على طلبي؟",
+   "expected": [
+    "decret-2-09-165:28"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:564",
+     "code-du-travail:566",
+     "code-du-travail:565",
+     "code-du-travail:567",
+     "code-du-travail:339"
+    ],
+    "dense": [
+     "decret-2-09-165:25",
+     "loi-09-08:19",
+     "decret-2-09-165:28",
+     "loi-09-08:28",
+     "decret-2-09-165:19"
+    ],
+    "fused": [
+     "code-du-travail:564",
+     "decret-2-09-165:25",
+     "code-du-travail:566",
+     "loi-09-08:19",
+     "code-du-travail:565"
+    ],
+    "final": [
+     "decret-2-09-165:28",
+     "decret-2-09-165:25",
+     "loi-09-08:19",
+     "loi-09-08:28",
+     "decret-2-09-165:19"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 3,
+    "fused": 6,
+    "final": 1
+   },
+   "top_score": 0.828335209942641,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "decret-2-09-165:28"
+   ],
+   "key_facts_covered": 2,
+   "key_facts_total": 3,
+   "timings_ms": {
+    "lookup": 0.01950003206729889,
+    "bm25": 0.9367000311613083,
+    "dense": 166.83040000498295,
+    "fusion": 0.039000005926936865,
+    "rerank": 2579.32559999972,
+    "generate": 1301.9158999995852
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تدلي اللجنة الوطنية بقرارها بشأن طلب الإذن داخل أجل شهرين يبتدئ من تاريخ التوصل بطلب الإذن، ويمكن تمديد هذا الأجل مرة واحدة بناء على قرار معلل للجنة الوطنية.",
+      "citations": [
+       {
+        "chunk_id": "decret-2-09-165:ar:art-28:p01",
+        "quote": "تدلي اللجنة الوطنية بقرارها داخل أجل شهرين يبتدئ من تاريخ التوصل بطلب الإذن.\nغير أنه يمكن تمديد هذا الأجل مرة واحدة بناء على قرار معلل للجنة الوطنية."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g134",
+   "language": "fr",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "Après notre séparation, qui aura les enfants en priorité ?",
+   "expected": [
+    "code-de-la-famille:171"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:71",
+     "code-du-travail:162",
+     "code-de-la-famille:20",
+     "code-de-la-famille:193",
+     "code-de-la-famille:203"
+    ],
+    "dense": [
+     "code-de-la-famille:171",
+     "code-de-la-famille:54",
+     "code-de-la-famille:193",
+     "code-de-la-famille:85",
+     "code-de-la-famille:166"
+    ],
+    "fused": [
+     "code-de-la-famille:193",
+     "code-de-la-famille:54",
+     "code-de-la-famille:171",
+     "code-de-la-famille:203",
+     "code-de-la-famille:119"
+    ],
+    "final": [
+     "code-de-la-famille:171",
+     "code-de-la-famille:193",
+     "code-de-la-famille:350",
+     "code-de-la-famille:349",
+     "code-de-la-famille:175"
+    ]
+   },
+   "ranks": {
+    "bm25": 29,
+    "dense": 1,
+    "fused": 3,
+    "final": 1
+   },
+   "top_score": 0.09416604730260653,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-de-la-famille:171"
+   ],
+   "key_facts_covered": 1,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.018599967006593943,
+    "bm25": 0.8721000049263239,
+    "dense": 152.31870004208758,
+    "fusion": 0.04020001506432891,
+    "rerank": 3801.9054000033066,
+    "generate": 1011.1754999998084
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "La garde des enfants est confiee en premier lieu a la mere, puis au pere, et enfin a la grand-mere maternelle de l'enfant.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-171:p01",
+        "quote": "La garde est confiée en premier lieu à la mère, puis au père, et puis à la grand-mère maternelle de l'enfant."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g138",
+   "language": "fr",
+   "type": "single",
+   "status": "reviewed",
+   "question": "Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ?",
+   "expected": [
+    "code-de-la-famille:114"
+   ],
+   "articles": {
+    "bm25": [
+     "code-du-travail:65",
+     "code-du-travail:75",
+     "code-de-la-famille:316",
+     "code-de-la-famille:112",
+     "code-du-travail:291"
+    ],
+    "dense": [
+     "code-de-la-famille:82",
+     "code-de-la-famille:120",
+     "code-de-la-famille:79",
+     "code-de-la-famille:114",
+     "code-de-la-famille:87"
+    ],
+    "fused": [
+     "code-de-la-famille:112",
+     "code-de-la-famille:120",
+     "code-de-la-famille:121",
+     "code-de-la-famille:45",
+     "code-de-la-famille:128"
+    ],
+    "final": [
+     "code-de-la-famille:82",
+     "code-de-la-famille:120",
+     "code-de-la-famille:79",
+     "code-de-la-famille:121"
+    ]
+   },
+   "ranks": {
+    "bm25": null,
+    "dense": 4,
+    "fused": 12,
+    "final": null
+   },
+   "top_score": 0.08493859729481061,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": false,
+   "refusal_kind": null,
+   "attempts": 1,
+   "cited": [
+    "code-de-la-famille:79"
+   ],
+   "key_facts_covered": 0,
+   "key_facts_total": 2,
+   "timings_ms": {
+    "lookup": 0.01999997766688466,
+    "bm25": 0.687899999320507,
+    "dense": 171.02109995903447,
+    "fusion": 0.04179996903985739,
+    "rerank": 2936.4459999997052,
+    "generate": 884.1026000009151
+   },
+   "generation_refused": false,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Quiconque souhaite divorcer doit demander au tribunal l'autorisation d'en faire dresser acte par deux adoul habilités.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-79:p01",
+        "quote": "Quiconque veut divorcer doit demander au tribunal l'autorisation d'en faire dresser acte par deux adoul habilités à cet effet"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "g142",
+   "language": "ar",
+   "type": "single",
+   "status": "ai-reviewed",
+   "question": "هل يجوز لي أن أوصي لابني الأكبر بجزء من أملاكي؟",
+   "expected": [
+    "code-de-la-famille:280"
+   ],
+   "articles": {
+    "bm25": [
+     "code-de-la-famille:306",
+     "code-de-la-famille:371",
+     "code-de-la-famille:304",
+     "code-du-travail:450",
+     "code-du-travail:500"
+    ],
+    "dense": [
+     "code-de-la-famille:359",
+     "code-de-la-famille:226",
+     "code-de-la-famille:271",
+     "code-de-la-famille:342",
+     "code-de-la-famille:237"
+    ],
+    "fused": [
+     "code-de-la-famille:371",
+     "code-de-la-famille:271",
+     "code-de-la-famille:237",
+     "code-de-la-famille:247",
+     "code-de-la-famille:238"
+    ],
+    "final": [
+     "code-de-la-famille:226",
+     "code-de-la-famille:237",
+     "code-de-la-famille:238",
+     "code-de-la-famille:371",
+     "code-de-la-famille:393"
+    ]
+   },
+   "ranks": {
+    "bm25": 49,
+    "dense": 42,
+    "fused": 9,
+    "final": null
+   },
+   "top_score": 0.06369364893059633,
+   "looked_up": false,
+   "is_darija": false,
+   "rewritten": false,
+   "refused": true,
+   "refusal_kind": "model_refused",
+   "attempts": 1,
+   "cited": [],
+   "key_facts_covered": 0,
+   "key_facts_total": 1,
+   "timings_ms": {
+    "lookup": 0.015400000847876072,
+    "bm25": 0.8394000469706953,
+    "dense": 167.75979998055845,
+    "fusion": 0.03809999907389283,
+    "rerank": 2465.973500002292,
+    "generate": 736.8382999993628
+   },
+   "generation_refused": true,
+   "scope_domain": null,
+   "scope_blocks": false,
+   "scope_refused": false,
+   "rewrite_kinds": [],
+   "answer": null
+  }
+ ]
+}

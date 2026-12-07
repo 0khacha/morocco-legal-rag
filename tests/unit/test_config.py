@@ -12,7 +12,7 @@ pytestmark = pytest.mark.unit
 
 def test_defaults_use_mock_llm_without_key() -> None:
     settings = Settings()
-    assert settings.llm_provider == "mock"
+    assert settings.llm_provider == "auto" and settings.active_llm == "mock"
     assert settings.gemini_api_key is None
     assert settings.seed == 42
 

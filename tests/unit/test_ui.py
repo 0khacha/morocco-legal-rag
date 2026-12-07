@@ -102,6 +102,7 @@ class FakeClient:
     answer: ClassVar[dict[str, Any]] = ANSWER
     error: ClassVar[ApiError | None] = None
     llm_rewriting: ClassVar[bool] = False
+    llm_answers: ClassVar[bool] = False
 
     def __init__(self, base_url: str) -> None:
         self.base_url = base_url
@@ -124,7 +125,11 @@ class FakeClient:
         return LAWS
 
     def ready(self) -> dict[str, Any]:
-        return {"status": "ready", "llm_rewriting": FakeClient.llm_rewriting}
+        return {
+            "status": "ready",
+            "llm_rewriting": FakeClient.llm_rewriting,
+            "llm_answers": FakeClient.llm_answers,
+        }
 
     def article(self, law_id: str, number: str) -> dict[str, Any]:
         return ARTICLE
@@ -137,6 +142,7 @@ def app(monkeypatch: pytest.MonkeyPatch) -> AppTest:
     monkeypatch.setattr(client_module, "ApiClient", FakeClient)
     FakeClient.asked, FakeClient.answer, FakeClient.error = [], ANSWER, None
     FakeClient.llm_rewriting = False
+    FakeClient.llm_answers = False
     st.cache_resource.clear()
     st.cache_data.clear()
     test = AppTest.from_file(str(APP), default_timeout=30)
@@ -270,6 +276,25 @@ def test_the_gemini_privacy_line_shows_only_when_questions_go_to_gemini(
     assert "Gemini de Google (offre gratuite)" in markdown(app)
     app.sidebar.radio[0].set_value("العربية").run()
     assert "Gemini التابعة لـGoogle" in markdown(app)
+
+
+def test_the_privacy_line_covers_every_question_when_gemini_writes_answers(
+    app: AppTest,
+) -> None:
+    import streamlit as st
+
+    FakeClient.llm_rewriting = FakeClient.llm_answers = True
+    st.cache_data.clear()
+    app.run()
+    assert "Les réponses sont rédigées par" in markdown(app)
+    assert "Les questions en darija ou en arabizi" not in markdown(app)
+
+
+def test_an_extractive_answer_shows_its_notice(app: AppTest) -> None:
+    notice = "Réponse extractive : service de génération indisponible."
+    FakeClient.answer = {**ANSWER, "extractive": True, "notice": notice}
+    button(app, EXAMPLES[0]).click().run()
+    assert notice in markdown(app)
 
 
 def test_client_reads_the_progress_steps_then_the_answer() -> None:

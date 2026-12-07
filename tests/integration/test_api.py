@@ -42,6 +42,7 @@ def test_health_and_ready(client: TestClient) -> None:
     assert ready["laws"] == ["code-du-travail"]
     assert ready["fake_models"] is True
     assert ready["llm_rewriting"] is False  # no GEMINI_API_KEY in tests
+    assert ready["llm_answers"] is False and ready["answer_model"] is None
     assert ready["chunks"] > 0
 
 
@@ -85,6 +86,9 @@ def test_ask_returns_an_answer_with_its_sources(client: TestClient) -> None:
     assert cited["law_id"] == "code-du-travail" and cited["quote"]
     assert cited["version_label"] == "version du 2011-10-26"  # the French text's version
     assert body["disclaimer"]
+    # No key in tests: the extractive fallback answers, and says so.
+    assert body["extractive"] is True
+    assert body["notice"].startswith("Réponse extractive : service de génération indisponible")
     assert "TODO" not in response.text
 
 

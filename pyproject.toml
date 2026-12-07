@@ -1,6 +1,6 @@
 [project]
 name = "morocco-legal-rag"
-version = "0.1.0"
+version = "0.2.0"
 description = "Retrieval-augmented question answering over Moroccan law (FR / AR / Darija) with article-level citations."
 readme = "README.md"
 license = "MIT"
@@ -121,6 +121,7 @@ convention = "google"
 "tests/**" = ["D", "ANN", "RUF001", "RUF002", "RUF003"]
 "src/morocco_legal_rag/ingest/**" = ["RUF001", "RUF002", "RUF003"]
 "src/morocco_legal_rag/index/analyzers.py" = ["RUF001", "RUF002", "RUF003"]
+"src/morocco_legal_rag/generate/numbers.py" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 line-ending = "lf"

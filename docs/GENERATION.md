@@ -1,8 +1,30 @@
 # Generation
 
-`mlrag ask "…"` answers a question from the index. Every paragraph of an answer cites a
-retrieved article with a quote copied from it; anything else is refused. For now the
-model is `MockLLM`, a deterministic extractive stand-in that quotes the best excerpt.
+`mlrag ask "…"`, the API and the web page answer a question from the index. Every paragraph
+of an answer cites a retrieved article with a quote copied from it; anything else is refused.
+
+**Who writes the answer** (`LLM_PROVIDER`, default `auto`):
+
+- **Gemini** (`GEMINI_ANSWER_MODEL`, default `gemini-3.5-flash-lite`) when `GEMINI_API_KEY`
+  is set: it writes the answer in its own words from the numbered excerpts (answer prompt
+  v2), as JSON forced by a response schema, and every statement must rest on verbatim
+  quotes. Answers are cached on disk (`GENERATION_CACHE`), so a repeated request spends no
+  quota.
+- **The extractive fallback** quotes the first sentence of the best excerpt in the answer
+  language (the `MockLLM` class). It answers when Gemini gives no response (daily or
+  per-minute quota, timeout, outage) and, without a key, every question. Such an answer
+  starts with a notice: "Réponse extractive : service de génération indisponible" (in
+  Arabic for an Arabic answer); the API marks it `extractive: true` and does not cache it
+  when Gemini was down, so the next asking gets a written answer.
+
+Both go through the same citation check, retry and refusals. Evaluations (`mlrag eval`)
+have no fallback: a question with no response is the refusal kind `unavailable`, and a spent
+daily quota stops the run (resumable). `LLM_PROVIDER=mock` forces the extractive answerer
+(tests, CI, offline runs).
+
+**Privacy.** With Gemini, every question and its retrieved excerpts go to Google's API. On
+the free tier, Google may use them to improve its services and people may read them; the
+page says so above the question box.
 
 ```
 question ─▶ Darija analysis ─▶ retrieval ─▶ refuse early? ─▶ LLM ─▶ citation check ─▶ answer
@@ -30,6 +52,7 @@ question ─▶ Darija analysis ─▶ retrieval ─▶ refuse early? ─▶ LLM
 | Same, and the question is Darija | "Could you rephrase this in Modern Standard Arabic or French?" in Arabic and French | no |
 | The model answers `{"refuse": true}` | the articles found do not answer; nearest articles listed | yes |
 | Citation check fails twice | no answer with exact citations; nearest articles listed | yes (2 attempts) |
+| Gemini gives no response | not a refusal: the extractive fallback answers, with its notice (evaluations: refusal `unavailable`) | yes, then the fallback |
 
 **Scope check.** `data/scope/out_of_scope.yaml` lists nearby domains that are not indexed
 (public service, social security, penal law, family law, tax, commercial law, civil
@@ -49,6 +72,14 @@ set (25 no-answer questions; see [EVAL_LOG.md](EVAL_LOG.md)); on the smoke set, 
 score ≥ 0.88 and no-answer queries ≤ 0.005.
 
 ## Model contract
+
+The excerpts are the first 6 retrieved chunks. When one of them comes only in the other
+language (the French text of an article for an Arabic or Darija question, or the Arabic text
+for a French one), the same passage in the answer language is added after the retrieved
+excerpts, for at most 2 articles (the best ranked), so the answer can quote it. The retrieved
+excerpts keep their order, so the extractive fallback (the first excerpt in the answer
+language) changes only when there was none. An outdated French text is never added this way (retrieval already adds
+the Arabic text of an outdated French hit).
 
 The prompt (`generate/prompt.py`) gives numbered excerpts (chunk ID, law, article, language,
 and a flag on French texts that may be outdated) and asks for one JSON object:
@@ -70,7 +101,9 @@ An output is rejected, with the reasons listed, if:
 4. a quote has fewer than 3 words, or is not in the cited chunk's text;
 5. a French chunk flagged `fr_version_mismatch` is cited without the Arabic text of the same
    article;
-6. a paragraph is not in the answer language (script check on the text outside quotes).
+6. a paragraph is not in the answer language (script check on the text outside quotes);
+7. a paragraph states a number (digits, or French or Arabic number words) that its quotes,
+   an article number or a law title or number do not state.
 
 Quotes are matched on normalised text: the search folding of ingestion (Arabic diacritics and
 tatweel removed, أ إ آ ٱ → ا, ى → ي, ة → ه; French casefolded) plus collapsed whitespace.
@@ -103,9 +136,12 @@ Arabic, 1 Darija, 1 with no answer in the law, 1 fault-mode example) and writes
 models once for both. The file records the models, settings, lexicon status and the
 process's peak RAM.
 
-## MockLLM fault modes (`mlrag ask --fault MODE`)
+## Fault modes (`mlrag ask --fault MODE`)
 
-| Mode | What the mock does | Caught by rule |
+The extractive answerer can inject a fault, to see citation enforcement at work (no
+fallback then):
+
+| Mode | What it does | Caught by rule |
 |---|---|---|
 | `invented_chunk` | cites a chunk that was not retrieved | 3 |
 | `paraphrase` | the quote is reworded | 4 |
@@ -119,15 +155,10 @@ Faults apply to every attempt (so the retry fails too and the answer is refused)
 
 ## Darija
 
-Darija handling is on the query side only (`lang/darija.py`, `data/lexicons/darija_msa.yaml`):
-
-- **Detection:** a query is Darija if it contains a common marker (ديال, شنو, واش, فين, علاش,
-  بزاف, كيفاش, شحال…) or any lexicon term, reviewed or not. `--verbose` logs `is_darija`.
-- **Rewriting:** only entries with `status: reviewed` replace Darija terms with MSA (clitic
-  prefixes such as ف, و, ب + ال are ignored when matching). The query is searched as typed
-  and as rewritten; all BM25 and dense rankings are fused, and the reranker sees the
-  rewritten query.
-- **Status:** all 46 entries are `unreviewed`, so no query is rewritten yet and Darija
-  questions get the "rephrase" refusal. The two Darija smoke queries are strict xfails in
-  `tests/integration/test_real_models.py` until the terms they use are reviewed; they then
-  run as normal tests without any code change.
+Darija and Arabizi are handled on the query side: Gemini rewrites the question into an MSA
+and a French legal query (the reviewed lexicon, `data/lexicons/darija_msa.yaml`, is the
+fallback), and the answer is written in simple MSA, in Arabic or Latin script alike. When a
+rewrite was searched, the answer starts with how the question was understood: "فهمت سؤالك
+هكذا: …" with the MSA rewrite (a French answer built from a rewrite shows "J'ai compris
+votre question ainsi : …"). Details and measurements:
+[RETRIEVAL.md](RETRIEVAL.md).

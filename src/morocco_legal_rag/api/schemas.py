@@ -76,6 +76,14 @@ class AskResponse(BaseModel):
     personal_note: str | None
     french_note: str | None = None
     understood_as: str | None = None
+    extractive: bool = Field(
+        default=False,
+        description="Written by the extractive fallback (the answer model was unavailable, "
+        "or none is configured): the paragraphs quote the texts without rephrasing.",
+    )
+    notice: str | None = Field(
+        default=None, description="Shown above the answer when ``extractive`` is true."
+    )
     disclaimer: str
     ambiguous_articles: dict[str, list[LawChoice]] = Field(
         description='For a "which law?" refusal: the laws that have each article number.'
@@ -122,6 +130,8 @@ def answer_out(
         personal_note=answer.personal_note,
         french_note=answer.french_note,
         understood_as=answer.understood_as,
+        extractive=answer.fallback is not None,
+        notice=answer.notice,
         disclaimer=answer.disclaimer,
         ambiguous_articles={
             number: [

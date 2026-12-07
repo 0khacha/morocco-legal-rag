@@ -9,12 +9,16 @@ UiLanguage = Literal["fr", "ar"]
 LABELS: dict[UiLanguage, dict[str, str]] = {
     "fr": {
         "title": "Droit marocain : questions et citations",
-        "banner": "Réponses extractives : citations directes des textes officiels, pas de "
-        "reformulation. Ne constitue pas un avis juridique.",
+        "banner": "Chaque réponse cite le texte officiel mot pour mot ; chaque citation est "
+        "vérifiée. Ne constitue pas un avis juridique.",
         "privacy_gemini": "Les questions en darija ou en arabizi sont reformulées par l'API "
         "Gemini de Google (offre gratuite) : Google peut utiliser ces textes pour améliorer "
         "ses services, et des personnes peuvent les relire. N'y mettez pas d'informations "
         "personnelles.",
+        "privacy_gemini_answers": "Les réponses sont rédigées par l'API Gemini de Google "
+        "(offre gratuite), qui reçoit votre question et les articles trouvés : Google peut "
+        "utiliser ces textes pour améliorer ses services, et des personnes peuvent les relire. "
+        "N'y mettez pas d'informations personnelles.",
         "language": "Langue de l'interface",
         "question": "Votre question (français, arabe ou darija)",
         "ask": "Poser la question",
@@ -42,10 +46,12 @@ LABELS: dict[UiLanguage, dict[str, str]] = {
     },
     "ar": {
         "title": "القانون المغربي: أسئلة واقتباسات",
-        "banner": "أجوبة مقتبسة: اقتباسات حرفية من النصوص الرسمية دون إعادة صياغة. "
-        "لا تشكل استشارة قانونية.",
+        "banner": "كل جواب يقتبس النص الرسمي حرفيا، ويُتحقق من كل اقتباس. لا تشكل استشارة قانونية.",
         "privacy_gemini": "تُرسَل الأسئلة المكتوبة بالدارجة أو بالحروف اللاتينية إلى واجهة "
         "Gemini التابعة لـGoogle (الخدمة المجانية) لإعادة صياغتها، وقد تستعمل Google هذه "
+        "النصوص لتحسين خدماتها ويمكن أن يطّلع عليها أشخاص. لا تضع فيها معلومات شخصية.",
+        "privacy_gemini_answers": "تُصاغ الأجوبة بواسطة واجهة Gemini التابعة لـGoogle (الخدمة "
+        "المجانية)، التي تتلقى سؤالك والمواد التي تم العثور عليها، وقد تستعمل Google هذه "
         "النصوص لتحسين خدماتها ويمكن أن يطّلع عليها أشخاص. لا تضع فيها معلومات شخصية.",
         "language": "لغة الواجهة",
         "question": "سؤالك (بالعربية أو الفرنسية أو الدارجة)",

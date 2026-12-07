@@ -1,4 +1,4 @@
-# Deploying the API and the demo page
+# Deploying the API and the web page
 
 One image runs either service. The entrypoint picks the mode: `api` (FastAPI on 8000
 inside the container), `ui` (Streamlit on 8501 inside), `space` (both in one container, the page on 7860), `warmup`
@@ -198,12 +198,14 @@ models and `./data` mounted, the int8 reranker:
 | Start to `/ready` (models already downloaded) | 20 s |
 | Memory after loading | 1.8 GiB (cgroup) |
 | Memory after 38 questions | 2.0 GiB (cgroup: 1.6 GiB process memory + 0.4 GiB file cache); process resident peak 3.0 GiB, counting memory-mapped model files |
-| Latency per question (6 demo questions x 3 + 20 golden questions, warm) | median 1.9 s, p90 2.1 s, max 2.6 s; first question 2.6 s |
+| Latency per question, extractive answers (6 example questions x 3 + 20 golden questions, warm) | median 1.9 s, p90 2.1 s, max 2.6 s; first question 2.6 s |
 | A named article ("Que dit l'article 39 du Code du travail ?") | 0.15 s (direct lookup, no reranking) |
 | Image size | 3.06 GB (models not included; see "Image size") |
 
 Latency is the full `POST /ask` round trip. Most of it is the reranker scoring each
-candidate pair on its own.
+candidate pair on its own. These answers were extractive (no model call); with Gemini
+writing the answers, add the answer call: see
+[latency-gemini.md](results/latency-gemini.md) (7 December 2026, native, not in the container).
 
 ## Image size
 

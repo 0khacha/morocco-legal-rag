@@ -14,4 +14,5 @@
 Also here: [REVIEW_TODO.md](REVIEW_TODO.md) (generated list of what waits on a human
 reviewer), [EVAL_LOG.md](EVAL_LOG.md) (dated log of evaluation runs and decisions) and
 [`results/`](results/) (evaluation reports; [`results/provisional/`](results/provisional/)
-for runs that include draft questions).
+for runs that include draft questions; [Gemini vs extractive answers](results/compare-mock-gemini.md)
+for the answer models).

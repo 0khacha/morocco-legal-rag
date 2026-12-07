@@ -1110,3 +1110,92 @@ def test_the_embedding_cache_can_be_off(data_dir: Path) -> None:
     finally:
         uncached.close()
     assert embedder.texts == ["durée du travail", "durée du travail"]
+
+
+class _FakeGemini:
+    """Answers with the first excerpt's opening words, or raises the queued errors."""
+
+    def __init__(self, *errors: object) -> None:
+        self.errors = list(errors)
+        self.calls = 0
+
+    def __call__(self, url: str, headers: dict, body: dict, timeout: float) -> dict:
+        import re
+
+        self.calls += 1
+        if self.errors:
+            error = self.errors.pop(0)
+            if error is not None:
+                raise error  # type: ignore[misc]
+        user = body["contents"][0]["parts"][0]["text"]
+        match = re.search(r"chunk_id: (\S+) \|[^\n]*\n(\S+ \S+ \S+ \S+)", user)
+        assert match is not None
+        answer = {
+            "refuse": False,
+            "paragraphs": [
+                {
+                    "text": "Le texte prévoit ceci.",
+                    "citations": [{"chunk_id": match.group(1), "quote": match.group(2)}],
+                }
+            ],
+        }
+        return {
+            "candidates": [{"content": {"parts": [{"text": json.dumps(answer)}]}}],
+            "usageMetadata": {"promptTokenCount": 100, "candidatesTokenCount": 20},
+        }
+
+
+def test_cli_eval_with_gemini_stops_at_the_daily_limit_and_resumes(
+    data_dir: Path, tmp_path: Path, monkeypatch
+) -> None:
+    from morocco_legal_rag.gemini_http import GeminiUnavailableError
+
+    for name, value in {
+        "DATA_DIR": str(data_dir),
+        "QDRANT_PATH": str(data_dir / "qdrant"),
+        "INDEX_DIR": str(data_dir / "index"),
+        "LLM_PROVIDER": "gemini",
+        "GEMINI_API_KEY": "test-key",  # pragma: allowlist secret
+        "QUERY_REWRITER": "mock",
+        "GENERATION_CACHE": str(tmp_path / "generations.jsonl"),
+    }.items():
+        monkeypatch.setenv(name, value)
+    golden = tmp_path / "golden.yaml"
+    entries = [
+        {
+            "id": f"g00{n}",
+            "question": q,
+            "language": "fr",
+            "expected_articles": ["code-du-travail:184"],
+            "key_facts": ["44 heures"],
+            "type": "single",
+        }
+        for n, q in enumerate(
+            ["Quelle est la durée normale de travail ?", "durée de travail par semaine"], start=1
+        )
+    ]
+    golden.write_text(yaml.safe_dump({"schema_version": 1, "entries": entries}), encoding="utf-8")
+    args = [*EVAL, "--fake", "--golden", str(golden), "--include-drafts", "--label", "gem"]
+    args += ["--out-dir", str(tmp_path)]
+    daily = GeminiUnavailableError("daily quota exhausted (HTTP 429)", daily_limit=True)
+    fake = _FakeGemini(None, daily)
+    monkeypatch.setattr("morocco_legal_rag.generate.gemini.http_post", fake)
+
+    first = CliRunner().invoke(app, args)
+
+    assert first.exit_code == 3, first.output
+    assert "daily quota exhausted" in first.output and "1 rows saved" in first.output
+    assert not (tmp_path / "eval-gem.json").exists()
+
+    fake = _FakeGemini()
+    monkeypatch.setattr("morocco_legal_rag.generate.gemini.http_post", fake)
+    second = CliRunner().invoke(app, args)
+
+    assert second.exit_code == 0, second.output
+    assert fake.calls == 1  # only g002: g001 was saved
+    report = json.loads((tmp_path / "eval-gem.json").read_text(encoding="utf-8"))
+    assert report["settings"]["llm"].startswith("gemini:")
+    rows = {r["id"]: r for r in report["rows"]}
+    assert rows["g002"]["answer"]["paragraphs"][0]["citations"][0]["chunk_id"]
+    assert "generate" in rows["g002"]["timings_ms"]
+    assert "Gemini calls" in report["llm_usage"]

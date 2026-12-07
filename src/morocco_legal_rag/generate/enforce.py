@@ -12,6 +12,9 @@ Rules, checked on the model's JSON output:
 5. A cited stale French excerpt comes with a citation of the Arabic excerpt of the same
    article.
 6. The paragraphs are written in the answer language (Arabic or Latin script).
+7. Every number a paragraph states (digits or French or Arabic words) is stated by its
+   quotes, an article number or a law title or number: a figure the model adds or changes
+   without quoting it is rejected (see :mod:`~.numbers`).
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from morocco_legal_rag.generate.llm import MIN_QUOTE_WORDS, Excerpt
+from morocco_legal_rag.generate.numbers import dual_two, law_numbers, numbers_in
 from morocco_legal_rag.generate.quotes import find_quote_span, through_list
 from morocco_legal_rag.lang.script import detect_script
 from morocco_legal_rag.schemas import Language
@@ -88,6 +92,7 @@ def check_output(raw: str, excerpts: list[Excerpt], answer_language: Language) -
             elif ok is not None:
                 checked.append(ok)
         _check_language(text, checked, answer_language, index, result.violations)
+        _check_numbers(text, checked, excerpts, index, result.violations)
         result.paragraphs.append(CheckedParagraph(text, checked))
     _check_stale_french(result, excerpts)
     return result
@@ -117,6 +122,34 @@ def _check_citation(
     start, end = span
     end, _ = through_list(excerpt.text, end, start)
     return None, CheckedCitation(excerpt, quote, excerpt.text[start:end])
+
+
+def _check_numbers(
+    text: str,
+    citations: list[CheckedCitation],
+    excerpts: list[Excerpt],
+    index: int,
+    violations: list[str],
+) -> None:
+    if not citations:
+        return  # already rejected for its missing or invalid citations
+    stated = numbers_in(text) - law_numbers(text)
+    if not stated:
+        return
+    allowed: set[float] = set()
+    for citation in citations:
+        allowed |= numbers_in(citation.printed) | numbers_in(citation.quote)
+        allowed |= dual_two(citation.printed)
+    for excerpt in excerpts:
+        names = f"{excerpt.article_number} {excerpt.law_title} {excerpt.law_of_fr or ''}"
+        allowed |= numbers_in(names)
+    missing = sorted(stated - allowed)
+    if missing:
+        shown = ", ".join(f"{n:g}" for n in missing)
+        violations.append(
+            f"paragraph {index} states {shown}, which its quotes do not: quote the passage "
+            "that states it, or leave it out"
+        )
 
 
 def _check_language(

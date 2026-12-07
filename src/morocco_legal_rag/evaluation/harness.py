@@ -26,16 +26,18 @@ from __future__ import annotations
 import hashlib
 import json
 import statistics
+import time
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from morocco_legal_rag.article_ref import chunk_article_key
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.evaluation.golden import GoldenEntry, GoldenSet, MinStatus
 from morocco_legal_rag.generate.answer import Answer, Answerer
-from morocco_legal_rag.generate.llm import MockLLM
+from morocco_legal_rag.generate.llm import LLMProvider, LLMStopError, MockLLM
 from morocco_legal_rag.index.analyzers import tokens_for
 from morocco_legal_rag.retrieve.cache import (
     CandidateCache,
@@ -94,11 +96,21 @@ class EvalRow:
     scope_blocks: bool = False  # strong match, no confident hit: refused at any threshold
     scope_refused: bool = False  # refused by the scope check although the score gate passed
     rewrite_kinds: list[str] = field(default_factory=list)
+    # The accepted answer: {"language", "paragraphs": [{"text", "citations": [{"chunk_id",
+    # "quote"}]}]} (printed quotes), for the judge; None when refused or in older rows.
+    answer: dict[str, Any] | None = None
 
     @property
     def answerable(self) -> bool:
         """The question has an answer in the corpus."""
         return self.type != "no_answer"
+
+    @property
+    def outcome(self) -> str:
+        """refused, correct (an expected article is cited) or wrong (none is)."""
+        if self.refused:
+            return "refused"
+        return "correct" if any(a in self.expected for a in self.cited) else "wrong"
 
     def recall(self, stage: str = "final", k: int = K) -> bool:
         """An expected article is in the stage's first ``k`` articles."""
@@ -185,8 +197,25 @@ def evaluate_entry(
             # Filed under what was searched, which may differ from ``key`` (a fallback).
             cache.put(candidates_key(found, retriever.settings, digest), found)
     result = retriever.rerank(found)
+    # A provider that times its calls (GeminiLLM) reports cached answers at the time of their
+    # original call, so a rerun from the cache keeps the real latency.
+    timed = hasattr(answerer.llm, "elapsed_ms")
+    before = (getattr(answerer.llm, "elapsed_ms", 0.0), getattr(answerer.llm, "untimed", 0))
+    start = time.perf_counter()
     answer = answerer.answer(entry.question, result)
+    generate_ms: float | None = (time.perf_counter() - start) * 1000
+    if timed:
+        untimed = getattr(answerer.llm, "untimed", 0) > before[1]
+        generate_ms = None if untimed else answerer.llm.elapsed_ms - before[0]  # type: ignore[attr-defined]
+    if answer.refusal_kind == "unavailable":
+        # No response at all (timeout, outage): a refusal row would score the outage. The run
+        # stops; a rerun resumes here.
+        reason = answer.attempts[-1].violations[0] if answer.attempts else "no response"
+        msg = f"{entry.id}: {reason}"
+        raise LLMStopError(msg)
     row = make_row(entry, result, answer)
+    if answer.attempts and generate_ms is not None:  # the model was called
+        row.timings_ms["generate"] = generate_ms
     match = answerer.scope_match(entry.question, result)
     row.scope_domain = match.domain.id if match else None
     row.scope_blocks = answerer.scope_blocks(match, result)
@@ -218,6 +247,22 @@ def relabel(row: EvalRow, entry: GoldenEntry) -> EvalRow:
         ranks={k: first_rank(v, expected) for k, v in row.articles.items()},
         key_facts_total=len(entry.key_facts),
     )
+
+
+def answer_json(answer: Answer) -> dict[str, Any]:
+    """An accepted answer as JSON: paragraphs with their (printed) quotes and chunk ids."""
+    return {
+        "language": answer.answer_language.value,
+        "paragraphs": [
+            {
+                "text": p.text,
+                "citations": [
+                    {"chunk_id": c, "quote": q} for c, q in zip(p.chunk_ids, p.quotes, strict=True)
+                ],
+            }
+            for p in answer.paragraphs
+        ],
+    }
 
 
 def make_row(entry: GoldenEntry, result: SearchResult, answer: Answer) -> EvalRow:
@@ -260,6 +305,7 @@ def make_row(entry: GoldenEntry, result: SearchResult, answer: Answer) -> EvalRo
         cited=cited if not answer.refused else [],
         key_facts_covered=covered if not answer.refused else 0,
         key_facts_total=len(entry.key_facts),
+        answer=None if answer.refused else answer_json(answer),
         timings_ms=dict(result.timings_ms),
     )
 
@@ -290,6 +336,12 @@ def metrics(rows: list[EvalRow]) -> dict[str, float | int | None]:
         ),
         "full_recall@5_multi": _share([r.full_recall() for r in multi]),
         "multi_questions": len(multi),
+        # Three-way outcome of each answerable question: a correct answer cites an expected
+        # article, a wrong answer cites none (the costly case for a legal tool), or a refusal.
+        "answers_correct": sum(r.outcome == "correct" for r in answerable),
+        "answers_wrong": sum(r.outcome == "wrong" for r in answerable),
+        "answers_refused": sum(r.outcome == "refused" for r in answerable),
+        "wrong_answer_rate": _share([r.outcome == "wrong" for r in answerable]),
         "correct_refusal_rate": _share([r.refused for r in unanswerable]),
         "false_refusal_rate": _share([r.refused for r in answerable]),
         "citation_accuracy": (
@@ -527,6 +579,7 @@ class EvalReport:
     min_status: str = "reviewed"
     golden_ai_reviewed: int = 0
     languages: list[str] | None = None  # only these golden languages (--language)
+    llm_usage: str | None = None  # calls and tokens of the answer model in this run
 
     def summary(self) -> dict[str, object]:
         """Every aggregate in the report."""
@@ -577,17 +630,27 @@ def run_eval(
     cache: CandidateCache | None = None,
     rows_path: Path | None = None,
     languages: list[str] | None = None,
+    llm: LLMProvider | None = None,
+    ids: list[str] | None = None,
 ) -> EvalReport:
     """Evaluate the selected golden entries.
 
     With ``rows_path``, each finished row is appended there, and a run with the same
     settings resumes after the rows already saved (a timeout or crash loses nothing).
-    ``languages`` keeps only the entries in those golden languages.
+    ``languages`` keeps only the entries in those golden languages. ``llm`` writes the
+    answers (default MockLLM); questions the score gate refused are still answered by
+    MockLLM for the threshold sweep, which spends no quota.
+
+    Raises:
+        LLMStopError: When the answer model stops answering (daily quota, refused model,
+            outage); the rows saved so far are kept for the rerun.
     """
     include_drafts = min_status == "draft"
     entries = golden.at_least(min_status, languages)
+    if ids:
+        entries = [e for e in entries if e.id in ids]
     entries = entries[:limit] if limit else entries
-    answerer = Answerer(settings, retriever, MockLLM())
+    answerer = Answerer(settings, retriever, llm or MockLLM())
     ungated = Answerer(
         settings.model_copy(update={"refusal_threshold": 0.0, "scope_file": None}),
         retriever,
@@ -610,7 +673,7 @@ def run_eval(
         "bm25_fr_analyzer": settings.bm25_fr_analyzer,
         # list-v1: a quote ending with a colon runs through the list it announces (rows from
         # before quoted the lead sentence only, so their key facts are stale).
-        "llm": "mock-quotes-list-v1",
+        "llm": "mock-quotes-list-v1" if llm is None or llm.name == "mock" else llm.name,
         # v2: cited articles are law-qualified too (v1 rows compared bare cited numbers with
         # law-qualified expected articles, so citation accuracy read 0).
         "article_ids": "law-qualified-v2",
@@ -664,6 +727,15 @@ def _scope_fingerprint(settings: Settings) -> str:
         return "off"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
     return f"{digest}@{settings.scope_confident_score}"
+
+
+def _is_mock(settings: dict[str, object]) -> bool:
+    return str(settings.get("llm", "mock")).startswith("mock")
+
+
+def _llm_label(settings: dict[str, object]) -> str:
+    """The answer model as the report names it."""
+    return "MockLLM (extractive)" if _is_mock(settings) else f"`{settings['llm']}`"
 
 
 def _citation_line(data: object) -> str:
@@ -765,9 +837,10 @@ def render(report: EvalReport) -> str:
         f"Embedder `{st['embedder']}`, reranker `{st['reranker']}` ({st['rerank_candidates']} "
         f"candidates, {st['rerank_max_tokens']} tokens, {st['torch_threads']} threads), top "
         f"{st['top_k']}, refusal threshold {st['refusal_threshold']}, scope check "
-        f"{st.get('scope', 'off')}, LLM: MockLLM (extractive). "
+        f"{st.get('scope', 'off')}, answers: {_llm_label(st)}. "
         f"Darija lexicon: {report.lexicon}."
         + (f" Peak RAM {report.peak_ram_mib:,.0f} MiB." if report.peak_ram_mib else "")
+        + (f" Answer model in this run: {report.llm_usage}." if report.llm_usage else "")
         + (
             f" Candidate cache: {report.cache['hits']} reused, {report.cache['misses']} computed."
             if report.cache
@@ -817,19 +890,27 @@ def render(report: EvalReport) -> str:
     lines += [
         "## Answers",
         "",
+        f"Answerable questions ({overall['answerable']}): **{overall['answers_correct']} correct "
+        f"answers** (an expected article cited), **{overall['answers_wrong']} wrong answers** "
+        f"(no expected article cited; {_pct(overall['wrong_answer_rate'])}), "
+        f"{overall['answers_refused']} refused.",
         "Correct refusal rate (no-answer questions refused): "
         f"{_pct(overall['correct_refusal_rate'])}. False refusal rate (answerable questions "
         f"refused): {_pct(overall['false_refusal_rate'])}. "
         f"Refusals by kind: {', '.join(f'{k} {v}' for k, v in sorted(kinds.items())) or 'none'}.",
         "Citation accuracy (cited articles that are expected): "
         f"{_pct(overall['citation_accuracy'])}. "
-        f"Key-fact coverage (lexical proxy, MockLLM quotes one sentence): "
+        f"Key-fact coverage (lexical proxy on the printed quotes"
+        f"{'; MockLLM quotes one sentence' if _is_mock(st) else ''}): "
         f"{_pct(overall['key_fact_coverage'])}.",
         "",
         _citation_line(s["citations"]),
         "",
         *_render_false_refusals(s["false_refusals"]),
-        "## Refusal threshold sweep (end to end with the MockLLM; named articles bypass it)",
+        "## Refusal threshold sweep (end to end with the MockLLM; named articles bypass it)"
+        if _is_mock(st)
+        else "## Refusal threshold sweep (questions the threshold refused are answered by "
+        "MockLLM, the others by the answer model; named articles bypass it)",
         "",
         "| Threshold | Correct refusal | False refusal | False refusal (excl. Darija) "
         "| Darija refused |",

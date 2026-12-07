@@ -39,8 +39,18 @@ _SETTINGS_ENV_VARS = (
     "GEMINI_MODEL",
     "GEMINI_TIMEOUT",
     "GEMINI_RATE_LIMIT_WAIT",
+    "GEMINI_ANSWER_MODEL",
+    "GEMINI_ANSWER_TIMEOUT",
+    "GEMINI_ANSWER_THINKING_BUDGET",
+    "GENERATION_CACHE",
+    "MISTRAL_API_KEY",
+    "GROQ_API_KEY",
+    "JUDGE_PROVIDER",
+    "JUDGE_RPM",
+    "JUDGE_TPM",
+    "JUDGE_MODEL",
+    "JUDGE_CACHE",
     "REWRITE_CACHE",
-    "REWRITE_PROMPT",
     "REWRITE_LLM_LONG_FRENCH",
     "LAWS_DIR",
     "LAW_ALIASES",
@@ -60,7 +70,7 @@ _SETTINGS_ENV_VARS = (
 
 
 def _no_network(*args: object, **kwargs: object) -> None:
-    msg = "tests never call the Gemini API: pass a fake post to GeminiRewriter"
+    msg = "tests never call the Gemini API: pass a fake post to GeminiRewriter or GeminiLLM"
     raise AssertionError(msg)
 
 
@@ -81,6 +91,8 @@ def isolated_session(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
             patch.delenv(name, raising=False)
         patch.chdir(tmp_path_factory.mktemp("session-cwd"))
         patch.setattr("morocco_legal_rag.retrieve.llm_rewrite.http_post", _no_network)
+        patch.setattr("morocco_legal_rag.generate.gemini.http_post", _no_network)
+        patch.setattr("morocco_legal_rag.evaluation.judge.http_post", _no_network)
         yield
 
 
@@ -94,6 +106,8 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pa
         monkeypatch.delenv(name, raising=False)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr("morocco_legal_rag.retrieve.llm_rewrite.http_post", _no_network)
+    monkeypatch.setattr("morocco_legal_rag.generate.gemini.http_post", _no_network)
+    monkeypatch.setattr("morocco_legal_rag.evaluation.judge.http_post", _no_network)
     monkeypatch.setattr("morocco_legal_rag.ingest.fetch.urllib_get", _no_download)
     yield tmp_path
 

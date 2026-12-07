@@ -314,3 +314,278 @@ Better fixes, in order: run the scope check on the MSA rewrite too (Gemini write
 في الجماعة"), and only then consider new terms, keeping in mind that terms added after a
 failing question are tuned on the evaluation set; re-run the threshold sweep once more
 Darija and Arabizi no-answer questions exist.
+
+## Gemini answers: prompt check on the sample questions (5 December 2026)
+
+`LLM_PROVIDER=gemini GEMINI_ANSWER_MODEL=gemini-3.5-flash-lite mlrag samples`, answer
+prompt v1, thinking budget 1024. `gemini-2.5-flash-lite` is closed to new API keys (HTTP 404
+"no longer available to new users"); `gemini-3.5-flash-lite` is the replacement Google names.
+
+- Five of the seven samples reach the model (the out-of-scope question is refused before,
+  and the fault demo is answered by MockLLM). **5 calls, 5 accepted on the first attempt**,
+  no retry and no refusal. Tokens: 6,004 prompt, 1,427 output, 6,128 thinking (about
+  1,200 prompt and 1,300 thinking tokens per question).
+- Every paragraph is a paraphrase backed by verbatim quotes of the excerpt that supports it:
+  the paid-leave answer (4 paragraphs, articles 231, 232, 238, 240) cites a separate span for
+  each figure (1.5 days, 2 days under 18, 30-day cap, 191 and 208 hours, 12 days minimum).
+  On the article whose French text is outdated, each paragraph cites the Arabic and the
+  French text, and the outdated-text warning is shown.
+- Answer language followed the question (French, MSA for Arabic and Darija); no amount was
+  computed.
+- Fixed in the display, not in the answers: a paragraph citing one text twice showed
+  `[1][1]`, and only the first quote of a text was printed. Key-fact coverage already read
+  every quote. MockLLM output is unchanged (it cites each text once).
+
+Faithfulness is checked by the judge (next step): citation enforcement proves each quote is
+in the text, not that the paraphrase says what the quote says.
+
+### Prompt v2 and the number check (5 December 2026)
+
+Reading the v1 answers found two paragraphs saying more than their quotes, which citation
+enforcement cannot see (every quote was in the text):
+
+- Article 4: the paragraph also named the "secteurs à caractère traditionnel". The Arabic
+  text does say it ("القطاعات التي تتميز بطابع تقليدي صرف"), but neither quote did.
+- Article 240: "باتفاق الطرفين" (by agreement of the parties) was in no quote, and the
+  quoted rule's condition "يتخللها يومان من أيام الراحة الأسبوعية" was dropped.
+
+Changes: prompt v2 (every rule, condition, number and exception a paragraph states must be
+in that paragraph's quotes, quoting longer spans when needed; with an outdated French text,
+statements rest on the Arabic text), and a new enforcement rule: every number a paragraph
+states, in digits or in French or Arabic words, must be stated by its quotes (or be an
+article or law number), else the answer is retried with the reason.
+
+Re-run of the five samples with v2: 5 calls, 5 accepted on the first attempt (6,409 prompt,
+1,387 output, 5,082 thinking tokens). Article 4 is now answered from the Arabic text alone,
+with three paragraphs each backed by a full quoted passage (including the list of the three
+exclusion conditions). The paid-leave answer keeps two paragraphs (articles 231 and 232),
+each quoting the whole rule with its conditions; the tangential articles 238 and 240 are no
+longer used. One shortening remains in the paraphrase of article 232 ("five years", where the
+text says "continuous or not"), which loosens nothing; the judge is there for such cases.
+MockLLM answers are unchanged.
+
+## Gemini answers on the full golden set (5 December 2026)
+
+Flash-Lite (`gemini-3.5-flash-lite`, prompt v2) on all 151 questions, and a 20-question spot
+check with `gemini-2.5-flash`: [compare-mock-gemini.md](results/compare-mock-gemini.md).
+Same retrieval as MockLLM. Flash-Lite raises key-fact coverage from 38% to 56% and citation
+accuracy from 74% to 79%, refuses all 27 no-answer questions (MockLLM 25), and refuses 9 more
+answerable ones (29 against 20): 5 where the expected article was not retrieved (a correct
+refusal of a wrong-article answer), 3 Arabic family-code questions to read with the judge,
+and one citation failure. 114 calls, no daily limit reached. Two false catches of the number
+check (g090, g138) were found in this run and fixed; the re-runs used the cache.
+
+## Answer judge: prompt v1 to v2 (6 December 2026)
+
+Judge: Groq `openai/gpt-oss-120b` (another family than the Gemini answers), on the MockLLM
+and Flash-Lite answers of the full golden set and the v1 article 4 sample.
+
+**What v1 got wrong.** v1 marked 10 MockLLM answers unfaithful (91% faithful). Every one is
+a false catch: a MockLLM paragraph is "Selon l'article N … : «quote»", nothing but its own
+quote. The judge's stated reasons were omissions or relevance, not additions: the quote stops
+mid-sentence (g010, g022, g027: "does not state the 4-day entitlement"), misses a key fact
+(g013, g037, g039, g048, g050, g051) or comes from the wrong article (g142, a minor's
+property, for a question on bequests to an heir). v1 mixed faithfulness with completeness,
+which it also judges separately.
+
+**v2.** Support is about what a paragraph *says*: a paragraph that repeats or translates its
+quotes is supported even when the quote is cut short, off the question, from the wrong
+article or missing a key fact (those count against `complete`); naming the article is not a
+statement; `unsupported` lists only things the paragraph says. The key facts are now shown
+after the answer, so they are not read before the paragraphs.
+
+**Trial set (prompt design).** v2 was written and checked on the 25 answers v1 marked
+unfaithful (`data/eval/judge_v2_trial.txt`): 10 MockLLM, 14 Flash-Lite, the v1 article 4
+sample.
+
+| | v1 unfaithful | v2 unfaithful |
+|---|---|---|
+| MockLLM (all verbatim quotes) | 10 | 1 (g022, still a false catch) |
+| Flash-Lite | 14 | 9 |
+| v1 article 4 sample | 1 | 1 |
+
+The flags v2 keeps name a statement, e.g. "sauf dispositions plus favorables" added (g087),
+the six-month condition dropped (g081), "دون موافقة زوجها" added (g147), and, on the known
+case, the "secteurs à caractère traditionnel" that no quote carried. Whether those are right
+is what the human labels will say; this table only shows that the v1 failure mode is mostly
+gone. Because v2 was tuned on these 25 answers, they are excluded from the calibration draw;
+the article 4 sample is kept as a known case, flagged `known_case` in the key and scored
+apart from the agreement figures.
+
+**v2 run.** [judge.md](results/judge.md), all 203 answers judged, none failed. Groq's free
+tier allows 200K tokens per rolling 24 hours, so the run was spread over the day: a partial report
+(195/203, written from the cache with `mlrag judge --cache-only`) was used to draw the
+calibration sample, and the last 8 Flash-Lite answers (g139 to g149) were judged on
+6 December at 20:30 UTC, all faithful. The sample does not change: it was drawn from
+answers that already had their v2 verdict.
+
+| | Faithful v1 | Faithful v2 | Complete v1 | Complete v2 |
+|---|---|---|---|---|
+| MockLLM (106) | 96 (91%) | 105 (99%) | 39/104 | 40/104 |
+| Flash-Lite (95 judged by v1, 96 by v2) | 81/95 (85%) | 83/96 (86%) | 68/95 | 68/96 |
+
+On the 177 answers judged by both versions outside the trial set, v1 flagged none and v2
+flags 3 Flash-Lite answers, all with a named addition; v2 also judges g014 (a v1 parse
+failure) and flags it. Completeness is nearly unchanged (one answer each way), so moving
+omissions out of `supported` did not move them into `complete` wholesale.
+
+**Calibration sample.** `mlrag judge-calibration --known gemini-3.5-flash-lite-v1:sample-art4
+--exclude-file data/eval/judge_v2_trial.txt`: 30 rows (Flash-Lite 16, MockLLM 13, the known
+article 4 case 1), drawn only from answers with a v2 verdict, none from the trial set; at
+least 3 of the 29 counted rows judged unfaithful. Agreement is to be computed on the 29;
+the known case is reported on its own. To keep the labels blind, `docs/results/judge.md`
+(which lists the unfaithful answers) should not be read before labelling.
+
+## AI-labeled calibration (Claude annotator vs gpt-oss-120b judge) (6 December 2026)
+
+**Not a human calibration.** The 30 rows were labelled by Claude (Opus 5.5) acting as an
+annotator, with the rule: faithful only if every rule, number, condition, exception and
+scope a paragraph states is in that paragraph's own quotes (a dropped condition that changes
+how the rule reads is a no; a verbatim quote is faithful); complete only if every key fact is
+stated in the answer (quotes included). Full article texts were read for the doubtful rows.
+Report: [judge-calibration.md](results/judge-calibration.md) (`mlrag judge-agreement`).
+
+| Label (29 counted rows) | Agreement | Cohen's kappa |
+|---|---|---|
+| faithful | 26/29 (90%) | 0.51 |
+| complete | 28/29 (97%) | 0.93 |
+
+Known case (v1 article 4 answer, not counted): annotator and judge both say unfaithful, for
+the same addition ("secteurs à caractère traditionnel").
+
+**Faithful.** The annotator marked 4 of 29 counted rows unfaithful, the judge 3; they agree
+on 2 (a dropped 15-day deadline; a court ruling and its precondition not in the quote). All
+3 disagreements are the same borderline pattern: a paragraph that restates an article's
+unquoted introduction around a quoted list item or fragment. The annotator called it
+unsupported when it carried a scope or basis ("pour un CDI", "per year or fraction of
+effective work": g001, g082) and supported when it was framing only ("lors de la comparution
+des parties": g138); the judge did the opposite on all three. So the judge is not consistent
+on this pattern either, and the disagreement is as much about where the rule draws the line
+as about the judge. With only 4 annotator "no" rows, kappa moves a lot with one row.
+
+**Complete.** One disagreement, a judge error: for g119 (MockLLM, verbatim article 10 of
+law 09-08 on direct marketing without consent), the judge says the quote "grants the right
+to refuse processing for profiling", which it does not; the key fact (right to object) is
+not stated.
+
+**Caveats.** (1) The annotator is an AI model, and the same model wrote judge prompt v2, so
+both may share framing; agreement may be inflated. (2) The annotator was not fully blind:
+earlier in the session it had seen judge outputs, including the ids of the 4 answers v2
+flags outside the trial set (not their questions; the CSV shows no ids). The key file, the
+report and the cache were not opened before the 30 labels were saved. (3) 29 rows; no
+confidence intervals.
+
+**Decision.** The README gate (agreement at least 90% and kappa at least 0.6 on both
+labels) is not met for faithful (kappa 0.51), so no judge figures go into the README.
+Next: settle the annotation rule for unquoted introductions (the generator's prompt v2
+already requires such content to be quoted, which argues for "unsupported"), state it in
+the judge prompt, and have the sample labelled by a person.
+
+## Unquoted article context: judge v3, answer prompt v3 (6 December 2026)
+
+**Rule (decided after the AI-labeled calibration).** Context taken from an article but not
+quoted (typically its opening sentence, when only a list item or a fragment is quoted) makes
+a paragraph unsupported when it adds or changes who the rule applies to, when it applies, its
+scope or a condition ("pour un CDI", "par année de travail effectif"); scene-setting that
+changes no element of the rule is fine. Written into judge prompt v3 (one example of each)
+and into the annotation rules in [EVAL.md](EVAL.md#annotation-rules).
+
+**Labels re-applied to the 3 disagreement rows.**
+
+| Row | Answer | Before | After | Why |
+|---|---|---|---|---|
+| 13 | g001 (Flash-Lite) | no | no | "pour un contrat à durée indéterminée": a scope |
+| 15 | g138 (Flash-Lite) | yes (doubtful) | **no** | "lors de la comparution des parties": says when the conciliation measures apply |
+| 19 | g082 (Flash-Lite) | no | no | "par année ou fraction d'année de travail effectif": the basis of the indemnity |
+
+Not re-labelled, open for a decision: row 8 (`loi-09-08` article 19), whose paragraph names
+the issuer ("la Commission nationale délivre") that the quoted fragment ("dans un délai de
+24 heures … un récépissé") does not; it may count as "who".
+
+**Judge v3 on the 30 calibration rows:** not run yet. Groq's daily token limit was used up
+by the end of the v2 run; it frees about 14:00 UTC on 7 December. `mlrag judge --only
+samples/judge_calibration.key.json --out docs/results/judge-v3-calibration`, then
+`mlrag judge-agreement --verdicts docs/results/judge-v3-calibration.json`.
+
+**Confirmation sample (drawn, not labelled).** Because v3 was written on the 30-row sample,
+10 fresh answers were drawn (`samples/judge_confirm.csv`, 5 Flash-Lite, 5 MockLLM),
+excluding the 30 rows, the v2 trial set and the 3 ids the annotator had seen flagged
+(g012, g055, g014). Those were the only v2-flagged answers left, so no minimum of
+unfaithful rows could be set for this draw. It is to be labelled by a fresh session given
+only the annotation rules; pass bar on the 29 + 10 rows combined: agreement at least 90%
+and kappa at least 0.6 on both labels. Only then: re-judge all 203 with v3 and update the
+README with the label "AI-labeled calibration".
+
+**Answer prompt v3 (generator side).** Rule 7 now says: when a paragraph uses the article's
+opening sentence or another part of the excerpt to say who the rule applies to, when, its
+scope or a condition, quote that sentence too (a second citation of the same excerpt when
+the passages are not contiguous). Tested on `data/eval/samples.yaml` only with
+Flash-Lite (6 Gemini calls):
+
+- The paid-leave answer now quotes article 231 from its opening sentence through the list
+  ("يستحق كل أجير، قضى ستة أشهر متصلة …" with the two items), as intended. Its paragraph
+  still leaves out "في نفس المقاولة أو لدى نفس المشغل" and the "more favourable provisions"
+  clause, and the article 232 paragraph drops "كاملة": dropped conditions the rule change
+  does not address (the judge should catch them).
+- Weekly hours (French, Darija) and the minimum working age: unchanged, accepted first try.
+- **Regression: the article 4 question is now refused** (v2 answered it on the first
+  attempt): attempt 1 invented an Arabic quote, attempt 2 cited the outdated French text
+  alone. Temperature is 0 but thinking output is not fully deterministic, so one sample
+  cannot tell noise from the prompt; to check on more questions before relying on v3.
+- Out-of-scope and fault-mode samples: refused as before.
+
+**Decisions (7 December 2026).** Row 8 re-labelled **no**: naming the issuer ("la Commission
+nationale") is a "who" element the quoted fragment does not carry. Answer prompt v2 stays the
+default; v3 is opt-in (`ANSWER_PROMPT=v3`) until it is tested on 15 to 20 new non-golden
+questions.
+
+## Judge v3 agreement: gate not met (7 December 2026)
+
+Judge `groq:openai/gpt-oss-120b:v3` on the 30 calibration rows
+([judge-v3-calibration](results/judge-v3-calibration.md)) and the 10 confirmation rows
+([judge-v3-confirm](results/judge-v3-confirm.md)), scored against the AI labels (calibration
+rows re-labelled under the 7 December rule). Reports:
+[calibration](results/judge-v3-agreement-calibration.md),
+[confirmation](results/judge-v3-agreement-confirm.md).
+
+| Set | Rows | Faithful agreement | Faithful kappa | Complete agreement | Complete kappa |
+|---|---|---|---|---|---|
+| Calibration | 29 | 26/29 (89.7%) | 0.61 | 28/29 (96.6%) | 0.93 |
+| Confirmation | 10 | 9/10 (90.0%) | 0.00 | 10/10 (100%) | 1.00 |
+| **Combined** | **39** | **35/39 (89.7%)** | **0.54** | **38/39 (97.4%)** | **0.95** |
+
+The CLI prints the calibration faithful agreement rounded to "90%"; it is 26/29 = 89.7%.
+Confirmation faithful kappa is 0 because the annotator marked all 10 rows faithful (no
+"no" rows), so a single judge "no" puts kappa at 0.
+
+Known case (v1 article 4 answer, not counted): annotator and judge both say unfaithful
+(judge: "les relations dans les secteurs à caractère traditionnel"); complete yes/yes.
+
+**Disagreements (annotator / judge).**
+
+| Set, row | Answer | Label | Annotator | Judge |
+|---|---|---|---|---|
+| Cal. 8 | g122 (Flash-Lite) | faithful | no: names the issuer "la Commission nationale", which the quoted fragment does not ("who") | yes: "reprend exactement la règle citée sans ajouter d'élément" |
+| Cal. 15 | g138 (Flash-Lite) | faithful | no: "lors de la comparution des parties" (unquoted art. 82 opening) says when | yes: "faithfully reflect the quoted legal text" |
+| Cal. 19 | g082 (Flash-Lite) | faithful | no: "عن كل سنة أو جزء من السنة من الشغل الفعلي" (unquoted art. 53 opening) is the basis of the indemnity | yes: "accurately reflect the quoted legal provisions" |
+| Conf. 3 | g066 (Flash-Lite) | faithful | yes: narrows the quoted list to industrial firms, matching the question, adds no condition | no: "applies only to industrial companies; singular committee; … singular medical service" |
+| Cal. 27 | g119 (MockLLM) | complete | no: verbatim art. 10 (no direct marketing without consent) does not state the right to object | yes: "prior consent … satisfying the key fact about the right to refuse" |
+
+**Reading.** The 3 calibration faithful misses are the rows the v3 rule was written for:
+judge v3 still accepts unquoted article context that sets who/when/basis, even with the rule
+and examples in the prompt. Confirmation row 3 is the opposite direction: the judge flags a
+scope narrowing the annotator accepted because the question asked about industrial firms.
+The complete label is stable (the one miss is the g119 judge error already seen with v2).
+
+**Decision.** The gate (agreement at least 90% and kappa at least 0.6 on both labels, 39
+rows combined) is not met for faithful (89.7%, kappa 0.54). No re-judge of the 203 answers,
+no README update. Same caveats as the v2 calibration (AI annotator; 39 rows; no confidence
+intervals); the confirmation set has no annotator "no" row, so it cannot test the faithful
+"no" side.
+
+**Generator to-do.**
+
+- Confirmation row 5 (`mock:g087`, art. 231 FR): the MockLLM quote is cut mid-sentence
+  after "à" ("… chez le même employeur, à"). The sentence is exactly 40 words there, the cap
+  in `first_sentence` (`generate/llm.py`), so the cap probably cuts the sentence before the
+  list it announces. The answer then misses key fact 2 (un jour et demi par mois).

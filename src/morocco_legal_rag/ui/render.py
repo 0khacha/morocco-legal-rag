@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import html
 import re
-from typing import Any
+from typing import Any, Literal
 
 from morocco_legal_rag.ui.texts import LABELS, UiLanguage
 
@@ -75,16 +75,19 @@ def paragraph(text: str, sources: list[int], direction: str) -> str:
     return f'<div class="{css}" dir="{direction}">{body} <span class="mlr-cite">{refs}</span></div>'
 
 
-def banner(ui: UiLanguage, *, privacy: bool = False) -> str:
+def banner(ui: UiLanguage, *, privacy: Literal["answers", "rewriting"] | None = None) -> str:
     """The banner under the title, in the UI language.
 
-    ``privacy``: questions may go to Gemini, so the banner says what Google may do with them.
+    ``privacy``: what goes to Gemini (every question with its articles when it writes the
+    answers; Darija and Arabizi questions when it only rewrites them), so the banner says
+    what Google may do with it.
     """
     direction = "rtl" if ui == "ar" else "ltr"
     css = "mlr-banner " + ("mlr-rtl" if ui == "ar" else "mlr-ltr")
     text = html.escape(LABELS[ui]["banner"])
-    if privacy:
-        text += "<br>" + html.escape(LABELS[ui]["privacy_gemini"])
+    if privacy is not None:
+        key = "privacy_gemini_answers" if privacy == "answers" else "privacy_gemini"
+        text += "<br>" + html.escape(LABELS[ui][key])
     return f'<div class="{css}" dir="{direction}">{text}</div>'
 
 

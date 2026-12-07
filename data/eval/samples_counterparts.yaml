@@ -1,0 +1,36 @@
+# Questions written for the counterpart fix (not in the golden set, chosen before any run):
+# family code and data protection, where retrieval often brings an article in one language.
+samples:
+  - title: Arabic, family code
+    question: "ما هي المدة التي يجوز فيها للزوج أن يراجع زوجته بعد الطلاق الرجعي؟"
+  - title: Arabic, family code
+    question: "ما هي الوثائق التي يتكون منها ملف عقد الزواج؟"
+  - title: Arabic, family code
+    question: "متى يكون عقد الزواج باطلا؟"
+  - title: Arabic, family code
+    question: "ما هي حقوق الأطفال على أبويهم؟"
+  - title: Arabic, family code
+    question: "ما هي أسباب الإرث؟"
+  - title: Darija, family code
+    question: "واش الخطوبة كتعتبر زواج؟"
+  - title: Arabic, data protection
+    question: "هل يحق للشخص أن يعترض على معالجة معطياته الشخصية؟"
+  - title: Arabic, data protection
+    question: "هل يجب على المسؤول عن المعالجة إخبار الشخص قبل جمع معطياته؟"
+  - title: French, family code
+    question: "Quels sont les droits de l'enfant envers ses parents ?"
+  - title: French, family code
+    question: "Quelles sont les causes de l'héritage ?"
+  # Screened (retrieval only, before any answer): the fix adds an excerpt for these.
+  - title: Screened, Arabic
+    question: "كيف تقسم الأموال المكتسبة أثناء الزواج بين الزوجين؟"
+  - title: Screened, Arabic
+    question: "ما هي المعطيات الحساسة حسب القانون؟"
+  - title: Screened, Arabic
+    question: "هل يحق للشخص أن يطلب تصحيح معطياته الشخصية؟"
+  - title: Screened, Darija
+    question: "شحال خاص نعطي صداق لمراتي؟"
+  - title: Screened, Darija
+    question: "واش نقدر نتزوج بنت عمي؟"
+  - title: Screened, Darija
+    question: "مراتي بغات الخلع، شنو خاصها دير؟"

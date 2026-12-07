@@ -38,7 +38,7 @@ change on the 14 reviewed ones). See docs/DEPLOY.md."""
 EMBEDDING_REVISION = "5617a9f61b028005a4858fdac845db406aefb181"  # pragma: allowlist secret
 RERANKER_REVISION = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"  # pragma: allowlist secret
 
-LLMProvider = Literal["mock", "gemini"]
+LLMProvider = Literal["auto", "gemini", "mock"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 RerankerBackend = Literal["fp32", "onnx-int8", "onnx-hub"]
 
@@ -58,8 +58,41 @@ class Settings(BaseSettings):
         env_ignore_empty=True,  # an empty value in .env means "use the default"
     )
 
-    llm_provider: LLMProvider = "mock"
+    llm_provider: LLMProvider = Field(
+        default="auto",
+        description="Who writes answers (CLI, API, page, evaluations): auto (Gemini with "
+        "GEMINI_API_KEY, else the extractive fallback), gemini (requires the key) or mock (the "
+        "extractive answerer only: tests, CI, offline runs). With Gemini, the CLI, API and page "
+        "fall back to extractive answers, with a notice, when it is unavailable.",
+    )
     gemini_api_key: SecretStr | None = None
+    mistral_api_key: SecretStr | None = Field(
+        default=None, description="Mistral API key, for JUDGE_PROVIDER=mistral."
+    )
+    groq_api_key: SecretStr | None = Field(
+        default=None, description="Groq API key, for JUDGE_PROVIDER=groq."
+    )
+    judge_provider: Literal["groq", "mistral"] = Field(
+        default="groq", description="Who runs the answer judge (mlrag judge): groq or mistral."
+    )
+    judge_model: str = Field(
+        default="openai/gpt-oss-120b",
+        description="Exact model id of the answer judge; each verdict also records the model "
+        "and system fingerprint the provider reports.",
+    )
+    judge_rpm: float = Field(
+        default=30.0, gt=0, description="Requests per minute the judge provider allows."
+    )
+    judge_tpm: float | None = Field(
+        default=8000.0,
+        gt=0,
+        description="Tokens per minute the judge provider allows (Groq free tier, gpt-oss-120b: "
+        "8000); the judge waits after each call so its tokens fit. Empty: no token pacing.",
+    )
+    judge_cache: Path | None = Field(
+        default=Path("data") / "cache" / "judgements.jsonl",
+        description="Judge verdicts cached on disk (model + prompt version + judged text).",
+    )
 
     data_dir: Path = Path("data")
     qdrant_path: Path = Path("data") / "qdrant"
@@ -158,6 +191,13 @@ class Settings(BaseSettings):
     )
 
     @property
+    def active_llm(self) -> Literal["gemini", "mock"]:
+        """``LLM_PROVIDER`` with ``auto`` resolved: gemini with a key, mock without."""
+        if self.llm_provider == "auto":
+            return "gemini" if self.gemini_api_key is not None else "mock"
+        return self.llm_provider
+
+    @property
     def active_rewriter(self) -> str:
         """``QUERY_REWRITER`` with ``auto`` resolved: gemini with a key, mock without."""
         if self.query_rewriter == "auto":
@@ -173,15 +213,26 @@ class Settings(BaseSettings):
     gemini_rate_limit_wait: float = Field(
         default=0.0,
         ge=0,
-        description="Seconds a Gemini rewrite may wait in all after a rate limit (HTTP 429), "
-        "retrying with exponential backoff, before falling back to the lexicon. 0: fall back "
-        "at once (normal use). mlrag eval and eval-rewrite wait up to 60 s.",
+        description="Seconds a Gemini call (rewrite or answer) may wait in all after a rate "
+        "limit (HTTP 429), retrying with exponential backoff, before falling back to the lexicon "
+        "or refusing. 0: no wait (normal use). mlrag eval and eval-rewrite wait up to 60 s.",
     )
-    rewrite_prompt: Literal["v1", "v2"] = Field(
-        default="v1",
-        description="Prompt version of the Gemini rewriter: v1 (a short, neutral legal "
-        "question) or v2 (keeps what each party did or refused, with examples; lower MRR "
-        "on the Darija and Arabizi questions, see docs/RETRIEVAL.md).",
+    gemini_answer_model: str = Field(
+        default="gemini-3.5-flash-lite",
+        description="Gemini model that writes answers when LLM_PROVIDER=gemini.",
+    )
+    gemini_answer_timeout: float = Field(
+        default=30.0, gt=0, description="Seconds per Gemini answer call before refusing."
+    )
+    gemini_answer_thinking_budget: int = Field(
+        default=1024,
+        ge=-1,
+        description="Thinking tokens Gemini may use per answer (0: off; -1: the model decides).",
+    )
+    generation_cache: Path | None = Field(
+        default=Path("data") / "cache" / "generations.jsonl",
+        description="Gemini answers cached on disk (model + thinking budget + full request), "
+        "so evaluations are reproducible and spend no quota twice.",
     )
     rewrite_cache: Path | None = Field(
         default=Path("data") / "cache" / "rewrites.jsonl",
@@ -217,7 +268,7 @@ class Settings(BaseSettings):
         description="CPU threads used by the embedder and reranker (default: physical cores).",
     )
 
-    # API and demo page
+    # API and web page
     api_port: int = Field(
         default=8010, ge=1, le=65535, description="Port of mlrag serve and compose's API."
     )

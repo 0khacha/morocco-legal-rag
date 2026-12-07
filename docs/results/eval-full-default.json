@@ -1,5 +1,5 @@
 {
- "created_at": "2026-12-05T00:18:24+00:00",
+ "created_at": "2026-12-06T00:48:31+00:00",
  "provisional": false,
  "golden_total": 167,
  "golden_reviewed": 20,
@@ -26,7 +26,7 @@
   "article_ids": "law-qualified-v2",
   "rewriter": "gemini:gemini-2.5-flash:v1"
  },
- "peak_ram_mib": 1220.89453125,
+ "peak_ram_mib": 1223.5234375,
  "label": "full-default",
  "cache": {
   "hits": 151,
@@ -35,6 +35,7 @@
  "min_status": "ai-reviewed",
  "golden_ai_reviewed": 131,
  "languages": null,
+ "llm_usage": null,
  "summary": {
   "overall": {
    "questions": 151,
@@ -43,6 +44,10 @@
    "mrr": 0.7938172043010753,
    "full_recall@5_multi": 0.4166666666666667,
    "multi_questions": 24,
+   "answers_correct": 77,
+   "answers_wrong": 27,
+   "answers_refused": 20,
+   "wrong_answer_rate": 0.21774193548387097,
    "correct_refusal_rate": 0.9259259259259259,
    "false_refusal_rate": 0.16129032258064516,
    "citation_accuracy": 0.7403846153846154,
@@ -60,6 +65,10 @@
     "mrr": 0.7800595238095237,
     "full_recall@5_multi": 0.38461538461538464,
     "multi_questions": 13,
+    "answers_correct": 38,
+    "answers_wrong": 13,
+    "answers_refused": 5,
+    "wrong_answer_rate": 0.23214285714285715,
     "correct_refusal_rate": 0.9090909090909091,
     "false_refusal_rate": 0.08928571428571429,
     "citation_accuracy": 0.7450980392156863,
@@ -76,6 +85,10 @@
     "mrr": 0.8333333333333334,
     "full_recall@5_multi": 0.0,
     "multi_questions": 3,
+    "answers_correct": 8,
+    "answers_wrong": 4,
+    "answers_refused": 0,
+    "wrong_answer_rate": 0.3333333333333333,
     "correct_refusal_rate": 1.0,
     "false_refusal_rate": 0.0,
     "citation_accuracy": 0.6666666666666666,
@@ -92,6 +105,10 @@
     "mrr": 0.7991071428571429,
     "full_recall@5_multi": 0.625,
     "multi_questions": 8,
+    "answers_correct": 31,
+    "answers_wrong": 10,
+    "answers_refused": 15,
+    "wrong_answer_rate": 0.17857142857142858,
     "correct_refusal_rate": 0.9285714285714286,
     "false_refusal_rate": 0.26785714285714285,
     "citation_accuracy": 0.7560975609756098,
@@ -110,6 +127,10 @@
     "mrr": 0.7305555555555556,
     "full_recall@5_multi": 0.4166666666666667,
     "multi_questions": 24,
+    "answers_correct": 12,
+    "answers_wrong": 7,
+    "answers_refused": 5,
+    "wrong_answer_rate": 0.2916666666666667,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.20833333333333334,
     "citation_accuracy": 0.631578947368421,
@@ -126,6 +147,10 @@
     "mrr": 1.0,
     "full_recall@5_multi": null,
     "multi_questions": 0,
+    "answers_correct": 14,
+    "answers_wrong": 0,
+    "answers_refused": 0,
+    "wrong_answer_rate": 0.0,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.0,
     "citation_accuracy": 1.0,
@@ -142,6 +167,10 @@
     "mrr": null,
     "full_recall@5_multi": null,
     "multi_questions": 0,
+    "answers_correct": 0,
+    "answers_wrong": 0,
+    "answers_refused": 0,
+    "wrong_answer_rate": null,
     "correct_refusal_rate": 0.9259259259259259,
     "false_refusal_rate": null,
     "citation_accuracy": null,
@@ -158,6 +187,10 @@
     "mrr": 0.7779069767441861,
     "full_recall@5_multi": null,
     "multi_questions": 0,
+    "answers_correct": 51,
+    "answers_wrong": 20,
+    "answers_refused": 15,
+    "wrong_answer_rate": 0.23255813953488372,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.1744186046511628,
     "citation_accuracy": 0.7183098591549296,
@@ -176,6 +209,10 @@
     "mrr": 0.6682539682539682,
     "full_recall@5_multi": 0.1111111111111111,
     "multi_questions": 9,
+    "answers_correct": 12,
+    "answers_wrong": 7,
+    "answers_refused": 2,
+    "wrong_answer_rate": 0.3333333333333333,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.09523809523809523,
     "citation_accuracy": 0.631578947368421,
@@ -192,6 +229,10 @@
     "mrr": 0.81,
     "full_recall@5_multi": 0.5384615384615384,
     "multi_questions": 13,
+    "answers_correct": 58,
+    "answers_wrong": 18,
+    "answers_refused": 14,
+    "wrong_answer_rate": 0.2,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.15555555555555556,
     "citation_accuracy": 0.7631578947368421,
@@ -208,6 +249,10 @@
     "mrr": 0.625,
     "full_recall@5_multi": null,
     "multi_questions": 0,
+    "answers_correct": 1,
+    "answers_wrong": 1,
+    "answers_refused": 0,
+    "wrong_answer_rate": 0.5,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.0,
     "citation_accuracy": 0.5,
@@ -224,6 +269,10 @@
     "mrr": 0.9318181818181818,
     "full_recall@5_multi": 1.0,
     "multi_questions": 2,
+    "answers_correct": 6,
+    "answers_wrong": 1,
+    "answers_refused": 4,
+    "wrong_answer_rate": 0.09090909090909091,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.36363636363636365,
     "citation_accuracy": 0.8571428571428571,
@@ -240,6 +289,10 @@
     "mrr": null,
     "full_recall@5_multi": null,
     "multi_questions": 0,
+    "answers_correct": 0,
+    "answers_wrong": 0,
+    "answers_refused": 0,
+    "wrong_answer_rate": null,
     "correct_refusal_rate": 0.9259259259259259,
     "false_refusal_rate": null,
     "citation_accuracy": null,
@@ -501,17 +554,21 @@
     "median": 0.03880000440403819,
     "p90": 0.06350001785904169
    },
+   "generate": {
+    "median": 1.9326000001456123,
+    "p90": 3.4774999985529575
+   },
    "lookup": {
     "median": 0.020299979951232672,
     "p90": 0.037299992982298136
    },
    "rerank": {
-    "median": 1976.340799999889,
-    "p90": 2826.186850009245
+    "median": 2180.4211499984376,
+    "p90": 3076.8430500011114
    },
    "total": {
-    "median": 2123.9391999552026,
-    "p90": 2878.8117000367492
+    "median": 2340.470199993433,
+    "p90": 3188.9465000313066
    }
   },
   "false_refusals": {
@@ -902,13 +959,28 @@
     "bm25": 1.2444999883882701,
     "dense": 1650.0804999959655,
     "fusion": 0.04900002386420965,
-    "rerank": 1997.5369999883696
+    "rerank": 1754.6094999997877,
+    "generate": 2.351999999518739
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 14 du Code du travail : « La période d'essai en ce qui concerne les contrats à durée indéterminée est fixée à :\n- trois mois pour les cadres et assimilés ;\n- un mois et demi pour les employés ;\n- quinze jours pour les ouvriers. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-14:p01",
+        "quote": "La période d'essai en ce qui concerne les contrats à durée indéterminée est fixée à :\n- trois mois pour les cadres et assimilés ;\n- un mois et demi pour les employés ;\n- quinze jours pour les ouvriers."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g002",
@@ -971,13 +1043,28 @@
     "bm25": 0.9728000150062144,
     "dense": 379.0426999912597,
     "fusion": 0.05319999763742089,
-    "rerank": 2087.0061999885365
+    "rerank": 1853.6561000000802,
+    "generate": 1.9460000003164168
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 13 du Code du travail : « La période d'essai est la période pendant laquelle chacune des parties peut rompre volontairement le contrat de travail, sans préavis ni indemnité. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-13:p01",
+        "quote": "La période d'essai est la période pendant laquelle chacune des parties peut rompre volontairement le contrat de travail, sans préavis ni indemnité."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g003",
@@ -1042,13 +1129,28 @@
     "bm25": 0.7456000312231481,
     "dense": 203.17539997631684,
     "fusion": 0.041599967516958714,
-    "rerank": 2385.3659000014886
+    "rerank": 2139.8552999999083,
+    "generate": 1.8517999997129664
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 55 du Code du travail : « L'indemnité de licenciement est calculée sur la base de la moyenne des salaires perçus au cours des cinquante-deux semaines qui ont précédé la rupture du contrat. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-55:p01",
+        "quote": "L'indemnité de licenciement est calculée sur la base de la moyenne des salaires perçus au cours des cinquante-deux semaines qui ont précédé la rupture du contrat."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g004",
@@ -1111,13 +1213,28 @@
     "bm25": 0.7524000247940421,
     "dense": 223.98599999723956,
     "fusion": 0.04069996066391468,
-    "rerank": 2153.8708999869414
+    "rerank": 1790.290000000823,
+    "generate": 2.1284999966155738
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 201 du Code du travail : « Quel que soit le mode de rémunération du salarié, les heures supplémentaires donnent lieu à une majoration de salaire de 25 % si elles sont effectuées entre 6 heures et 21 heures pour les activités non agricoles et entre 5 »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-201:p01",
+        "quote": "Quel que soit le mode de rémunération du salarié, les heures supplémentaires donnent lieu à une majoration de salaire de 25 % si elles sont effectuées entre 6 heures et 21 heures pour les activités non agricoles et entre 5"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g005",
@@ -1178,13 +1295,14 @@
     "bm25": 0.582600012421608,
     "dense": 189.61460003629327,
     "fusion": 0.03819999983534217,
-    "rerank": 2267.249600030482
+    "rerank": 1873.4814999988885
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g006",
@@ -1248,13 +1366,28 @@
     "bm25": 0.5938999820500612,
     "dense": 193.3720000088215,
     "fusion": 0.03589998232200742,
-    "rerank": 2018.2492000167258
+    "rerank": 1744.0152000017406,
+    "generate": 3.062699997826712
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 160 du Code du travail : « Si un licenciement est notifié à la salariée avant qu'elle atteste de sa grossesse par certificat médical, elle peut, dans un délai de 15 jours à compter de la notification du licenciement, justifier de son état par l'envoi, à l'employeur, »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-160:p01",
+        "quote": "Si un licenciement est notifié à la salariée avant qu'elle atteste de sa grossesse par certificat médical, elle peut, dans un délai de 15 jours à compter de la notification du licenciement, justifier de son état par l'envoi, à l'employeur,"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g007",
@@ -1317,13 +1450,28 @@
     "bm25": 0.7327999919652939,
     "dense": 207.3831000016071,
     "fusion": 0.04269997589290142,
-    "rerank": 2157.0098000229336
+    "rerank": 1762.7828999975463,
+    "generate": 2.5833999970927835
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 72 du Code du travail : « L'employeur doit délivrer au salarié un certificat de travail, à la cessation du contrat de travail, dans un délai maximum de huit jours, sous peine de dommages-intérêts. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-72:p01",
+        "quote": "L'employeur doit délivrer au salarié un certificat de travail, à la cessation du contrat de travail, dans un délai maximum de huit jours, sous peine de dommages-intérêts."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g008",
@@ -1388,13 +1536,28 @@
     "bm25": 1.1495000217109919,
     "dense": 215.60090000275522,
     "fusion": 0.02400000812485814,
-    "rerank": 1646.0227000061423
+    "rerank": 1384.0710999975272,
+    "generate": 1.6594000007899012
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 231 من مدونة الشغل على ما يلي: «يستحق كل أجير، قضى ستة أشهر متصلة من الشغل في نفس المقاولة أو لدى نفس المشغل، عطلة سنوية مؤدى عنها، تحدد مدتها على النحو أدناه، ما لم يتضمن عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي، أو العرف، مقتضيات»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-231:p01",
+        "quote": "يستحق كل أجير، قضى ستة أشهر متصلة من الشغل في نفس المقاولة أو لدى نفس المشغل، عطلة سنوية مؤدى عنها، تحدد مدتها على النحو أدناه، ما لم يتضمن عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي، أو العرف، مقتضيات"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g009",
@@ -1457,13 +1620,28 @@
     "bm25": 1.2386000016704202,
     "dense": 196.0776000050828,
     "fusion": 0.045599997974932194,
-    "rerank": 2207.383500004653
+    "rerank": 1977.6901000004727,
+    "generate": 1.7535000006319024
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 161 من مدونة الشغل على ما يلي: «يحق للأم الأجيرة، أن تتمتع يوميا، على مدى اثني عشر شهرا، من تاريخ استئنافها الشغل إثر الوضع باستراحة خاصة، يؤدى عنها الأجر باعتبارها وقتا من أوقات الشغل، مدتها نصف ساعة صباحا، ونصف ساعة ظهرا، لكي ترضع مولودها خلال أوقات الشغل.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-161:p01",
+        "quote": "يحق للأم الأجيرة، أن تتمتع يوميا، على مدى اثني عشر شهرا، من تاريخ استئنافها الشغل إثر الوضع باستراحة خاصة، يؤدى عنها الأجر باعتبارها وقتا من أوقات الشغل، مدتها نصف ساعة صباحا، ونصف ساعة ظهرا، لكي ترضع مولودها خلال أوقات الشغل."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g010",
@@ -1525,13 +1703,28 @@
     "bm25": 0.7807000074535608,
     "dense": 189.19399997685105,
     "fusion": 0.04229997284710407,
-    "rerank": 2255.357299989555
+    "rerank": 1908.8507000014943,
+    "generate": 1.4793000009376556
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 274 من مدونة الشغل على ما يلي: «يستفيد الأجير من رخص تغيب، بسبب أحداث عائلية، وتحدد مددها كما يلي:»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-274:p01",
+        "quote": "يستفيد الأجير من رخص تغيب، بسبب أحداث عائلية، وتحدد مددها كما يلي:"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g011",
@@ -1594,13 +1787,28 @@
     "bm25": 1.07559998286888,
     "dense": 190.199600008782,
     "fusion": 0.04239997360855341,
-    "rerank": 1832.8075999743305
+    "rerank": 1505.8873999987554,
+    "generate": 1.4296999979706015
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 152 من مدونة الشغل على ما يلي: «تتمتع الأجيرة، التي ثبت حملها بشهادة طبية، بإجازة ولادة مدتها أربعة عشر أسبوعا، ما لم تكن هناك مقتضيات أفيد في عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-152:p01",
+        "quote": "تتمتع الأجيرة، التي ثبت حملها بشهادة طبية، بإجازة ولادة مدتها أربعة عشر أسبوعا، ما لم تكن هناك مقتضيات أفيد في عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g012",
@@ -1664,13 +1872,28 @@
     "bm25": 1.0673999786376953,
     "dense": 199.0214999532327,
     "fusion": 0.04549999721348286,
-    "rerank": 1867.4574999604374
+    "rerank": 1513.7337999985903,
+    "generate": 1.6720000021450687
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 41 من مدونة الشغل على ما يلي: «يحق للطرف المتضرر، في حالة إنهاء الطرف الآخر للعقد تعسفيا، مطالبته بالتعويض عن الضرر.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-41:p01",
+        "quote": "يحق للطرف المتضرر، في حالة إنهاء الطرف الآخر للعقد تعسفيا، مطالبته بالتعويض عن الضرر."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g013",
@@ -1734,13 +1957,28 @@
     "bm25": 1.7961999983526766,
     "dense": 222.9020000086166,
     "fusion": 0.043899985030293465,
-    "rerank": 2567.0062999706715
+    "rerank": 2114.0832000019145,
+    "generate": 1.6216999974858481
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 246 من مدونة الشغل على ما يلي: «يجب اطلاع كل من له حق في العطلة السنوية المؤدى عنها، على جدول المغادرة، وذلك قبل تاريخ المغادرة بثلاثين يوما على الأقل ما لم تنص اتفاقية شغل جماعية أو نظام داخلي على مقتضيات أكثر فائدة للأجير، ويثبت جدول المغادرة في»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-246:p01",
+        "quote": "يجب اطلاع كل من له حق في العطلة السنوية المؤدى عنها، على جدول المغادرة، وذلك قبل تاريخ المغادرة بثلاثين يوما على الأقل ما لم تنص اتفاقية شغل جماعية أو نظام داخلي على مقتضيات أكثر فائدة للأجير، ويثبت جدول المغادرة في"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g014",
@@ -1804,13 +2042,28 @@
     "bm25": 1.4870999730192125,
     "dense": 208.0703999963589,
     "fusion": 0.044199987314641476,
-    "rerank": 1847.033099969849
+    "rerank": 1562.6962999995158,
+    "generate": 1.5182999995886348
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 364 من مدونة الشغل على ما يلي: «يمكن، إذا تعلق الأمر بالشغل على أساس القطعة، أو الشغل المؤدى، أو المردودية لإنجاز أي شغل يتطلب أزيد من خمسة عشر يوما، تحديد تواريخ أداء الأجر، عن تراض بين الطرفين، شرط أن يتقاضى الأجير وجوبا أقساطا مسبقة كل خمسة عشر»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-364:p01",
+        "quote": "يمكن، إذا تعلق الأمر بالشغل على أساس القطعة، أو الشغل المؤدى، أو المردودية لإنجاز أي شغل يتطلب أزيد من خمسة عشر يوما، تحديد تواريخ أداء الأجر، عن تراض بين الطرفين، شرط أن يتقاضى الأجير وجوبا أقساطا مسبقة كل خمسة عشر"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g015",
@@ -1873,7 +2126,8 @@
     "bm25": 1.4530000044032931,
     "dense": 1774.1927999886684,
     "fusion": 0.11690001701936126,
-    "rerank": 4761.361200013198
+    "rerank": 3907.1361999995133,
+    "generate": 2.1058999991510063
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -1881,7 +2135,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 269 من مدونة الشغل على ما يلي: «يستفيد كل أجير من إجازة مدتها ثلاثة أيام، بمناسبة كل ولادة.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-269:p01",
+        "quote": "يستفيد كل أجير من إجازة مدتها ثلاثة أيام، بمناسبة كل ولادة."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g016",
@@ -1944,7 +2212,8 @@
     "bm25": 2.0395000465214252,
     "dense": 365.20739999832585,
     "fusion": 0.13399997260421515,
-    "rerank": 4623.874299984891
+    "rerank": 3842.56440000172,
+    "generate": 2.604799999971874
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -1952,7 +2221,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 72 من مدونة الشغل على ما يلي: «يجب على المشغل، عند انتهاء عقد الشغل، تحت طائلة أداء تعويض، أن يسلم الأجير شهادة شغل داخل أجل أقصاه ثمانية أيام.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-72:p01",
+        "quote": "يجب على المشغل، عند انتهاء عقد الشغل، تحت طائلة أداء تعويض، أن يسلم الأجير شهادة شغل داخل أجل أقصاه ثمانية أيام."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g017",
@@ -2012,13 +2295,28 @@
     "bm25": 0.9539999882690609,
     "dense": 202.0384999923408,
     "fusion": 0.04379998426884413,
-    "rerank": 0.001500011421740055
+    "rerank": 0.0018000027921516448,
+    "generate": 2.739700001257006
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 53 du Code du travail : « Le montant de l'indemnité de licenciement pour chaque année ou fraction d'année de travail effectif est égal à :\n- 96 heures de salaire pour les cinq premières années d'ancienneté ;\n- 144 heures de salaire pour la période d'ancienneté allant de 6 à 10 ans ;\n- 192 heures de salaire pour la période d'ancienneté allant de 11 à 15 ans ;\n- 240 heures de salaire pour la période d'ancienneté dépassant 15 ans. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-53:p01",
+        "quote": "Le montant de l'indemnité de licenciement pour chaque année ou fraction d'année de travail effectif est égal à :\n- 96 heures de salaire pour les cinq premières années d'ancienneté ;\n- 144 heures de salaire pour la période d'ancienneté allant de 6 à 10 ans ;\n- 192 heures de salaire pour la période d'ancienneté allant de 11 à 15 ans ;\n- 240 heures de salaire pour la période d'ancienneté dépassant 15 ans."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g018",
@@ -2078,13 +2376,28 @@
     "bm25": 1.0323000024072826,
     "dense": 195.4416999942623,
     "fusion": 0.034800032153725624,
-    "rerank": 0.001200009137392044
+    "rerank": 0.0025999979698099196,
+    "generate": 0.4929999995511025
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 205 من مدونة الشغل على ما يلي: «يجب تمتيع الأجراء براحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة، تحسب من منتصف الليل إلى منتصف الليل.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-205:p01",
+        "quote": "يجب تمتيع الأجراء براحة أسبوعية إلزامية تستغرق مدة أدناها أربع وعشرون ساعة، تحسب من منتصف الليل إلى منتصف الليل."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g019",
@@ -2143,13 +2456,14 @@
     "bm25": 1.7712999833747745,
     "dense": 194.20610001543537,
     "fusion": 0.03470003139227629,
-    "rerank": 2057.409400003962
+    "rerank": 1678.8402999991376
    },
    "generation_refused": false,
    "scope_domain": "droit_penal",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g020",
@@ -2213,13 +2527,28 @@
     "bm25": 0.8649000083096325,
     "dense": 174.74499996751547,
     "fusion": 0.04409998655319214,
-    "rerank": 1581.2805999885313
+    "rerank": 1332.8566000018327,
+    "generate": 1.229999998031417
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 136 من مدونة الأسرة على ما يلي: «تعتد غير الحامل بما يلي:\n1 - ثلاثة أطهار كاملة لذوات الحيض؛\n2 - ثلاثة أشهر لمن لم تحض أصلا، أو التي يئست من المحيض فإن حاضت قبل انقضائها استأنفت العدة بثلاثة أطهار؛\n3 - تتربص متأخرة الحيض أو التي لم تميزه من غيره، تسعة أشهر ثم تعتد بثلاثة أطهار.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-136:p01",
+        "quote": "تعتد غير الحامل بما يلي:\n1 - ثلاثة أطهار كاملة لذوات الحيض؛\n2 - ثلاثة أشهر لمن لم تحض أصلا، أو التي يئست من المحيض فإن حاضت قبل انقضائها استأنفت العدة بثلاثة أطهار؛\n3 - تتربص متأخرة الحيض أو التي لم تميزه من غيره، تسعة أشهر ثم تعتد بثلاثة أطهار."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g021",
@@ -2281,13 +2610,14 @@
     "bm25": 0.9240999934263527,
     "dense": 217.65240002423525,
     "fusion": 0.0447999918833375,
-    "rerank": 2335.3551999898627
+    "rerank": 1878.5723000000871
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g022",
@@ -2351,13 +2681,28 @@
     "bm25": 1.1473000049591064,
     "dense": 227.87679999601096,
     "fusion": 0.025500019546598196,
-    "rerank": 2611.211000010371
+    "rerank": 2237.784900000406,
+    "generate": 2.894400000513997
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 17 du Code du travail : « Lors de l'ouverture d'une entreprise pour la première fois ou d'un nouvel établissement au sein de l'entreprise ou lors du lancement d'un nouveau produit pour la première fois, dans les secteurs autres que le secteur agricole, il peut être conclu »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-17:p01",
+        "quote": "Lors de l'ouverture d'une entreprise pour la première fois ou d'un nouvel établissement au sein de l'entreprise ou lors du lancement d'un nouveau produit pour la première fois, dans les secteurs autres que le secteur agricole, il peut être conclu"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g023",
@@ -2420,13 +2765,28 @@
     "bm25": 0.8652000105939806,
     "dense": 220.8045999868773,
     "fusion": 0.0315000070258975,
-    "rerank": 1776.7628000001423
+    "rerank": 2022.9489999983343,
+    "generate": 2.1629000002576504
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 18 du Code du travail : « La preuve de l'existence du contrat de travail peut être rapportée par tous les moyens. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-18:p01",
+        "quote": "La preuve de l'existence du contrat de travail peut être rapportée par tous les moyens."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g024",
@@ -2487,13 +2847,14 @@
     "bm25": 0.7999999797903001,
     "dense": 200.0926000182517,
     "fusion": 0.05830003647133708,
-    "rerank": 1918.7283999635838
+    "rerank": 2163.5334999991755
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g025",
@@ -2556,13 +2917,14 @@
     "bm25": 0.7461999775841832,
     "dense": 202.67569995485246,
     "fusion": 0.04199997056275606,
-    "rerank": 1816.0331000108272
+    "rerank": 2033.9674000024388
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g026",
@@ -2626,13 +2988,28 @@
     "bm25": 0.900499988347292,
     "dense": 207.22069998737425,
     "fusion": 0.03339996328577399,
-    "rerank": 1960.1329999859445
+    "rerank": 2242.257600002631,
+    "generate": 2.98300000213203
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 37 du Code du travail : « L'employeur peut prendre l'une des sanctions disciplinaires suivantes à l'encontre du salarié pour faute non grave:\n1. l'avertissement;\n2. le blâme;\n3. un deuxième blâme ou la mise à pied pour une durée n'excédant pas huit jours;\n4. un troisième blâme ou le transfert à un autre service ou, le cas échéant, à un autre établissement, le lieu de résidence du salarié étant pris en considération. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-37:p01",
+        "quote": "L'employeur peut prendre l'une des sanctions disciplinaires suivantes à l'encontre du salarié pour faute non grave:\n1. l'avertissement;\n2. le blâme;\n3. un deuxième blâme ou la mise à pied pour une durée n'excédant pas huit jours;\n4. un troisième blâme ou le transfert à un autre service ou, le cas échéant, à un autre établissement, le lieu de résidence du salarié étant pris en considération."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g027",
@@ -2697,13 +3074,28 @@
     "bm25": 0.8852999890223145,
     "dense": 220.00349999871105,
     "fusion": 0.03029999788850546,
-    "rerank": 2223.5014000325464
+    "rerank": 2521.614799999952,
+    "generate": 2.790999998978805
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 62 du Code du travail : « Avant le licenciement du salarié, il doit pouvoir se défendre et être entendu par l'employeur ou le représentant de celui-ci en présence du délégué des salariés ou le représentant syndical dans l'entreprise qu'il choisit lui-même dans un délai ne dépassant »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-62:p01",
+        "quote": "Avant le licenciement du salarié, il doit pouvoir se défendre et être entendu par l'employeur ou le représentant de celui-ci en présence du délégué des salariés ou le représentant syndical dans l'entreprise qu'il choisit lui-même dans un délai ne dépassant"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g028",
@@ -2764,13 +3156,14 @@
     "bm25": 0.8581000147387385,
     "dense": 210.46899998327717,
     "fusion": 0.043700041715055704,
-    "rerank": 2356.360699981451
+    "rerank": 2741.8797000027553
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g029",
@@ -2834,13 +3227,28 @@
     "bm25": 0.9479000000283122,
     "dense": 215.7648999709636,
     "fusion": 0.04410004476085305,
-    "rerank": 1831.5377999679185
+    "rerank": 2080.4149999967194,
+    "generate": 6.313699999736855
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 51 du Code du travail : « Toute rupture sans préavis du contrat de travail à durée indéterminée ou sans que le délai de préavis ait été intégralement observé, emporte, tant qu'elle n'est pas motivée par une faute grave, l'obligation pour la partie responsable de verser à »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-51:p01",
+        "quote": "Toute rupture sans préavis du contrat de travail à durée indéterminée ou sans que le délai de préavis ait été intégralement observé, emporte, tant qu'elle n'est pas motivée par une faute grave, l'obligation pour la partie responsable de verser à"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g030",
@@ -2905,13 +3313,28 @@
     "bm25": 0.6438000127673149,
     "dense": 228.8708999985829,
     "fusion": 0.04910002462565899,
-    "rerank": 2378.7022999604233
+    "rerank": 2737.5351000009687,
+    "generate": 2.2286999992502388
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 66 du Code du travail : « L'employeur dans les entreprises commerciales, industrielles ou dans les exploitations agricoles ou forestières et leurs dépendances ou dans les entreprises d'artisanat, occupant habituellement dix salariés ou plus, qui envisage le licenciement de tout ou partie de ces salariés, pour motifs »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-66:p01",
+        "quote": "L'employeur dans les entreprises commerciales, industrielles ou dans les exploitations agricoles ou forestières et leurs dépendances ou dans les entreprises d'artisanat, occupant habituellement dix salariés ou plus, qui envisage le licenciement de tout ou partie de ces salariés, pour motifs"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g031",
@@ -2973,13 +3396,14 @@
     "bm25": 0.8774999878369272,
     "dense": 239.66969997854903,
     "fusion": 0.04880002234131098,
-    "rerank": 2274.6704999590293
+    "rerank": 2557.876099999703
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g032",
@@ -3041,13 +3465,14 @@
     "bm25": 0.825399998575449,
     "dense": 200.05309995030984,
     "fusion": 0.04369998350739479,
-    "rerank": 1772.04069995787
+    "rerank": 2011.7004000021552
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g033",
@@ -3111,13 +3536,28 @@
     "bm25": 0.9079000446945429,
     "dense": 172.87190002389252,
     "fusion": 0.02900004619732499,
-    "rerank": 1928.917300014291
+    "rerank": 2167.1505000012985,
+    "generate": 2.4957999994512647
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 92 du Code du travail : « \" La négociation collective \" est le dialogue entre les représentants des organisations syndicales les plus représentatives ou les unions syndicales des salariés les plus représentatives d'une part, et un ou plusieurs employeurs ou les représentants des organisations professionnelles des »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-92:p01",
+        "quote": "\" La négociation collective \" est le dialogue entre les représentants des organisations syndicales les plus représentatives ou les unions syndicales des salariés les plus représentatives d'une part, et un ou plusieurs employeurs ou les représentants des organisations professionnelles des"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g034",
@@ -3180,13 +3620,28 @@
     "bm25": 0.61629997799173,
     "dense": 174.3692000163719,
     "fusion": 0.03419996937736869,
-    "rerank": 1809.289600001648
+    "rerank": 2048.396900001535,
+    "generate": 2.0476999998209067
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 138 du Code du travail : « Tout employeur occupant habituellement au minimum dix salariés est tenu, dans les deux années suivant l'ouverture de l'entreprise ou de l'établissement, d'établir, après l'avoir communiqué aux délégués des salariés et aux représentants syndicaux dans l'entreprise, le cas échéant, un règlement »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-138:p01",
+        "quote": "Tout employeur occupant habituellement au minimum dix salariés est tenu, dans les deux années suivant l'ouverture de l'entreprise ou de l'établissement, d'établir, après l'avoir communiqué aux délégués des salariés et aux représentants syndicaux dans l'entreprise, le cas échéant, un règlement"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g035",
@@ -3249,13 +3704,28 @@
     "bm25": 0.7268000044859946,
     "dense": 150.81860002828762,
     "fusion": 0.020099978428333998,
-    "rerank": 2312.143700022716
+    "rerank": 2655.181399997673,
+    "generate": 2.3685000014666002
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 154 du Code du travail : « La salariée a le droit de suspendre le contrat de travail pendant une période qui commence sept semaines avant la date présumée de l'accouchement et se termine sept semaines après la date de celui-ci. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-154:p01",
+        "quote": "La salariée a le droit de suspendre le contrat de travail pendant une période qui commence sept semaines avant la date présumée de l'accouchement et se termine sept semaines après la date de celui-ci."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g036",
@@ -3318,13 +3788,28 @@
     "bm25": 0.5699999746866524,
     "dense": 150.30139998998493,
     "fusion": 0.0323000131174922,
-    "rerank": 2050.5144000053406
+    "rerank": 2308.2534999994095,
+    "generate": 5.95439999960945
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 172 du Code du travail : « Sous réserve des cas d'exception fixés par voie réglementaire, les femmes peuvent être employées à tout travail de nuit, en considération de leur état de santé et de leur situation sociale, après consultation des organisations professionnelles d'employeurs et des organisations »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-172:p01",
+        "quote": "Sous réserve des cas d'exception fixés par voie réglementaire, les femmes peuvent être employées à tout travail de nuit, en considération de leur état de santé et de leur situation sociale, après consultation des organisations professionnelles d'employeurs et des organisations"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g037",
@@ -3387,13 +3872,28 @@
     "bm25": 0.5822000093758106,
     "dense": 171.54389998177066,
     "fusion": 0.029199989512562752,
-    "rerank": 2214.5811000373214
+    "rerank": 2477.0606999991287,
+    "generate": 2.3757000017212704
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 199 du Code du travail : « Dans les entreprises où les 2288 heures de travail sont réparties d'une manière inégale sur l'année, sont considérées comme heures supplémentaires les heures de travail accomplies quotidiennement à partir de la dixième heure incluse. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-199:p01",
+        "quote": "Dans les entreprises où les 2288 heures de travail sont réparties d'une manière inégale sur l'année, sont considérées comme heures supplémentaires les heures de travail accomplies quotidiennement à partir de la dixième heure incluse."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g038",
@@ -3454,13 +3954,14 @@
     "bm25": 0.5840000230818987,
     "dense": 145.90580004733056,
     "fusion": 0.039899954572319984,
-    "rerank": 1845.4583000275306
+    "rerank": 2063.101600000664
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g039",
@@ -3524,13 +4025,28 @@
     "bm25": 0.575500016566366,
     "dense": 152.00049994746223,
     "fusion": 0.03860000288113952,
-    "rerank": 1631.6682000178844
+    "rerank": 1886.4926999995077,
+    "generate": 2.5320999993709847
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 224 du Code du travail : « Dans les cas prévus à l'article 223 ci-dessus, l'employeur doit verser à ses salariés qui travaillent le jour de fête payé ou le jour férié déclaré payé, à l'exception des salariés visés au 2e alinéa ci-dessous, outre le salaire correspondant »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-224:p01",
+        "quote": "Dans les cas prévus à l'article 223 ci-dessus, l'employeur doit verser à ses salariés qui travaillent le jour de fête payé ou le jour férié déclaré payé, à l'exception des salariés visés au 2e alinéa ci-dessous, outre le salaire correspondant"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g040",
@@ -3594,13 +4110,28 @@
     "bm25": 1.2190000270493329,
     "dense": 208.673799992539,
     "fusion": 0.04099996294826269,
-    "rerank": 1671.474200033117
+    "rerank": 1953.6843999994744,
+    "generate": 2.968900000269059
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 223 du Code du travail : « Dans les établissements dont le fonctionnement est nécessairement continu en raison de la nature de leur activité ou qui ont adopté le repos hebdomadaire par roulement, le travail peut ne pas être interrompu le jour de fête payé ou le »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-223:p01",
+        "quote": "Dans les établissements dont le fonctionnement est nécessairement continu en raison de la nature de leur activité ou qui ont adopté le repos hebdomadaire par roulement, le travail peut ne pas être interrompu le jour de fête payé ou le"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g041",
@@ -3664,13 +4195,28 @@
     "bm25": 0.7937999907881021,
     "dense": 190.14920003246516,
     "fusion": 0.030399998649954796,
-    "rerank": 2034.8643999896012
+    "rerank": 2332.566900000529,
+    "generate": 2.1202999996603467
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 240 du Code du travail : « Le congé annuel payé peut, après accord entre le salarié et l'employeur, être fractionné ou cumulé sur deux années consécutives. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-240:p01",
+        "quote": "Le congé annuel payé peut, après accord entre le salarié et l'employeur, être fractionné ou cumulé sur deux années consécutives."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g042",
@@ -3733,13 +4279,28 @@
     "bm25": 0.7912000291980803,
     "dense": 198.8236000179313,
     "fusion": 0.03520003519952297,
-    "rerank": 2120.5806999932975
+    "rerank": 2406.3638000006904,
+    "generate": 2.020500000071479
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 269 du Code du travail : « Tout salarié a droit, à l'occasion de chaque naissance, à un congé de trois jours. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-269:p01",
+        "quote": "Tout salarié a droit, à l'occasion de chaque naissance, à un congé de trois jours."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g043",
@@ -3803,13 +4364,28 @@
     "bm25": 0.7422000053338706,
     "dense": 192.45860003866255,
     "fusion": 0.0399000127799809,
-    "rerank": 2685.5516000068747
+    "rerank": 2991.7629000010493,
+    "generate": 3.9235000003827736
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 305 du Code du travail : « Les entreprises industrielles, commerciales et d'artisanat ainsi que les exploitations agricoles et forestières et leurs dépendances qui emploient moins de cinquante salariés doivent constituer soit des services médicaux du travail indépendants ou communs dans les conditions fixées par l'autorité gouvernementale »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-305:p01",
+        "quote": "Les entreprises industrielles, commerciales et d'artisanat ainsi que les exploitations agricoles et forestières et leurs dépendances qui emploient moins de cinquante salariés doivent constituer soit des services médicaux du travail indépendants ou communs dans les conditions fixées par l'autorité gouvernementale"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g044",
@@ -3873,13 +4449,28 @@
     "bm25": 0.8432000176981091,
     "dense": 190.31739997444674,
     "fusion": 0.034999975468963385,
-    "rerank": 2070.2964999945834
+    "rerank": 2319.343499999377,
+    "generate": 2.0581999997375533
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 363 du Code du travail : « Le salaire doit être payé au moins deux fois par mois, à seize jours au plus d'intervalle, aux ouvriers et au moins une fois par mois aux employés. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-363:p01",
+        "quote": "Le salaire doit être payé au moins deux fois par mois, à seize jours au plus d'intervalle, aux ouvriers et au moins une fois par mois aux employés."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g045",
@@ -3941,13 +4532,14 @@
     "bm25": 0.6700999801978469,
     "dense": 205.5592000251636,
     "fusion": 0.03620004281401634,
-    "rerank": 2317.0969000202604
+    "rerank": 2606.1915999998746
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g046",
@@ -4009,13 +4601,14 @@
     "bm25": 0.7771000382490456,
     "dense": 193.87740001548082,
     "fusion": 0.04339998122304678,
-    "rerank": 2092.366900003981
+    "rerank": 2448.466899997584
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g047",
@@ -4079,13 +4672,28 @@
     "bm25": 0.7587999571114779,
     "dense": 173.95219998434186,
     "fusion": 0.03890000516548753,
-    "rerank": 2107.433900004253
+    "rerank": 2433.735599999636,
+    "generate": 2.457999999023741
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 430 du Code du travail : « Doivent être élus dans tous les établissements employant habituellement au moins dix salariés permanents, des délégués des salariés, dans les conditions prévues par la présente loi. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-430:p01",
+        "quote": "Doivent être élus dans tous les établissements employant habituellement au moins dix salariés permanents, des délégués des salariés, dans les conditions prévues par la présente loi."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g048",
@@ -4149,13 +4757,28 @@
     "bm25": 0.7562999962829053,
     "dense": 178.3026999910362,
     "fusion": 0.040000013541430235,
-    "rerank": 2223.102000018116
+    "rerank": 2560.4382999990776,
+    "generate": 5.380099999456434
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 67 du Code du travail : « Le licenciement de tout ou partie des salariés employés dans les entreprises visées à l'article 66 ci-dessus pour motifs technologiques, structurels ou pour motifs similaires ou économiques, est subordonné à une autorisation délivrée par le gouverneur de la préfecture ou »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-67:p01",
+        "quote": "Le licenciement de tout ou partie des salariés employés dans les entreprises visées à l'article 66 ci-dessus pour motifs technologiques, structurels ou pour motifs similaires ou économiques, est subordonné à une autorisation délivrée par le gouverneur de la préfecture ou"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g049",
@@ -4220,13 +4843,28 @@
     "bm25": 1.04750000173226,
     "dense": 207.17949996469542,
     "fusion": 0.03709999145939946,
-    "rerank": 1986.5195999736898
+    "rerank": 2215.990699998656,
+    "generate": 2.4679000016476493
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 6 من مدونة الشغل على ما يلي: «يعد أجيرا كل شخص التزم ببذل نشاطه المهني، تحت تبعية مشغل واحد أو عدة مشغلين، لقاء أجر، أيا كان نوعه، وطريقة أدائه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-6:p01",
+        "quote": "يعد أجيرا كل شخص التزم ببذل نشاطه المهني، تحت تبعية مشغل واحد أو عدة مشغلين، لقاء أجر، أيا كان نوعه، وطريقة أدائه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g050",
@@ -4290,13 +4928,28 @@
     "bm25": 1.1760999914258718,
     "dense": 203.32610001787543,
     "fusion": 0.029300048481673002,
-    "rerank": 1977.3959000012837
+    "rerank": 2243.7918999967223,
+    "generate": 3.1282999989343807
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 36 من مدونة الشغل على ما يلي: «لا تعد الأمور التالية من المبررات المقبولة لاتخاذ العقوبات التأديبية أو للفصل من الشغل:»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-36:p01",
+        "quote": "لا تعد الأمور التالية من المبررات المقبولة لاتخاذ العقوبات التأديبية أو للفصل من الشغل:"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g051",
@@ -4361,13 +5014,28 @@
     "bm25": 0.6185999955050647,
     "dense": 175.2507000346668,
     "fusion": 0.042899977415800095,
-    "rerank": 2212.477700028103
+    "rerank": 2512.8785999986576,
+    "generate": 3.0861000013828743
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 67 من مدونة الشغل على ما يلي: «يتوقف فصل الأجراء العاملين في المقاولات المشار إليها في المادة 66 أعلاه، كلا أو بعضا، لأسباب تكنولوجية أو هيكلية أو ما يماثلها، أو لأسباب اقتصادية، على إذن يجب أن يسلمه عامل العمالة أو الإقليم في أجل أقصاه شهران من تاريخ»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-67:p01",
+        "quote": "يتوقف فصل الأجراء العاملين في المقاولات المشار إليها في المادة 66 أعلاه، كلا أو بعضا، لأسباب تكنولوجية أو هيكلية أو ما يماثلها، أو لأسباب اقتصادية، على إذن يجب أن يسلمه عامل العمالة أو الإقليم في أجل أقصاه شهران من تاريخ"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g052",
@@ -4431,13 +5099,28 @@
     "bm25": 1.0513999732211232,
     "dense": 207.49800000339746,
     "fusion": 0.06350001785904169,
-    "rerank": 1801.4775000046939
+    "rerank": 2025.5467999995744,
+    "generate": 1.411799999914365
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 61 من مدونة الشغل على ما يلي: «يمكن فصل الأجير من الشغل، دون مراعاة أجل الإخطار، ودون تعويض عن الفصل، ولا تعويض عن الضرر، عند ارتكابه خطأ جسيما.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-61:p01",
+        "quote": "يمكن فصل الأجير من الشغل، دون مراعاة أجل الإخطار، ودون تعويض عن الفصل، ولا تعويض عن الضرر، عند ارتكابه خطأ جسيما."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g053",
@@ -4500,13 +5183,28 @@
     "bm25": 1.1784000089392066,
     "dense": 187.98739998601377,
     "fusion": 0.04039995837956667,
-    "rerank": 2067.7359999972396
+    "rerank": 2342.8926000015053,
+    "generate": 3.100600002653664
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 24 من مدونة الشغل على ما يلي: «يجب على المشغل، بصفة عامة، أن يتخذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم، وكرامتهم، لدى قيامهم بالأشغال التي ينجزونها تحت إمرته، وأن يسهر على مراعاة حسن السلوك والأخلاق الحميدة، وعلى استتباب الآداب العامة داخل المقاولة.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-24:p01",
+        "quote": "يجب على المشغل، بصفة عامة، أن يتخذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم، وكرامتهم، لدى قيامهم بالأشغال التي ينجزونها تحت إمرته، وأن يسهر على مراعاة حسن السلوك والأخلاق الحميدة، وعلى استتباب الآداب العامة داخل المقاولة."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g054",
@@ -4571,13 +5269,28 @@
     "bm25": 1.2791999615728855,
     "dense": 206.01979998173192,
     "fusion": 0.04379998426884413,
-    "rerank": 1856.683799996972
+    "rerank": 2137.548999999126,
+    "generate": 2.12199999805307
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 272 من مدونة الشغل على ما يلي: «يمكن للمشغل أن يعتبر الأجير في حكم المستقيل، إذا زاد غيابه لمرض غير المرض المهني، أو لحادثة غير حادثة الشغل، على مائة وثمانين يوما متوالية خلال فترة ثلاثة مائة وخمسة وستين يوما، أو إذا فقد الأجير قدرته على الاستمرار في»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-272:p01",
+        "quote": "يمكن للمشغل أن يعتبر الأجير في حكم المستقيل، إذا زاد غيابه لمرض غير المرض المهني، أو لحادثة غير حادثة الشغل، على مائة وثمانين يوما متوالية خلال فترة ثلاثة مائة وخمسة وستين يوما، أو إذا فقد الأجير قدرته على الاستمرار في"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g055",
@@ -4641,13 +5354,28 @@
     "bm25": 0.9050999651663005,
     "dense": 180.6984999566339,
     "fusion": 0.03549997927621007,
-    "rerank": 1984.1649000300094
+    "rerank": 2287.1311999988393,
+    "generate": 1.450199997634627
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 59 من مدونة الشغل على ما يلي: «يستفيد الأجير عند فصله تعسفيا من التعويض عن الضرر والتعويض عن أجل الإخطار المنصوص عليهما على التوالي في المادتين 41 و51 أعلاه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-59:p01",
+        "quote": "يستفيد الأجير عند فصله تعسفيا من التعويض عن الضرر والتعويض عن أجل الإخطار المنصوص عليهما على التوالي في المادتين 41 و51 أعلاه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g056",
@@ -4710,13 +5438,28 @@
     "bm25": 0.881000014487654,
     "dense": 179.3630999745801,
     "fusion": 0.033400021493434906,
-    "rerank": 1515.8411999582313
+    "rerank": 1773.5190000021248,
+    "generate": 2.4292000016430393
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 145 من مدونة الشغل على ما يلي: «يمنع تشغيل أي حدث، دون الثامنة عشرة، ممثلا، أو مشخصا في العروض العمومية المقدمة من قبل المقاولات التي تحدد لائحتها بنص تنظيمي، دون إذن مكتوب يسلمه مسبقا العون المكلف بتفتيش الشغل، بخصوص كل حدث على حدة، وذلك بعد استشارة ولي»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-145:p01",
+        "quote": "يمنع تشغيل أي حدث، دون الثامنة عشرة، ممثلا، أو مشخصا في العروض العمومية المقدمة من قبل المقاولات التي تحدد لائحتها بنص تنظيمي، دون إذن مكتوب يسلمه مسبقا العون المكلف بتفتيش الشغل، بخصوص كل حدث على حدة، وذلك بعد استشارة ولي"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g057",
@@ -4779,13 +5522,28 @@
     "bm25": 1.1438000365160406,
     "dense": 169.81779999332502,
     "fusion": 0.037100049667060375,
-    "rerank": 1497.8719999780878
+    "rerank": 1701.8353999992542,
+    "generate": 2.0598000010068063
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 147 من مدونة الشغل على ما يلي: «يمنع على أي شخص أن يكلف أحداثا دون الثامنة عشرة سنة بأداء ألعاب خطرة، أو القيام بحركات بهلوانية، أو التوائية، أو أن يعهد إليهم بأشغال تشكل خطرا على حياتهم، أو صحتهم، أو أخلاقهم.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-147:p01",
+        "quote": "يمنع على أي شخص أن يكلف أحداثا دون الثامنة عشرة سنة بأداء ألعاب خطرة، أو القيام بحركات بهلوانية، أو التوائية، أو أن يعهد إليهم بأشغال تشكل خطرا على حياتهم، أو صحتهم، أو أخلاقهم."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g058",
@@ -4849,13 +5607,28 @@
     "bm25": 1.0414000134915113,
     "dense": 176.99670000001788,
     "fusion": 0.03980001201853156,
-    "rerank": 1705.142600054387
+    "rerank": 1931.2241000006907,
+    "generate": 2.409500000794651
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 158 من مدونة الشغل على ما يلي: «يمكن للأجيرة الحامل، إذا أثبتت حملها بشهادة طبية، أن تترك شغلها دون إخطار، ولا يلزمها تأدية تعويض عن عدم الإخطار، ولا عن إنهاء العقد.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-158:p01",
+        "quote": "يمكن للأجيرة الحامل، إذا أثبتت حملها بشهادة طبية، أن تترك شغلها دون إخطار، ولا يلزمها تأدية تعويض عن عدم الإخطار، ولا عن إنهاء العقد."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g059",
@@ -4916,13 +5689,14 @@
     "bm25": 0.9970000246539712,
     "dense": 169.90380000788718,
     "fusion": 0.041000021155923605,
-    "rerank": 1954.7657999792136
+    "rerank": 2258.2099999999627
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g060",
@@ -4986,13 +5760,28 @@
     "bm25": 0.9114000131376088,
     "dense": 185.72389998007566,
     "fusion": 0.032400013878941536,
-    "rerank": 1905.5976000381634
+    "rerank": 2193.1241000020236,
+    "generate": 2.191899999161251
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 196 من مدونة الشغل على ما يلي: «يمكن، إذا تحتم على المقاولات أن تواجه أشغالا تقتضيها مصلحة وطنية، أو زيادة استثنائية في حجم الشغل، تشغيل أجرائها خارج مدة الشغل العادية، وفق الشروط التي ستحدد بنص تنظيمي، شرط أن تدفع لهم بالإضافة إلى أجورهم، تعويضا عن الساعات الإضافية.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-196:p01",
+        "quote": "يمكن، إذا تحتم على المقاولات أن تواجه أشغالا تقتضيها مصلحة وطنية، أو زيادة استثنائية في حجم الشغل، تشغيل أجرائها خارج مدة الشغل العادية، وفق الشروط التي ستحدد بنص تنظيمي، شرط أن تدفع لهم بالإضافة إلى أجورهم، تعويضا عن الساعات الإضافية."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g061",
@@ -5056,13 +5845,28 @@
     "bm25": 0.8818999631330371,
     "dense": 179.89539995323867,
     "fusion": 0.04569999873638153,
-    "rerank": 1942.4827999901026
+    "rerank": 2248.4819999990577,
+    "generate": 2.8510999982245266
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 33 من مدونة الشغل على ما يلي: «ينتهي عقد الشغل المحدد المدة بحلول الأجل المحدد للعقد، أو بانتهاء الشغل الذي كان محلا له.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-33:p01",
+        "quote": "ينتهي عقد الشغل المحدد المدة بحلول الأجل المحدد للعقد، أو بانتهاء الشغل الذي كان محلا له."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g062",
@@ -5125,13 +5929,28 @@
     "bm25": 0.7651000050827861,
     "dense": 158.01389998523518,
     "fusion": 0.03509997623041272,
-    "rerank": 2357.712899975013
+    "rerank": 2733.405800001492,
+    "generate": 3.6833999984082766
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 245 من مدونة الشغل على ما يلي: «يتولى المشغل، تحديد تواريخ العطلة السنوية بعد استشارة مندوبي الأجراء والممثلين النقابيين بالمقاولة عند وجودهم.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-245:p01",
+        "quote": "يتولى المشغل، تحديد تواريخ العطلة السنوية بعد استشارة مندوبي الأجراء والممثلين النقابيين بالمقاولة عند وجودهم."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g063",
@@ -5195,13 +6014,28 @@
     "bm25": 1.1680999887175858,
     "dense": 190.00969995977357,
     "fusion": 0.03439997090026736,
-    "rerank": 1857.5545999919996
+    "rerank": 2136.9690999999875,
+    "generate": 2.0786999994015787
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 197 من مدونة الشغل على ما يلي: «تحتسب الساعات الإضافية التي ينجز الشغل فيها تطبيقا للمادة 196 أعلاه، بعد مدة الشغل الأسبوعية العادية، مع مراعاة الساعات المنجزة وفقا للمادتين 190 و192 أعلاه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-197:p01",
+        "quote": "تحتسب الساعات الإضافية التي ينجز الشغل فيها تطبيقا للمادة 196 أعلاه، بعد مدة الشغل الأسبوعية العادية، مع مراعاة الساعات المنجزة وفقا للمادتين 190 و192 أعلاه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g064",
@@ -5263,13 +6097,28 @@
     "bm25": 0.8256000000983477,
     "dense": 157.02769998461008,
     "fusion": 0.03909994848072529,
-    "rerank": 1932.835999992676
+    "rerank": 2190.746999996918,
+    "generate": 1.993199999560602
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 49 من مدونة الشغل على ما يلي: «تحدد رخصة التغيب المنصوص عليها في المادة 48 أعلاه في ساعتين في اليوم، على ألا تتعدى الأوقات المرخص بها ثماني ساعات في الأسبوع الواحد، أو ثلاثين ساعة في كل فترة من ثلاثين يوما متوالية.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-49:p01",
+        "quote": "تحدد رخصة التغيب المنصوص عليها في المادة 48 أعلاه في ساعتين في اليوم، على ألا تتعدى الأوقات المرخص بها ثماني ساعات في الأسبوع الواحد، أو ثلاثين ساعة في كل فترة من ثلاثين يوما متوالية."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g065",
@@ -5331,13 +6180,28 @@
     "bm25": 0.9287000284530222,
     "dense": 178.35960001684725,
     "fusion": 0.03789999755099416,
-    "rerank": 1833.55829998618
+    "rerank": 2101.714799999172,
+    "generate": 1.7250999990210403
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 281 من مدونة الشغل على ما يلي: «يجب على المشغل، أن يسهر على نظافة أماكن الشغل، وأن يحرص على أن تتوفر فيها شروط الوقاية الصحية، ومتطلبات السلامة اللازمة للحفاظ على صحة الأجراء، وخاصة فيما يتعلق بأجهزة الوقاية من الحرائق، والإنارة، والتدفئة، والتهوية، والتخفيض من الضجيج، واستعمال المراوح،»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-281:p01",
+        "quote": "يجب على المشغل، أن يسهر على نظافة أماكن الشغل، وأن يحرص على أن تتوفر فيها شروط الوقاية الصحية، ومتطلبات السلامة اللازمة للحفاظ على صحة الأجراء، وخاصة فيما يتعلق بأجهزة الوقاية من الحرائق، والإنارة، والتدفئة، والتهوية، والتخفيض من الضجيج، واستعمال المراوح،"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g066",
@@ -5401,13 +6265,28 @@
     "bm25": 1.062600000295788,
     "dense": 173.7223999807611,
     "fusion": 0.03659998765215278,
-    "rerank": 1949.0928000304848
+    "rerank": 2270.959199999197,
+    "generate": 1.9326000001456123
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 336 من مدونة الشغل على ما يلي: «يجب إحداث لجان السلامة وحفظ الصحة لدى المقاولات الصناعية والتجارية ومقاولات الصناعة التقليدية والاستغلالات الفلاحية والغابوية وتوابعها، والتي يشتغل فيها خمسون أجيرا على الأقل.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-336:p01",
+        "quote": "يجب إحداث لجان السلامة وحفظ الصحة لدى المقاولات الصناعية والتجارية ومقاولات الصناعة التقليدية والاستغلالات الفلاحية والغابوية وتوابعها، والتي يشتغل فيها خمسون أجيرا على الأقل."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g067",
@@ -5471,13 +6350,28 @@
     "bm25": 0.9414000087417662,
     "dense": 174.12520002108067,
     "fusion": 0.03239995567128062,
-    "rerank": 1969.0270000137389
+    "rerank": 2266.28989999881,
+    "generate": 1.3555000004998874
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 360 من مدونة الشغل على ما يلي: «يكون باطلا بقوة القانون كل اتفاق، فرديا كان أو جماعيا، يرمي إلى تخفيض الأجر، إلى ما دون الحد الأدنى القانوني للأجر.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-360:p01",
+        "quote": "يكون باطلا بقوة القانون كل اتفاق، فرديا كان أو جماعيا، يرمي إلى تخفيض الأجر، إلى ما دون الحد الأدنى القانوني للأجر."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g068",
@@ -5539,13 +6433,14 @@
     "bm25": 0.920899969059974,
     "dense": 162.47440001461655,
     "fusion": 0.04199997056275606,
-    "rerank": 1976.7747999867424
+    "rerank": 2351.0471999979927
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g069",
@@ -5609,13 +6504,28 @@
     "bm25": 0.9033000096678734,
     "dense": 177.54980002064258,
     "fusion": 0.0350000336766243,
-    "rerank": 1990.3515999903902
+    "rerank": 2266.664500002662,
+    "generate": 1.9843999980366789
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 386 من مدونة الشغل على ما يلي: «لا يمكن لأي مشغل، قدم لأجرائه سلفة مالية، أن يسترد سلفته إلا على شكل أقساط، تقتطع من أجورهم تباعا، بحيث لا يتجاوز القسط المقتطع عشر الأجر الذي حل أداؤه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-386:p01",
+        "quote": "لا يمكن لأي مشغل، قدم لأجرائه سلفة مالية، أن يسترد سلفته إلا على شكل أقساط، تقتطع من أجورهم تباعا، بحيث لا يتجاوز القسط المقتطع عشر الأجر الذي حل أداؤه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g070",
@@ -5678,13 +6588,28 @@
     "bm25": 0.9687000419944525,
     "dense": 167.08769998513162,
     "fusion": 0.03920000744983554,
-    "rerank": 1451.209300023038
+    "rerank": 1729.8757000025944,
+    "generate": 2.1340999992389698
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 551 من مدونة الشغل على ما يلي: «يكون كل خلاف بسبب الشغل، من شأنه أن يؤدي إلى نزاع جماعي، موضوع محاولة للتصالح، تتم أمام المندوب المكلف بالشغل لدى العمالة أو الإقليم، أو العون المكلف بتفتيش الشغل أو أمام اللجنة الإقليمية للبحث والمصالحة أو اللجنة الوطنية للبحث والمصالحة،»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-551:p01",
+        "quote": "يكون كل خلاف بسبب الشغل، من شأنه أن يؤدي إلى نزاع جماعي، موضوع محاولة للتصالح، تتم أمام المندوب المكلف بالشغل لدى العمالة أو الإقليم، أو العون المكلف بتفتيش الشغل أو أمام اللجنة الإقليمية للبحث والمصالحة أو اللجنة الوطنية للبحث والمصالحة،"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g071",
@@ -5748,13 +6673,28 @@
     "bm25": 0.9891999652609229,
     "dense": 169.42809999454767,
     "fusion": 0.033400021493434906,
-    "rerank": 2103.893799998332
+    "rerank": 2397.859500000777,
+    "generate": 1.2345999966782983
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 464 من مدونة الشغل على ما يلي: «تحدث في كل مقاولة تشغل اعتياديا خمسين أجيرا على الأقل لجنة استشارية تسمى \"لجنة المقاولة\".»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-464:p01",
+        "quote": "تحدث في كل مقاولة تشغل اعتياديا خمسين أجيرا على الأقل لجنة استشارية تسمى \"لجنة المقاولة\"."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g072",
@@ -5818,13 +6758,28 @@
     "bm25": 0.9796000085771084,
     "dense": 167.62399999424815,
     "fusion": 0.039000005926936865,
-    "rerank": 1683.5350000183098
+    "rerank": 1949.7914999992645,
+    "generate": 2.294800000527175
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 432 من مدونة الشغل على ما يلي: «تتمثل مهمة مندوبي الأجراء في:\n- تقديم جميع الشكايات الفردية، المتعلقة بظروف الشغل الناتجة عن تطبيق تشريع الشغل أو عقد الشغل، أو اتفاقية الشغل الجماعية أو النظام الداخلي، إلى المشغل، إذا لم تقع الاستجابة لها مباشرة؛\n- إحالة تلك الشكايات إلى العون المكلف بتفتيش الشغل، إذا استمر الخلاف بشأنها.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-432:p01",
+        "quote": "تتمثل مهمة مندوبي الأجراء في:\n- تقديم جميع الشكايات الفردية، المتعلقة بظروف الشغل الناتجة عن تطبيق تشريع الشغل أو عقد الشغل، أو اتفاقية الشغل الجماعية أو النظام الداخلي، إلى المشغل، إذا لم تقع الاستجابة لها مباشرة؛\n- إحالة تلك الشكايات إلى العون المكلف بتفتيش الشغل، إذا استمر الخلاف بشأنها."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g073",
@@ -5885,13 +6840,14 @@
     "bm25": 0.9201999637298286,
     "dense": 164.31789996568114,
     "fusion": 0.03819999983534217,
-    "rerank": 1783.3927999599837
+    "rerank": 2034.0289999985544
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g074",
@@ -5955,13 +6911,28 @@
     "bm25": 1.028600032441318,
     "dense": 172.38559998804703,
     "fusion": 0.03689998993650079,
-    "rerank": 1681.8436999456026
+    "rerank": 1933.5591000017303,
+    "generate": 1.5019999991636723
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 495 من مدونة الشغل على ما يلي: «يقصد بمقاولات التشغيل المؤقت كل شخص اعتباري مستقل عن السلطة العمومية يقتصر عمله على ممارسة النشاط المشار إليه في الفقرة ج من المادة 477 أعلاه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-495:p01",
+        "quote": "يقصد بمقاولات التشغيل المؤقت كل شخص اعتباري مستقل عن السلطة العمومية يقتصر عمله على ممارسة النشاط المشار إليه في الفقرة ج من المادة 477 أعلاه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g075",
@@ -6023,13 +6994,14 @@
     "bm25": 0.7955000037327409,
     "dense": 172.23999998532236,
     "fusion": 0.032800016924738884,
-    "rerank": 1812.3427999671549
+    "rerank": 2147.8300000017043
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g076",
@@ -6092,13 +7064,28 @@
     "bm25": 1.0183999547734857,
     "dense": 188.08359996182844,
     "fusion": 0.06210000719875097,
-    "rerank": 1642.2121999785304
+    "rerank": 1820.967899999232,
+    "generate": 2.022299999225652
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 526 من مدونة الشغل على ما يلي: «يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g077",
@@ -6161,7 +7148,8 @@
     "bm25": 1.0264000156894326,
     "dense": 417.60520002571866,
     "fusion": 0.09889999637380242,
-    "rerank": 5411.680800025351
+    "rerank": 5986.939800000982,
+    "generate": 3.3178999983647373
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6169,7 +7157,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 184 من مدونة الشغل على ما يلي: «تحدد في النشاطات غير الفلاحية مدة الشغل العادية المقررة للأجراء في 2288 ساعة في السنة أو 44 ساعة في الأسبوع.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-184:p01",
+        "quote": "تحدد في النشاطات غير الفلاحية مدة الشغل العادية المقررة للأجراء في 2288 ساعة في السنة أو 44 ساعة في الأسبوع."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g078",
@@ -6232,7 +7234,8 @@
     "bm25": 1.5168999671004713,
     "dense": 482.9969000420533,
     "fusion": 0.08299999171867967,
-    "rerank": 5287.604900018778
+    "rerank": 6067.8556999992,
+    "generate": 2.6185000024270266
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6240,7 +7243,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 369 من مدونة الشغل على ما يلي: «يجب الشروع في عملية أداء الأجور، ابتداء من الساعة المعلن عنها في الملصق المنصوص عليه في المادة 368 أعلاه، وإتمامها بعد الساعة التي حددت لانتهاء شغل الأجير بثلاثين دقيقة على الأكثر، ما لم يكن ذلك متعذرا بسبب قوة قاهرة.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-369:p01",
+        "quote": "يجب الشروع في عملية أداء الأجور، ابتداء من الساعة المعلن عنها في الملصق المنصوص عليه في المادة 368 أعلاه، وإتمامها بعد الساعة التي حددت لانتهاء شغل الأجير بثلاثين دقيقة على الأكثر، ما لم يكن ذلك متعذرا بسبب قوة قاهرة."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g079",
@@ -6303,7 +7320,8 @@
     "bm25": 6.144600047264248,
     "dense": 2856.755999964662,
     "fusion": 0.11199997970834374,
-    "rerank": 5712.936400028411
+    "rerank": 6589.509100002033,
+    "generate": 4.080499998963205
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6311,7 +7329,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 62 من مدونة الشغل على ما يلي: «يجب، قبل فصل الأجير، أن تتاح له فرصة الدفاع عن نفسه بالاستماع إليه من طرف المشغل أو من ينوب عنه بحضور مندوب الأجراء أو الممثل النقابي بالمقاولة الذي يختاره الأجير بنفسه، وذلك داخل أجل لا يتعدى ثمانية أيام ابتداء من»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-62:p01",
+        "quote": "يجب، قبل فصل الأجير، أن تتاح له فرصة الدفاع عن نفسه بالاستماع إليه من طرف المشغل أو من ينوب عنه بحضور مندوب الأجراء أو الممثل النقابي بالمقاولة الذي يختاره الأجير بنفسه، وذلك داخل أجل لا يتعدى ثمانية أيام ابتداء من"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g080",
@@ -6373,7 +7405,8 @@
     "bm25": 2.341600018553436,
     "dense": 310.1752999937162,
     "fusion": 0.07740000728517771,
-    "rerank": 5014.053999970201
+    "rerank": 5764.294600001449,
+    "generate": 3.4653000002435874
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6381,7 +7414,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 269 من مدونة الشغل على ما يلي: «يستفيد كل أجير من إجازة مدتها ثلاثة أيام، بمناسبة كل ولادة.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-269:p01",
+        "quote": "يستفيد كل أجير من إجازة مدتها ثلاثة أيام، بمناسبة كل ولادة."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g081",
@@ -6444,7 +7491,8 @@
     "bm25": 1.8511000089347363,
     "dense": 291.7780999559909,
     "fusion": 0.08229998638853431,
-    "rerank": 7133.926300040912
+    "rerank": 8271.296099999745,
+    "generate": 3.7473000011232216
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6452,7 +7500,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 231 من مدونة الشغل على ما يلي: «يستحق كل أجير، قضى ستة أشهر متصلة من الشغل في نفس المقاولة أو لدى نفس المشغل، عطلة سنوية مؤدى عنها، تحدد مدتها على النحو أدناه، ما لم يتضمن عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي، أو العرف، مقتضيات»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-231:p01",
+        "quote": "يستحق كل أجير، قضى ستة أشهر متصلة من الشغل في نفس المقاولة أو لدى نفس المشغل، عطلة سنوية مؤدى عنها، تحدد مدتها على النحو أدناه، ما لم يتضمن عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي، أو العرف، مقتضيات"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g082",
@@ -6516,7 +7578,8 @@
     "bm25": 7.104899967089295,
     "dense": 2722.776699985843,
     "fusion": 0.1058999914675951,
-    "rerank": 5655.702099960763
+    "rerank": 6443.814999998722,
+    "generate": 2.531599999201717
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6524,7 +7587,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 52 من مدونة الشغل على ما يلي: «يستحق الأجير المرتبط بعقد شغل غير محدد المدة، تعويضا عند فصله، بعد قضائه ستة أشهر من الشغل داخل نفس المقاولة، بصرف النظر عن الطريقة التي يتقاضى بها أجره، وعن دورية أدائه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-52:p01",
+        "quote": "يستحق الأجير المرتبط بعقد شغل غير محدد المدة، تعويضا عند فصله، بعد قضائه ستة أشهر من الشغل داخل نفس المقاولة، بصرف النظر عن الطريقة التي يتقاضى بها أجره، وعن دورية أدائه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g083",
@@ -6588,7 +7665,8 @@
     "bm25": 7.640100026037544,
     "dense": 3248.843699984718,
     "fusion": 0.14209997607395053,
-    "rerank": 6172.2057000151835
+    "rerank": 7132.394199998089,
+    "generate": 3.084399999352172
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6596,7 +7674,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 180 من مدونة الشغل على ما يلي: «يمنع تشغيل الأحداث دون الثامنة عشرة في أشغال قد تعيق نموهم، أو تساهم في تفاقم إعاقتهم إذا كانوا معاقين، سواء كانت هذه الأشغال على سطح الأرض أو في جوفها.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-180:p01",
+        "quote": "يمنع تشغيل الأحداث دون الثامنة عشرة في أشغال قد تعيق نموهم، أو تساهم في تفاقم إعاقتهم إذا كانوا معاقين، سواء كانت هذه الأشغال على سطح الأرض أو في جوفها."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g084",
@@ -6659,7 +7751,8 @@
     "bm25": 1.8901999574154615,
     "dense": 2603.79159997683,
     "fusion": 0.17049995949491858,
-    "rerank": 5449.643600033596
+    "rerank": 6236.689800000022,
+    "generate": 3.6925000022165477
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -6667,7 +7760,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 40 من مدونة الشغل على ما يلي: «يعد من بين الأخطاء الجسيمة المرتكبة ضد الأجير من طرف المشغل أو رئيس المقاولة أو المؤسسة، ما يلي:\n- السب الفادح؛\n- استعمال أي نوع من أنواع العنف والاعتداء الموجه ضد الأجير؛\n- التحرش الجنسي؛\n- التحريض على الفساد.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-40:p01",
+        "quote": "يعد من بين الأخطاء الجسيمة المرتكبة ضد الأجير من طرف المشغل أو رئيس المقاولة أو المؤسسة، ما يلي:\n- السب الفادح؛\n- استعمال أي نوع من أنواع العنف والاعتداء الموجه ضد الأجير؛\n- التحرش الجنسي؛\n- التحريض على الفساد."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g085",
@@ -6727,13 +7834,28 @@
     "bm25": 0.8288999670185149,
     "dense": 172.9940000222996,
     "fusion": 0.05070003680884838,
-    "rerank": 0.0012999516911804676
+    "rerank": 0.0015000005078036338,
+    "generate": 4.729200001747813
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 39 du Code du travail : « Sont considérées comme fautes graves pouvant provoquer le licenciement du salarié:\n1. le délit portant atteinte à l'honneur, à la confiance ou aux bonnes mœurs ayant donné lieu à un jugement définitif privatif de liberté;\n2. la divulgation d'un secret professionnel ayant causé un préjudice à l'entreprise;\n3. Le fait de commettre les actes suivants à l'intérieur de l'établissement ou pendant le travail:\n4. le vol;\n5. l'abus de confiance;\n6. l'ivresse publique;\n7. la consommation de stupéfiants;\n8. l'agression corporelle;\n9. l'insulte grave;\n10. le refus délibéré et injustifié du salarié d'exécuter un travail de sa compétence;\n11. l'absence non justifiée du salarié pour plus de quatre jours ou de huit demi-journées pendant une période de douze mois;\n12. la détérioration grave des équipements, des machines ou des matières premières causée délibérément par le salarié ou à la suite d'une négligence grave de sa part; »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-39:p01",
+        "quote": "Sont considérées comme fautes graves pouvant provoquer le licenciement du salarié:\n1. le délit portant atteinte à l'honneur, à la confiance ou aux bonnes mœurs ayant donné lieu à un jugement définitif privatif de liberté;\n2. la divulgation d'un secret professionnel ayant causé un préjudice à l'entreprise;\n3. Le fait de commettre les actes suivants à l'intérieur de l'établissement ou pendant le travail:\n4. le vol;\n5. l'abus de confiance;\n6. l'ivresse publique;\n7. la consommation de stupéfiants;\n8. l'agression corporelle;\n9. l'insulte grave;\n10. le refus délibéré et injustifié du salarié d'exécuter un travail de sa compétence;\n11. l'absence non justifiée du salarié pour plus de quatre jours ou de huit demi-journées pendant une période de douze mois;\n12. la détérioration grave des équipements, des machines ou des matières premières causée délibérément par le salarié ou à la suite d'une négligence grave de sa part;"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g086",
@@ -6793,13 +7915,28 @@
     "bm25": 0.8205000194720924,
     "dense": 168.51400001905859,
     "fusion": 0.03430002834647894,
-    "rerank": 946.3268999825232
+    "rerank": 1053.0367999999726,
+    "generate": 0.9436000000278
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 16 من مدونة الشغل على ما يلي: «يبرم عقد الشغل لمدة غير محددة، أو لمدة محددة، أو لإنجاز شغل معين.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-16:p01",
+        "quote": "يبرم عقد الشغل لمدة غير محددة، أو لمدة محددة، أو لإنجاز شغل معين."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g087",
@@ -6859,13 +7996,28 @@
     "bm25": 0.7621999830007553,
     "dense": 165.66549998242408,
     "fusion": 0.03079994348809123,
-    "rerank": 383.38389998534694
+    "rerank": 442.5654000006034,
+    "generate": 1.7769000005500857
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 231 du Code du travail : « Sauf dispositions plus favorables du contrat de travail, de la convention collective de travail, du règlement intérieur ou des usages, tout salarié a droit, après six mois de service continu dans la même entreprise ou chez le même employeur, à »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-231:p01",
+        "quote": "Sauf dispositions plus favorables du contrat de travail, de la convention collective de travail, du règlement intérieur ou des usages, tout salarié a droit, après six mois de service continu dans la même entreprise ou chez le même employeur, à"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g088",
@@ -6925,13 +8077,28 @@
     "bm25": 0.8973000221885741,
     "dense": 152.59940002579242,
     "fusion": 0.03739999374374747,
-    "rerank": 264.1861000447534
+    "rerank": 315.4876999979024,
+    "generate": 0.6700999983877409
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 152 من مدونة الشغل على ما يلي: «تتمتع الأجيرة، التي ثبت حملها بشهادة طبية، بإجازة ولادة مدتها أربعة عشر أسبوعا، ما لم تكن هناك مقتضيات أفيد في عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-152:p01",
+        "quote": "تتمتع الأجيرة، التي ثبت حملها بشهادة طبية، بإجازة ولادة مدتها أربعة عشر أسبوعا، ما لم تكن هناك مقتضيات أفيد في عقد الشغل، أو اتفاقية الشغل الجماعية، أو النظام الداخلي."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g089",
@@ -6991,13 +8158,28 @@
     "bm25": 0.8125000167638063,
     "dense": 159.07100000185892,
     "fusion": 0.04020001506432891,
-    "rerank": 0.00100000761449337
+    "rerank": 0.0017999991541728377,
+    "generate": 5.653500000335043
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 526 du Code du travail : « Tout salarié qui atteint l'âge de soixante ans doit être mis à la retraite. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-526:p01",
+        "quote": "Tout salarié qui atteint l'âge de soixante ans doit être mis à la retraite."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g090",
@@ -7057,13 +8239,28 @@
     "bm25": 0.9448000346310437,
     "dense": 145.1420999947004,
     "fusion": 0.03759999526664615,
-    "rerank": 0.0014999532140791416
+    "rerank": 0.0014999968698248267,
+    "generate": 0.7659999973839149
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 363 من مدونة الشغل على ما يلي: «يجب أداء الأجر للعمال على الأقل مرتين في الشهر، تفصل بينهما مدة أقصاها ستة عشر يوما، كما يجب أن يؤدى للمستخدمين أجرهم مرة في الشهر على الأقل.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-363:p01",
+        "quote": "يجب أداء الأجر للعمال على الأقل مرتين في الشهر، تفصل بينهما مدة أقصاها ستة عشر يوما، كما يجب أن يؤدى للمستخدمين أجرهم مرة في الشهر على الأقل."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g091",
@@ -7123,13 +8320,28 @@
     "bm25": 0.6271000020205975,
     "dense": 164.15159997995943,
     "fusion": 0.03370002377778292,
-    "rerank": 0.000800006091594696
+    "rerank": 0.0009999967005569488,
+    "generate": 1.5862999971432146
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 184 du Code du travail : « Dans les activités non agricoles, la durée normale de travail des salariés est fixée à 2288 heures par année ou 44 heures par semaine. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-184:p01",
+        "quote": "Dans les activités non agricoles, la durée normale de travail des salariés est fixée à 2288 heures par année ou 44 heures par semaine."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g092",
@@ -7189,13 +8401,28 @@
     "bm25": 0.8347999537363648,
     "dense": 132.90799997048452,
     "fusion": 0.037999998312443495,
-    "rerank": 0.000700005330145359
+    "rerank": 0.0026000016077887267,
+    "generate": 0.6599000007554423
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 430 من مدونة الشغل على ما يلي: «يجب أن ينتخب، بالشروط المنصوص عليها في هذا القانون، مندوبون عن الأجراء، في جميع المؤسسات التي تشغل اعتياديا ما لا يقل عن عشرة أجراء دائمين.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-430:p01",
+        "quote": "يجب أن ينتخب، بالشروط المنصوص عليها في هذا القانون، مندوبون عن الأجراء، في جميع المؤسسات التي تشغل اعتياديا ما لا يقل عن عشرة أجراء دائمين."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g093",
@@ -7255,13 +8482,14 @@
     "bm25": 0.5516000092029572,
     "dense": 181.2248000060208,
     "fusion": 0.04010001430287957,
-    "rerank": 2602.444700023625
+    "rerank": 2980.8723000023747
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g094",
@@ -7321,13 +8549,14 @@
     "bm25": 1.0378999868407845,
     "dense": 160.4891000315547,
     "fusion": 0.03789999755099416,
-    "rerank": 2265.494200051762
+    "rerank": 2630.844300001627
    },
    "generation_refused": false,
    "scope_domain": "fiscalite",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g095",
@@ -7386,13 +8615,14 @@
     "bm25": 0.7961000083014369,
     "dense": 153.77739997347817,
     "fusion": 0.032400013878941536,
-    "rerank": 1870.7973000127822
+    "rerank": 2166.9933999983186
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g096",
@@ -7452,13 +8682,14 @@
     "bm25": 0.9368000319227576,
     "dense": 161.73890000209212,
     "fusion": 0.04029995761811733,
-    "rerank": 1975.6275999825448
+    "rerank": 2225.6783000011637
    },
    "generation_refused": false,
    "scope_domain": "fonction_publique",
    "scope_blocks": true,
    "scope_refused": true,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g097",
@@ -7518,13 +8749,14 @@
     "bm25": 0.6418999982997775,
     "dense": 162.88120002718642,
     "fusion": 0.03590004052966833,
-    "rerank": 1895.124999980908
+    "rerank": 2175.882299998193
    },
    "generation_refused": false,
    "scope_domain": "contrats_civils",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g098",
@@ -7588,13 +8820,28 @@
     "bm25": 0.7233999785967171,
     "dense": 156.08530002646148,
     "fusion": 0.03320001997053623,
-    "rerank": 1352.0898999995552
+    "rerank": 1527.819000002637,
+    "generate": 2.002699999138713
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 359 من مدونة الأسرة على ما يلي: «يحجب حجب نقل:\n1 - الأم: ينقلها من الثلث إلى السدس الابن وابن الابن والبنت وبنت الإبن واثنان فأكثر من الإخوة والأخوات سواء كانوا أشقاء أو للأب أو للأم وارثين أو محجوبين.\n2 - الزوج: ينقله الإبن وابن الابن والبنت وبنت الإبن من النصف إلى الربع.\n3 - الزوجة: ينقلها الإبن وابن الابن والبنت وبنت الإبن من الربع إلى الثمن.\n4 - بنت الابن: تنقلها البنت الواحدة من النصف إلى السدس كما تنقل اثنتين فأكثر من بنات الإبن من الثلثين إلى السدس.\n5 - الأخت للأب: تنقلها الشقيقة من النصف إلى السدس وتنقل اثنتين فأكثر من الثلثين إلى السدس.\n6 - الأب: ينقله الإبن وابن الإبن من التعصيب إلى السدس.\n7 - الجد: عند عدم الأب ينقله الإبن وابن الابن من التعصيب إلى السدس.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-359:p01",
+        "quote": "يحجب حجب نقل:\n1 - الأم: ينقلها من الثلث إلى السدس الابن وابن الابن والبنت وبنت الإبن واثنان فأكثر من الإخوة والأخوات سواء كانوا أشقاء أو للأب أو للأم وارثين أو محجوبين.\n2 - الزوج: ينقله الإبن وابن الابن والبنت وبنت الإبن من النصف إلى الربع.\n3 - الزوجة: ينقلها الإبن وابن الابن والبنت وبنت الإبن من الربع إلى الثمن.\n4 - بنت الابن: تنقلها البنت الواحدة من النصف إلى السدس كما تنقل اثنتين فأكثر من بنات الإبن من الثلثين إلى السدس.\n5 - الأخت للأب: تنقلها الشقيقة من النصف إلى السدس وتنقل اثنتين فأكثر من الثلثين إلى السدس.\n6 - الأب: ينقله الإبن وابن الإبن من التعصيب إلى السدس.\n7 - الجد: عند عدم الأب ينقله الإبن وابن الابن من التعصيب إلى السدس."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g099",
@@ -7654,13 +8901,14 @@
     "bm25": 0.7505999528802931,
     "dense": 162.15839999495074,
     "fusion": 0.025100016500800848,
-    "rerank": 1853.5878999973647
+    "rerank": 2184.959999998682
    },
    "generation_refused": false,
    "scope_domain": "commerce",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g100",
@@ -7720,13 +8968,14 @@
     "bm25": 0.6157000316306949,
     "dense": 154.09140003612265,
     "fusion": 0.03789999755099416,
-    "rerank": 1502.1137000294402
+    "rerank": 1721.5723999979673
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g101",
@@ -7785,13 +9034,14 @@
     "bm25": 0.7718999986536801,
     "dense": 177.7136999880895,
     "fusion": 0.03819999983534217,
-    "rerank": 2206.7439999664202
+    "rerank": 2541.9574999978067
    },
    "generation_refused": false,
    "scope_domain": "fonction_publique",
    "scope_blocks": true,
    "scope_refused": true,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g102",
@@ -7851,13 +9101,14 @@
     "bm25": 1.0040000197477639,
     "dense": 179.2480000294745,
     "fusion": 0.039700011257082224,
-    "rerank": 2273.0745000299066
+    "rerank": 2514.1321000010066
    },
    "generation_refused": false,
    "scope_domain": "fonction_publique",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g103",
@@ -7916,7 +9167,7 @@
     "bm25": 2.3849999997764826,
     "dense": 408.5893000010401,
     "fusion": 0.11939997784793377,
-    "rerank": 6354.47150003165
+    "rerank": 7129.808000001503
    },
    "generation_refused": false,
    "scope_domain": "fonction_publique",
@@ -7924,7 +9175,8 @@
    "scope_refused": true,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": null
   },
   {
    "id": "g104",
@@ -7984,13 +9236,14 @@
     "bm25": 0.7788999937474728,
     "dense": 172.0985000138171,
     "fusion": 0.04409998655319214,
-    "rerank": 2144.838400010485
+    "rerank": 2419.5241000015812
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g105",
@@ -8049,13 +9302,14 @@
     "bm25": 1.1095000081695616,
     "dense": 162.35619998769835,
     "fusion": 0.042199972085654736,
-    "rerank": 1918.5008999775164
+    "rerank": 2171.878500001185
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g106",
@@ -8115,13 +9369,14 @@
     "bm25": 0.7676000241190195,
     "dense": 164.0820000320673,
     "fusion": 0.030199997127056122,
-    "rerank": 2006.9289000239223
+    "rerank": 2328.1215999995766
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g107",
@@ -8181,13 +9436,14 @@
     "bm25": 0.9883000166155398,
     "dense": 163.48699998343363,
     "fusion": 0.04050001734867692,
-    "rerank": 2095.1289999647997
+    "rerank": 2394.8899999995774
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g108",
@@ -8245,7 +9501,7 @@
     "bm25": 1.8546999781392515,
     "dense": 496.2224999908358,
     "fusion": 0.10440003825351596,
-    "rerank": 5492.990800004918
+    "rerank": 6243.473700000322
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
@@ -8253,7 +9509,8 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": null
   },
   {
    "id": "g109",
@@ -8313,13 +9570,14 @@
     "bm25": 0.7190000033006072,
     "dense": 174.0101000177674,
     "fusion": 0.036999990697950125,
-    "rerank": 2173.011100036092
+    "rerank": 2486.7847000023175
    },
    "generation_refused": false,
    "scope_domain": "fiscalite",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g110",
@@ -8381,13 +9639,28 @@
     "bm25": 0.9077999857254326,
     "dense": 161.71690000919625,
     "fusion": 0.04080001963302493,
-    "rerank": 2168.445100018289
+    "rerank": 2541.517000001477,
+    "generate": 1.9733999979507644
    },
    "generation_refused": false,
    "scope_domain": "fiscalite",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 76 من مدونة الشغل على ما يلي: «لا يعتد بالتوصيل الذي وقع التراجع عنه بصفة قانونية أو الذي لا يمكن أن يسري عليه أجل السقوط إلا باعتباره مجرد توصيل بالمبالغ المبينة فيه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-76:p01",
+        "quote": "لا يعتد بالتوصيل الذي وقع التراجع عنه بصفة قانونية أو الذي لا يمكن أن يسري عليه أجل السقوط إلا باعتباره مجرد توصيل بالمبالغ المبينة فيه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g111",
@@ -8449,13 +9722,28 @@
     "bm25": 0.8164999890141189,
     "dense": 157.19549998175353,
     "fusion": 0.03579998156055808,
-    "rerank": 1854.990700026974
+    "rerank": 2157.1980000007898,
+    "generate": 1.981299999897601
    },
    "generation_refused": false,
    "scope_domain": "fiscalite",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 202 du Code du travail : « La rémunération des heures supplémentaires est calculée tant sur le salaire que sur ses accessoires, à l'exclusion :\n1. des allocations familiales ;\n2. des pourboires, sauf pour le personnel rémunéré exclusivement au pourboire ;\n3. des indemnités qui constituent un remboursement de frais ou de dépenses engagés par le salarié en raison de son travail. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-202:p01",
+        "quote": "La rémunération des heures supplémentaires est calculée tant sur le salaire que sur ses accessoires, à l'exclusion :\n1. des allocations familiales ;\n2. des pourboires, sauf pour le personnel rémunéré exclusivement au pourboire ;\n3. des indemnités qui constituent un remboursement de frais ou de dépenses engagés par le salarié en raison de son travail."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g112",
@@ -8515,13 +9803,14 @@
     "bm25": 0.8820999646559358,
     "dense": 173.33740001777187,
     "fusion": 0.03880000440403819,
-    "rerank": 1910.0062000215985
+    "rerank": 2124.2985999997472
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g113",
@@ -8581,13 +9870,14 @@
     "bm25": 0.8669000235386193,
     "dense": 174.8912000330165,
     "fusion": 0.03809999907389283,
-    "rerank": 1755.724199989345
+    "rerank": 2008.8811999994505
    },
    "generation_refused": false,
    "scope_domain": "contrats_civils",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g114",
@@ -8646,13 +9936,14 @@
     "bm25": 0.7734999526292086,
     "dense": 171.18760000448674,
     "fusion": 0.03950000973418355,
-    "rerank": 2008.922100008931
+    "rerank": 2282.89550000045
    },
    "generation_refused": false,
    "scope_domain": "contrats_civils",
    "scope_blocks": true,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g115",
@@ -8712,13 +10003,14 @@
     "bm25": 0.7984000258147717,
     "dense": 154.41020001890138,
     "fusion": 0.03689998993650079,
-    "rerank": 1914.2020999570377
+    "rerank": 2161.6240000003017
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g116",
@@ -8778,13 +10070,14 @@
     "bm25": 0.7111000013537705,
     "dense": 171.72889999346808,
     "fusion": 0.03840000135824084,
-    "rerank": 1817.910399986431
+    "rerank": 2134.3631999989157
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g117",
@@ -8845,13 +10138,14 @@
     "bm25": 0.9760999819263816,
     "dense": 169.0210999804549,
     "fusion": 0.03339996328577399,
-    "rerank": 2274.908100022003
+    "rerank": 2623.6978999986604
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g118",
@@ -8912,13 +10206,14 @@
     "bm25": 0.75559999095276,
     "dense": 165.713099995628,
     "fusion": 0.04020001506432891,
-    "rerank": 2339.444499986712
+    "rerank": 2691.565699999046
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g119",
@@ -8979,13 +10274,28 @@
     "bm25": 0.9848000481724739,
     "dense": 173.30399999627843,
     "fusion": 0.03969995304942131,
-    "rerank": 2138.2489999523386
+    "rerank": 2456.2131999991834,
+    "generate": 3.7310999978217296
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 10 من القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «منع الاستقراء المباشر يمنع الاستقراء المباشر بواسطة آلية اتصال أو جهاز الاستنساخ البعدي أو بريد إلكتروني أو وسيلة تستخدم تكنولوجيا ذات طبيعة مماثلة باستعمال بيانات شخص ذاتي، في أي شكل من الأشكال، لم يعبر عن رضاه المسبق عن استقبال الاستقراءات»",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-10:p01",
+        "quote": "منع الاستقراء المباشر يمنع الاستقراء المباشر بواسطة آلية اتصال أو جهاز الاستنساخ البعدي أو بريد إلكتروني أو وسيلة تستخدم تكنولوجيا ذات طبيعة مماثلة باستعمال بيانات شخص ذاتي، في أي شكل من الأشكال، لم يعبر عن رضاه المسبق عن استقبال الاستقراءات"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g120",
@@ -9048,13 +10358,14 @@
     "bm25": 0.6297000218182802,
     "dense": 166.80780000751838,
     "fusion": 0.027099973522126675,
-    "rerank": 1782.1119999862276
+    "rerank": 2051.4216000010492
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g121",
@@ -9118,13 +10429,28 @@
     "bm25": 0.7622999837622046,
     "dense": 153.49100000457838,
     "fusion": 0.03370002377778292,
-    "rerank": 1583.9933999814093
+    "rerank": 1854.2455000024347,
+    "generate": 3.1941999986884184
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 32 من القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «تتألف اللجنة الوطنية لمراقبة حماية المعطيات ذات الطابع الشخصي من 7 أعضاء:\n- رئيس يعينه جلالة الملك؛\n- 6 أعضاء يعينهم أيضا جلالة الملك باقتراح من:\n- الوزير الأول ؛\n- رئيس مجلس النواب؛\n- رئيس مجلس المستشارين.»",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-32:p01",
+        "quote": "تتألف اللجنة الوطنية لمراقبة حماية المعطيات ذات الطابع الشخصي من 7 أعضاء:\n- رئيس يعينه جلالة الملك؛\n- 6 أعضاء يعينهم أيضا جلالة الملك باقتراح من:\n- الوزير الأول ؛\n- رئيس مجلس النواب؛\n- رئيس مجلس المستشارين."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g122",
@@ -9187,13 +10513,28 @@
     "bm25": 0.8265000069513917,
     "dense": 176.39670002972707,
     "fusion": 0.03200001083314419,
-    "rerank": 1881.0483000124805
+    "rerank": 2201.8281999989995,
+    "generate": 3.4774999985529575
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 19 de la loi n° 09-08 : « La Commission nationale délivre, dans un délai de 24 heures courant à compter de la date du dépôt de la déclaration, un récépissé de ladite déclaration, dont les caractéristiques doivent figurer dans toutes les opérations de collecte ou de transmission »",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-19:p01",
+        "quote": "La Commission nationale délivre, dans un délai de 24 heures courant à compter de la date du dépôt de la déclaration, un récépissé de ladite déclaration, dont les caractéristiques doivent figurer dans toutes les opérations de collecte ou de transmission"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g123",
@@ -9257,13 +10598,28 @@
     "bm25": 0.9367000311613083,
     "dense": 166.83040000498295,
     "fusion": 0.039000005926936865,
-    "rerank": 1726.3269000104629
+    "rerank": 2051.9080999984,
+    "generate": 2.512600000045495
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 28 من مرسوم رقم 2.09.165 لتطبيق القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «تدلي اللجنة الوطنية بقرارها داخل أجل شهرين يبتدئ من تاريخ التوصل بطلب الإذن.»",
+      "citations": [
+       {
+        "chunk_id": "decret-2-09-165:ar:art-28:p01",
+        "quote": "تدلي اللجنة الوطنية بقرارها داخل أجل شهرين يبتدئ من تاريخ التوصل بطلب الإذن."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g124",
@@ -9327,13 +10683,28 @@
     "bm25": 0.8361999643966556,
     "dense": 161.1955999978818,
     "fusion": 0.049399968702346087,
-    "rerank": 2274.874599999748
+    "rerank": 2663.964899998973,
+    "generate": 7.845899999665562
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 30 de la loi n° 09-08 : « La Commission nationale est dotée :\n1. des pouvoirs d’investigation et d’enquête permettant à ses agents, régulièrement commissionnés à cet effet par le président, d’avoir accès aux données faisant l’objet de traitement, de requérir l’accès direct aux locaux au sein desquels le traitement est effectué, de recueillir et de saisir toutes les informations et tous documents nécessaires pour remplir les fonctions de contrôle, le tout conformément aux termes de la commission qu’ils exécutent ;\n2. du pouvoir d’ordonner que lui soient communiqués, dans les délais et selon les modalités ou sanctions éventuelles qu’elle fixe, les documents de toute nature ou sur tous supports lui permettant d’examiner les faits concernant les plaintes dont elle est saisie ;\n3. du pouvoir d’ordonner ou de procéder ou de faire procéder aux modificatifs nécessaires pour une tenue loyale des données contenues dans le fichier ; »",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-30:p01",
+        "quote": "La Commission nationale est dotée :\n1. des pouvoirs d’investigation et d’enquête permettant à ses agents, régulièrement commissionnés à cet effet par le président, d’avoir accès aux données faisant l’objet de traitement, de requérir l’accès direct aux locaux au sein desquels le traitement est effectué, de recueillir et de saisir toutes les informations et tous documents nécessaires pour remplir les fonctions de contrôle, le tout conformément aux termes de la commission qu’ils exécutent ;\n2. du pouvoir d’ordonner que lui soient communiqués, dans les délais et selon les modalités ou sanctions éventuelles qu’elle fixe, les documents de toute nature ou sur tous supports lui permettant d’examiner les faits concernant les plaintes dont elle est saisie ;\n3. du pouvoir d’ordonner ou de procéder ou de faire procéder aux modificatifs nécessaires pour une tenue loyale des données contenues dans le fichier ;"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g125",
@@ -9393,13 +10764,28 @@
     "bm25": 0.9001000435091555,
     "dense": 153.7302999640815,
     "fusion": 0.1618000096641481,
-    "rerank": 0.001100008375942707
+    "rerank": 0.0015000005078036338,
+    "generate": 1.5013999982329551
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 4 من القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «لا يمكن القيام بمعالجة المعطيات ذات الطابع الشخصي إلا إذا كان الشخص المعني قد عبر بما لا يترك مجالا للشك عن رضاه عن العملية أو مجموع العمليات المزمع إنجازها.»",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-4:p01",
+        "quote": "لا يمكن القيام بمعالجة المعطيات ذات الطابع الشخصي إلا إذا كان الشخص المعني قد عبر بما لا يترك مجالا للشك عن رضاه عن العملية أو مجموع العمليات المزمع إنجازها."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g126",
@@ -9459,13 +10845,28 @@
     "bm25": 0.7849999819882214,
     "dense": 143.2071999879554,
     "fusion": 0.0369000481441617,
-    "rerank": 0.000700005330145359
+    "rerank": 0.0010000003385357559,
+    "generate": 1.6203999985009432
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 45 de la loi n° 09-08 : « Il est institué un registre national de la protection des données à caractère personnel, désigné ci-après par registre national, dont la tenue est dévolue à la commission, qui en assure la mise à disposition du public. »",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-45:p01",
+        "quote": "Il est institué un registre national de la protection des données à caractère personnel, désigné ci-après par registre national, dont la tenue est dévolue à la commission, qui en assure la mise à disposition du public."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g127",
@@ -9528,13 +10929,28 @@
     "bm25": 0.9161000489257276,
     "dense": 160.39229999296367,
     "fusion": 0.03819999983534217,
-    "rerank": 1733.2398999715224
+    "rerank": 1989.0928999993776,
+    "generate": 2.1654999982274603
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 53 de la loi n° 09-08 : « Est puni d’une amende de 20.000 à 200.000 DH par infraction, tout responsable de traitement de données à caractère personnel refusant les droits d’accès, de rectification ou d’opposition prévus aux articles 7, 8 et 9 ci-dessus. »",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-53:p01",
+        "quote": "Est puni d’une amende de 20.000 à 200.000 DH par infraction, tout responsable de traitement de données à caractère personnel refusant les droits d’accès, de rectification ou d’opposition prévus aux articles 7, 8 et 9 ci-dessus."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g128",
@@ -9598,13 +11014,28 @@
     "bm25": 1.0435999720357358,
     "dense": 174.9542999896221,
     "fusion": 0.037100049667060375,
-    "rerank": 1554.370099969674
+    "rerank": 1814.4406999999774,
+    "generate": 2.3398999983328395
    },
    "generation_refused": false,
    "scope_domain": "droit_penal",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 65 من القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «في حالة العود، تضاعف العقوبات المنصوص عليها في هذا الباب.»",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-65:p01",
+        "quote": "في حالة العود، تضاعف العقوبات المنصوص عليها في هذا الباب."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g129",
@@ -9664,13 +11095,14 @@
     "bm25": 0.7944999961182475,
     "dense": 182.10510001517832,
     "fusion": 0.0315000070258975,
-    "rerank": 1938.8625999563374
+    "rerank": 2246.0217000007106
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g130",
@@ -9730,13 +11162,14 @@
     "bm25": 0.9411000064574182,
     "dense": 163.25779998442158,
     "fusion": 0.03679998917505145,
-    "rerank": 1264.5554000046104
+    "rerank": 1504.8790000000736
    },
    "generation_refused": false,
    "scope_domain": "fiscalite",
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g131",
@@ -9801,13 +11234,28 @@
     "bm25": 0.9643000084906816,
     "dense": 168.65260002668947,
     "fusion": 0.03029999788850546,
-    "rerank": 1085.9765999484807
+    "rerank": 1284.4605999998748,
+    "generate": 2.9767000014544465
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 369 من مدونة الأسرة على ما يلي: «من توفي وله أولاد ابن أو أولاد بنت ومات الإبن أو البنت قبله أو معه وجب لأحفاده هؤلاء في ثلث تركته وصية بالمقدار والشروط الآتية.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-369:p01",
+        "quote": "من توفي وله أولاد ابن أو أولاد بنت ومات الإبن أو البنت قبله أو معه وجب لأحفاده هؤلاء في ثلث تركته وصية بالمقدار والشروط الآتية."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g132",
@@ -9868,13 +11316,14 @@
     "bm25": 0.5494999932125211,
     "dense": 173.36680000880733,
     "fusion": 0.039000005926936865,
-    "rerank": 2075.4505999502726
+    "rerank": 2422.16389999885
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g133",
@@ -9939,13 +11388,28 @@
     "bm25": 0.8129999623633921,
     "dense": 153.98189995903522,
     "fusion": 0.040599959902465343,
-    "rerank": 1351.4981000334956
+    "rerank": 1608.3078000010573,
+    "generate": 1.8936999986181036
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 46 من مدونة الأسرة على ما يلي: «في حالة الإذن بالتعدد، لا يتم العقد مع المراد التزوج بها إلا بعد إشعارها من طرف القاضي بأن مريد الزواج بها متزوج بغيرها ورضاها بذلك.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-46:p01",
+        "quote": "في حالة الإذن بالتعدد، لا يتم العقد مع المراد التزوج بها إلا بعد إشعارها من طرف القاضي بأن مريد الزواج بها متزوج بغيرها ورضاها بذلك."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g134",
@@ -10009,13 +11473,28 @@
     "bm25": 0.8721000049263239,
     "dense": 152.31870004208758,
     "fusion": 0.04020001506432891,
-    "rerank": 2603.055800020229
+    "rerank": 2921.1442999985593,
+    "generate": 5.125399999087676
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 171 du Code de la famille : « La garde est confiée en premier lieu à la mère, puis au père, et puis à la grand-mère maternelle de l'enfant. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-171:p01",
+        "quote": "La garde est confiée en premier lieu à la mère, puis au père, et puis à la grand-mère maternelle de l'enfant."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g135",
@@ -10079,13 +11558,28 @@
     "bm25": 0.7377000292763114,
     "dense": 167.477700044401,
     "fusion": 0.02989999484270811,
-    "rerank": 1417.1435000025667
+    "rerank": 1610.1404000000912,
+    "generate": 2.591500000562519
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 175 من مدونة الأسرة على ما يلي: «زواج الحاضنة الأم، لا يسقط حضانتها في الأحوال الآتية:\n1 - إذا كان المحضون صغيرا لم يتجاوز سبع سنوات، أو يلحقه ضرر من فراقها؛\n2 - إذا كانت بالمحضون علة أو عاهة تجعل حضانته مستعصية على غير الأم؛\n3 - إذا كان زوجها قريبا محرما أو نائبا شرعيا للمحضون؛\n4 - إذا كانت نائبا شرعيا للمحضون.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-175:p01",
+        "quote": "زواج الحاضنة الأم، لا يسقط حضانتها في الأحوال الآتية:\n1 - إذا كان المحضون صغيرا لم يتجاوز سبع سنوات، أو يلحقه ضرر من فراقها؛\n2 - إذا كانت بالمحضون علة أو عاهة تجعل حضانته مستعصية على غير الأم؛\n3 - إذا كان زوجها قريبا محرما أو نائبا شرعيا للمحضون؛\n4 - إذا كانت نائبا شرعيا للمحضون."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g136",
@@ -10148,13 +11642,28 @@
     "bm25": 0.6204999517649412,
     "dense": 166.9351999880746,
     "fusion": 0.03890000516548753,
-    "rerank": 1989.7863999940455
+    "rerank": 2226.9124000013107,
+    "generate": 3.1353999984276015
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 198 du Code de la famille : « Le père doit pourvoir à l'entretien de ses enfants jusqu'à leur majorité ou jusqu'à vingt-cinq ans révolus pour ceux qui poursuivent leurs études. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-198:p01",
+        "quote": "Le père doit pourvoir à l'entretien de ses enfants jusqu'à leur majorité ou jusqu'à vingt-cinq ans révolus pour ceux qui poursuivent leurs études."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g137",
@@ -10218,13 +11727,28 @@
     "bm25": 0.9580000187270343,
     "dense": 157.22890000324696,
     "fusion": 0.03679998917505145,
-    "rerank": 1130.852300033439
+    "rerank": 1314.2106000013882,
+    "generate": 1.7168000013043638
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 189 من مدونة الأسرة على ما يلي: «تشمل النفقة الغذاء والكسوة والعلاج، وما يعتبر من الضروريات والتعليم للأولاد، مع مراعاة أحكام المادة 168 أعلاه.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-189:p01",
+        "quote": "تشمل النفقة الغذاء والكسوة والعلاج، وما يعتبر من الضروريات والتعليم للأولاد، مع مراعاة أحكام المادة 168 أعلاه."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g138",
@@ -10287,13 +11811,28 @@
     "bm25": 0.687899999320507,
     "dense": 171.02109995903447,
     "fusion": 0.04179996903985739,
-    "rerank": 1975.9068000130355
+    "rerank": 2280.661600001622,
+    "generate": 2.0208999994792975
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 82 du Code de la famille : « Lorsque les deux parties comparaissent, les débats ont lieu en chambre de conseil, y compris l'audition des témoins et de toute autre personne que le tribunal jugerait utile d'entendre. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-82:p01",
+        "quote": "Lorsque les deux parties comparaissent, les débats ont lieu en chambre de conseil, y compris l'audition des témoins et de toute autre personne que le tribunal jugerait utile d'entendre."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g139",
@@ -10359,13 +11898,28 @@
     "bm25": 0.8588000200688839,
     "dense": 169.50160003034398,
     "fusion": 0.0399000127799809,
-    "rerank": 1737.5723000150174
+    "rerank": 2042.6412000015262,
+    "generate": 2.28870000137249
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 114 من مدونة الأسرة على ما يلي: «يمكن للزوجين أن يتفقا على مبدإ إنهاء العلاقة الزوجية دون شروط، أو بشروط لا تتنافى مع أحكام هذه المدونة، ولا تضر بمصالح الأطفال.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-114:p01",
+        "quote": "يمكن للزوجين أن يتفقا على مبدإ إنهاء العلاقة الزوجية دون شروط، أو بشروط لا تتنافى مع أحكام هذه المدونة، ولا تضر بمصالح الأطفال."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g140",
@@ -10427,13 +11981,28 @@
     "bm25": 0.6741000106558204,
     "dense": 162.08139999071136,
     "fusion": 0.036299985367804766,
-    "rerank": 1737.1289999573492
+    "rerank": 2030.6457000006048,
+    "generate": 3.5889999999199063
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 53 du Code de la famille : « Lorsque l'un des conjoints expulse abusivement l'autre du foyer conjugal, le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal, tout en prenant les mesures garantissant sa sécurité et sa protection. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-53:p01",
+        "quote": "Lorsque l'un des conjoints expulse abusivement l'autre du foyer conjugal, le ministère public intervient pour ramener immédiatement le conjoint expulsé au foyer conjugal, tout en prenant les mesures garantissant sa sécurité et sa protection."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g141",
@@ -10496,13 +12065,28 @@
     "bm25": 0.6056000129319727,
     "dense": 154.8867000383325,
     "fusion": 0.03880000440403819,
-    "rerank": 1637.4466000124812
+    "rerank": 1910.734400000365,
+    "generate": 5.362400002923096
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 332 du Code de la famille : « Il n'y a pas de successibilité entre un musulman et un non musulman, ni dans le cas où la filiation paternelle est désavouée légalement. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-332:p01",
+        "quote": "Il n'y a pas de successibilité entre un musulman et un non musulman, ni dans le cas où la filiation paternelle est désavouée légalement."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g142",
@@ -10566,13 +12150,28 @@
     "bm25": 0.8394000469706953,
     "dense": 167.75979998055845,
     "fusion": 0.03809999907389283,
-    "rerank": 1668.9662999706343
+    "rerank": 1982.7087000012398,
+    "generate": 1.675999999861233
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 226 من مدونة الأسرة على ما يلي: «يمكن للصغير المميز أن يتسلم جزءا من أمواله لإدارتها بقصد الاختبار.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-226:p01",
+        "quote": "يمكن للصغير المميز أن يتسلم جزءا من أمواله لإدارتها بقصد الاختبار."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g143",
@@ -10636,13 +12235,14 @@
     "bm25": 0.638800032902509,
     "dense": 158.25460001360625,
     "fusion": 0.03760005347430706,
-    "rerank": 1624.0110999788158
+    "rerank": 1867.6691000000574
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g144",
@@ -10702,13 +12302,28 @@
     "bm25": 0.997199967969209,
     "dense": 140.631599992048,
     "fusion": 0.02770003629848361,
-    "rerank": 0.000900006853044033
+    "rerank": 0.0013999997463542968,
+    "generate": 0.5055000001448207
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 19 من مدونة الأسرة على ما يلي: «تكتمل أهلية الزواج بإتمام الفتى والفتاة المتمتعين بقواهما العقلية ثمان عشرة سنة شمسية.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-19:p01",
+        "quote": "تكتمل أهلية الزواج بإتمام الفتى والفتاة المتمتعين بقواهما العقلية ثمان عشرة سنة شمسية."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g145",
@@ -10768,13 +12383,28 @@
     "bm25": 0.7804000051692128,
     "dense": 144.88639996852726,
     "fusion": 0.03630004357546568,
-    "rerank": 0.000700005330145359
+    "rerank": 0.0013000026228837669,
+    "generate": 1.3490000019373838
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 171 du Code de la famille : « La garde est confiée en premier lieu à la mère, puis au père, et puis à la grand-mère maternelle de l'enfant. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-171:p01",
+        "quote": "La garde est confiée en premier lieu à la mère, puis au père, et puis à la grand-mère maternelle de l'enfant."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g146",
@@ -10837,7 +12467,8 @@
     "bm25": 1.3922000071033835,
     "dense": 323.57050001155585,
     "fusion": 0.08450000314041972,
-    "rerank": 4838.070500001777
+    "rerank": 5632.6212999993,
+    "generate": 3.3814999987953342
    },
    "generation_refused": false,
    "scope_domain": "securite_sociale",
@@ -10845,7 +12476,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 85 من مدونة الأسرة على ما يلي: «تحدد مستحقات الأطفال الملزم بنفقتهم طبقا للمادتين 168 و190 بعده، مع مراعاة الوضعية المعيشية والتعليمية التي كانوا عليها قبل الطلاق.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-85:p01",
+        "quote": "تحدد مستحقات الأطفال الملزم بنفقتهم طبقا للمادتين 168 و190 بعده، مع مراعاة الوضعية المعيشية والتعليمية التي كانوا عليها قبل الطلاق."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g147",
@@ -10910,7 +12555,8 @@
     "bm25": 1.447599963285029,
     "dense": 314.5545000443235,
     "fusion": 0.08279999019578099,
-    "rerank": 4091.9041000306606
+    "rerank": 4907.514300000912,
+    "generate": 3.3532000015839003
    },
    "generation_refused": false,
    "scope_domain": null,
@@ -10918,7 +12564,21 @@
    "scope_refused": false,
    "rewrite_kinds": [
     "llm"
-   ]
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 98 من مدونة الأسرة على ما يلي: «للزوجة طلب التطليق بناء على أحد الأسباب الآتية:\n1 - إخلال الزوج بشرط من شروط عقد الزواج؛»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-98:p01",
+        "quote": "للزوجة طلب التطليق بناء على أحد الأسباب الآتية:\n1 - إخلال الزوج بشرط من شروط عقد الزواج؛"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g148",
@@ -10982,13 +12642,28 @@
     "bm25": 0.9501000167801976,
     "dense": 154.21460004290566,
     "fusion": 0.0342000275850296,
-    "rerank": 1490.012599970214
+    "rerank": 1725.6015000020852,
+    "generate": 1.490600003307918
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 129 من مدونة الأسرة على ما يلي: «تبتدئ العدة من تاريخ الطلاق أو التطليق أو الفسخ أو الوفاة.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-129:p01",
+        "quote": "تبتدئ العدة من تاريخ الطلاق أو التطليق أو الفسخ أو الوفاة."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g149",
@@ -11052,13 +12727,28 @@
     "bm25": 0.6590999546460807,
     "dense": 150.97409998998046,
     "fusion": 0.03519997699186206,
-    "rerank": 2513.9293000102043
+    "rerank": 2949.0871999987576,
+    "generate": 1.977299998543458
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 164 du Code de la famille : « La garde de l'enfant incombe au père et à la mère tant que les liens conjugaux subsistent. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-164:p01",
+        "quote": "La garde de l'enfant incombe au père et à la mère tant que les liens conjugaux subsistent."
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "g150",
@@ -11118,13 +12808,14 @@
     "bm25": 0.6576000014320016,
     "dense": 158.44329999526963,
     "fusion": 0.042700034100562334,
-    "rerank": 2100.6760000018403
+    "rerank": 2433.5128999991866
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   },
   {
    "id": "g151",
@@ -11184,13 +12875,14 @@
     "bm25": 0.9237999911420047,
     "dense": 145.52760001970455,
     "fusion": 0.03219995414838195,
-    "rerank": 1620.431599963922
+    "rerank": 1869.2196999982116
    },
    "generation_refused": false,
    "scope_domain": null,
    "scope_blocks": false,
    "scope_refused": false,
-   "rewrite_kinds": []
+   "rewrite_kinds": [],
+   "answer": null
   }
  ]
 }

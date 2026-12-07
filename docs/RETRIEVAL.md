@@ -127,7 +127,7 @@ match. On the 30 questions this refuses g103 (its French rewrite says "fonctionn
 strong `fonction_publique` term) and changes nothing else: correct refusals 4/4, false
 refusals 0/26. Lexicon rewrites, only partly translated, are not checked.
 
-**Prompt v2** (`REWRITE_PROMPT=v2`) asks Gemini to keep what each party did, failed to do or
+**Prompt v2** (removed in 0.2.0; reports kept) asked Gemini to keep what each party did, failed to do or
 refused, without generalising, and gives three examples (none from the golden set; one is
 close to g146). Against v1, with three reranking passes:
 
@@ -143,7 +143,7 @@ v2's literal wording matches the law's abstract terms less well. v1 asks about "
 minimum age for employing minors", the law's own words, where v2 asks about "a
 14-year-old child in a factory in summer": the right article still ranks first but every
 score falls to 0.017, under the threshold. "Legal working time per week" (v1) finds article
-184 first; "the number of legal weekly working hours" (v2) fourth. So v1 stays the default.
+184 first; "the number of legal weekly working hours" (v2) fourth. So v1 stayed, and v2 was removed.
 
 ### Known gap: g146, "refuses to pay" against "stops paying"
 
@@ -167,7 +167,7 @@ the same gap: a third query in the law's vocabulary, or a few verb pairs (refuse
 give / stop paying) in the lexicon, checked on questions other than g146.
 
 - Rewrites are cached in `REWRITE_CACHE` (`data/cache/rewrites.jsonl`), keyed by the
-  question, the model and the prompt version (`REWRITE_PROMPT`), so an evaluation run twice
+  question, the model and the prompt version, so an evaluation run twice
   calls the API once.
 - An API error, a timeout (`GEMINI_TIMEOUT`, 8 s), a rate limit or an unusable answer falls
   back to the lexicon rewrite, with a warning in the log; the rewrite is then marked

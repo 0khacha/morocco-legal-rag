@@ -12,6 +12,9 @@ Flow:
    ``scope_confident_score`` (no confident in-scope hit).
 3. Generate with the LLM provider; check the output (:mod:`~morocco_legal_rag.generate.enforce`).
 4. On a violation, retry once with the list of violations; if the retry fails too, refuse.
+5. When the model gives no response (quota, timeout, outage), or there is no model (no
+   key), an extractive fallback quotes the best excerpt instead, under the same checks, and
+   the answer carries a notice saying so (``Answer.notice``).
 
 The answer language is French for a French question and Modern Standard Arabic for an
 Arabic or Darija one. Quotes and sources are always shown as printed, with each cited
@@ -20,6 +23,8 @@ text's version date and a warning when a cited French text may be outdated.
 
 from __future__ import annotations
 
+import logging
+import re
 import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import date
@@ -28,19 +33,36 @@ from typing import Literal
 from morocco_legal_rag.article_ref import split_article_key
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.generate.enforce import Checked, CheckedParagraph, check_output
-from morocco_legal_rag.generate.llm import Excerpt, LLMProvider
+from morocco_legal_rag.generate.llm import (
+    Excerpt,
+    GenerationRequest,
+    LLMProvider,
+    LLMStopError,
+    LLMUnavailableError,
+)
 from morocco_legal_rag.generate.prompt import build_request, retry_request
 from morocco_legal_rag.generate.scope import Scope, ScopeMatch
 from morocco_legal_rag.retrieve.laws import FrenchName, load_french_names, load_personal_case
 from morocco_legal_rag.retrieve.search import Retriever, SearchResult
 from morocco_legal_rag.schemas import Chunk, Language
 
+log = logging.getLogger(__name__)
+
 RefusalKind = Literal[
-    "not_found", "rephrase", "out_of_scope", "which_law", "uncited", "model_refused"
+    "not_found",
+    "rephrase",
+    "out_of_scope",
+    "which_law",
+    "uncited",
+    "model_refused",
+    "unavailable",
 ]
 
 MAX_ATTEMPTS = 2
 MAX_EXCERPTS = 6
+# Excerpts added because a retrieved article came only in the other language (see
+# with_counterparts): an Arabic answer then has the Arabic text to quote, and the reverse.
+MAX_COUNTERPARTS = 2
 
 REPHRASE = (
     "هل يمكنك إعادة صياغة سؤالك باللغة العربية الفصحى أو بالفرنسية؟\n"
@@ -53,7 +75,7 @@ MESSAGES: dict[str, dict[Language, str]] = {
         Language.AR: "لم أجد في النصوص المتوفرة مقتضى يجيب عن هذا السؤال.",
     },
     "out_of_scope": {
-        Language.FR: "Cette question semble relever de {domain}, qui ne fait pas encore partie "
+        Language.FR: "Cette question semble relever {domain_de}, qui ne fait pas encore partie "
         "de mes sources. Je couvre actuellement : {laws}.",
         Language.AR: "يبدو أن هذا السؤال يتعلق بـ{domain}، وهو ليس ضمن مصادري بعد. "
         "أغطي حاليا: {laws}.",
@@ -68,6 +90,11 @@ MESSAGES: dict[str, dict[Language, str]] = {
         Language.AR: "تعذر علي صياغة جواب تستند كل فقرة منه إلى اقتباس حرفي من النص. "
         "المواد الأقرب إلى السؤال:",
     },
+    "unavailable": {
+        Language.FR: "Le service de rédaction des réponses est indisponible pour le moment. "
+        "Réessayez plus tard. Articles les plus proches de la question :",
+        Language.AR: "خدمة صياغة الأجوبة غير متاحة حاليا. حاول لاحقا. المواد الأقرب إلى السؤال:",
+    },
     "model_refused": {
         Language.FR: "Les articles trouvés ne permettent pas de répondre à cette question. "
         "Articles les plus proches :",
@@ -80,6 +107,12 @@ MESSAGES: dict[str, dict[Language, str]] = {
     "personal_case": {
         Language.FR: "Pour une situation personnelle, un avocat ou un adoul peut vous conseiller.",
         Language.AR: "لحالة شخصية، يمكن استشارة محام أو عدل.",
+    },
+    "extractive": {
+        Language.FR: "Réponse extractive : service de génération indisponible. Les passages "
+        "ci-dessous sont cités tels quels.",
+        Language.AR: "جواب مقتبس: خدمة صياغة الأجوبة غير متاحة حاليا. الفقرات أدناه منقولة "
+        "حرفيا من النص.",
     },
     "disclaimer": {
         Language.FR: "Information juridique générale, pas un avis juridique. Seul le texte "
@@ -105,6 +138,7 @@ class Source:
     stale_french: bool
     authoritative_for: str | None = None  # the French chunk this Arabic text backs
     see_also_for: str | None = None  # the cited chunk this related article is listed for
+    more_quotes: list[str] = field(default_factory=list)  # other spans cited from this text
 
 
 @dataclass(frozen=True)
@@ -114,6 +148,7 @@ class AnswerParagraph:
     text: str
     sources: list[int]
     quotes: list[str]  # printed spans, in citation order
+    chunk_ids: list[str] = field(default_factory=list)  # the text of each quote
 
 
 @dataclass(frozen=True)
@@ -147,6 +182,9 @@ class Answer:
     french_note: str | None = None
     # How the question was understood, when a rewrite was searched (shown before the answer).
     understood_as: str | None = None
+    # Why the extractive fallback wrote the answer: "no_model" (no key) or "unavailable".
+    fallback: Literal["no_model", "unavailable"] | None = None
+    notice: str | None = None  # shown above the answer when ``fallback`` is set
 
 
 def _opening(text: str, limit: int = 160) -> str:
@@ -159,6 +197,22 @@ def _opening(text: str, limit: int = 160) -> str:
     if len(first) <= limit:
         return first.rstrip(".")
     return first[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def searched_rewrites(result: SearchResult) -> list[str]:
+    """Verbose lines: the rewrites searched (the first is the "understood as" line).
+
+    The lexicon rewrite is listed apart when an LLM rewrite was searched instead of it.
+    """
+    if not result.rewritten:
+        return ["- rewritten query: none"]
+    kinds = f" ({', '.join(result.rewrite_kinds)})" if result.rewrite_kinds else ""
+    lines = [f"- rewritten query (searched): {result.rewritten}{kinds}"]
+    lines += [f"- also searched: {q}" for q in result.rewrite_queries[1:]]
+    lexicon = result.darija.rewritten
+    if lexicon and lexicon not in (result.rewritten, *result.rewrite_queries):
+        lines.append(f"- lexicon rewrite (not searched): {lexicon}")
+    return lines
 
 
 def understood_as(result: SearchResult, language: Language) -> str | None:
@@ -176,6 +230,45 @@ def understood_as(result: SearchResult, language: Language) -> str | None:
     return MESSAGES["understood_as"][language].format(question=result.rewritten)
 
 
+_LIST_MARKER = re.compile(r"^([-*+]|\d+[.)])(?=\s)")
+
+
+def blockquote(quote: str) -> list[str]:
+    """Markdown lines quoting ``quote`` under a numbered source, list markers escaped.
+
+    A quote extended through a list keeps its line breaks; a line starting with "-" or
+    "1." would otherwise end the blockquote and start a Markdown list.
+    """
+    lines = [line.strip() for line in quote.splitlines() if line.strip()]
+    return [
+        "   > " + _LIST_MARKER.sub(lambda m: m.group(1)[:-1] + "\\" + m.group(1)[-1], line)
+        for line in lines
+    ]
+
+
+def _add_quote(sources: list[Source], index: int, printed: str) -> None:
+    """Show another span cited from ``sources[index]``, unless a shown span contains it."""
+    source = sources[index]
+    shown = [q for q in (source.printed_quote, *source.more_quotes) if q]
+    if any(printed in q for q in shown):
+        return
+    if source.printed_quote and source.printed_quote in printed:
+        # The new span contains the first one (Source is frozen: replaced in the list).
+        sources[index] = replace(source, printed_quote=printed)
+        return
+    source.more_quotes[:] = [*(q for q in source.more_quotes if q not in printed), printed]
+
+
+def de_phrase(phrase: str) -> str:
+    """French "de" before ``phrase``, contracted: de + le -> du, de + les -> des."""
+    for article, contracted in (("le ", "du "), ("les ", "des ")):
+        if phrase.startswith(article):
+            return contracted + phrase[len(article) :]
+        if phrase.startswith(article.capitalize()):
+            return contracted.capitalize() + phrase[len(article) :]
+    return "de " + phrase
+
+
 def answer_language(question: str, is_darija: bool) -> Language:
     """French for a mostly-Latin question, Modern Standard Arabic otherwise."""
     if is_darija:
@@ -188,11 +281,28 @@ def answer_language(question: str, is_darija: bool) -> Language:
 class Answerer:
     """Answers questions with retrieval, an LLM provider and citation enforcement."""
 
-    def __init__(self, settings: Settings, retriever: Retriever, llm: LLMProvider) -> None:
-        """Use an open retriever and a provider; load the scope file if there is one."""
+    def __init__(
+        self,
+        settings: Settings,
+        retriever: Retriever,
+        llm: LLMProvider,
+        fallback: LLMProvider | None = None,
+    ) -> None:
+        """Use an open retriever and a provider; load the scope file if there is one.
+
+        Args:
+            settings: Runtime settings.
+            retriever: An open retriever.
+            llm: The answer model.
+            fallback: The extractive answerer used when ``llm`` gives no response, with a
+                notice; ``llm`` itself when there is no model (every answer has the notice).
+                None (evaluations): such a question is refused (``unavailable``), and a
+                spent daily quota stops the run (:class:`LLMStopError`).
+        """
         self.settings = settings
         self.retriever = retriever
         self.llm = llm
+        self.fallback = fallback
         self._language = Language.AR
         self.laws = indexed_laws(retriever)
         self.french_names = load_french_names(settings.law_aliases)
@@ -258,10 +368,54 @@ class Answerer:
             kind: RefusalKind = "rephrase" if result.darija.is_darija else "not_found"
             return self._refuse(answer, kind, [])
 
-        excerpts = _excerpts([h.chunk for h in result.hits], self.french_names)
+        chunks = with_counterparts([h.chunk for h in result.hits], language, self.retriever.chunks)
+        excerpts = _excerpts(chunks, self.french_names, limit=MAX_EXCERPTS + MAX_COUNTERPARTS)
         request = build_request(question, excerpts, language)
+        if self.fallback is not None and self.llm is self.fallback:
+            return self._extractive(answer, request, excerpts, "no_model")
+        try:
+            return self._generate(answer, request, excerpts, self.llm)
+        except (LLMUnavailableError, LLMStopError) as error:
+            if self.fallback is None:
+                if isinstance(error, LLMStopError):
+                    raise
+                return self._refuse(answer, "unavailable", excerpts)
+            log.warning("answer model unavailable, extractive fallback: %s", error)
+            return self._extractive(answer, request, excerpts, "unavailable")
+
+    def _extractive(
+        self,
+        answer: Answer,
+        request: GenerationRequest,
+        excerpts: list[Excerpt],
+        reason: Literal["no_model", "unavailable"],
+    ) -> Answer:
+        """The fallback's answer, with the notice that no model wrote it."""
+        assert self.fallback is not None
+        answer.fallback = reason
+        answer.notice = MESSAGES["extractive"][answer.answer_language]
+        return self._generate(answer, request, excerpts, self.fallback)
+
+    def _generate(
+        self,
+        answer: Answer,
+        request: GenerationRequest,
+        excerpts: list[Excerpt],
+        llm: LLMProvider,
+    ) -> Answer:
+        """Generate with ``llm``, retrying once on a violation; refuse if both fail.
+
+        Raises:
+            LLMUnavailableError: No output at all (not a bad answer, so no retry).
+            LLMStopError: The provider will not answer again soon.
+        """
+        language = answer.answer_language
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            raw = self.llm.generate(request)
+            try:
+                raw = llm.generate(request)
+            except (LLMUnavailableError, LLMStopError) as error:
+                answer.attempts.append(Attempt(attempt, [f"unavailable: {error}"], ""))
+                raise
             checked = check_output(raw, excerpts, language)
             answer.attempts.append(Attempt(attempt, list(checked.violations), raw))
             if checked.refuse:
@@ -307,7 +461,9 @@ class Answerer:
         answer.refusal_kind = "out_of_scope"
         answer.scope_domain = match.domain.id
         answer.message = MESSAGES["out_of_scope"][language].format(
-            domain=match.domain.name[key], laws=("، " if key == "ar" else ", ").join(laws)
+            domain=match.domain.name[key],
+            domain_de=de_phrase(match.domain.name[key]),
+            laws=("، " if key == "ar" else ", ").join(laws),
         )
         return answer
 
@@ -449,9 +605,17 @@ class Answerer:
                 answer.sources.append(
                     self._source(numbers[chunk_id], citation.excerpt, citation.printed)
                 )
-            cited.append(numbers[chunk_id])
+            else:
+                _add_quote(answer.sources, numbers[chunk_id] - 1, citation.printed)
+            if numbers[chunk_id] not in cited:
+                cited.append(numbers[chunk_id])
             text = text.replace(citation.quote, citation.printed)  # show the printed text
-        return AnswerParagraph(text, cited, [c.printed for c in paragraph.citations])
+        return AnswerParagraph(
+            text,
+            cited,
+            [c.printed for c in paragraph.citations],
+            [c.excerpt.chunk_id for c in paragraph.citations],
+        )
 
     def _source(self, number: int, excerpt: Excerpt, printed: str | None) -> Source:
         chunk = self.retriever.chunks[excerpt.chunk_id]
@@ -470,8 +634,48 @@ class Answerer:
         )
 
 
-def _excerpts(chunks: list[Chunk], names: dict[str, FrenchName] | None = None) -> list[Excerpt]:
+def with_counterparts(
+    chunks: list[Chunk], language: Language, store: dict[str, Chunk]
+) -> list[Chunk]:
+    """The first excerpts, then the answer-language text of those that came only in the other.
+
+    Retrieval may bring an article only in the other language (its French text for an Arabic
+    question, or the reverse). The same passage in the answer language is added after the
+    retrieved excerpts, so the answer can quote it, for at most ``MAX_COUNTERPARTS``
+    articles, best ranked first. The retrieved excerpts keep their order, so the extractive
+    answer (the first excerpt in the answer language) changes only when there was none. An
+    outdated French text is never added (retrieval already adds the Arabic text of an
+    outdated French hit).
+    """
     unique = list({c.chunk_id: c for c in chunks}.values())[:MAX_EXCERPTS]
+    present = {c.chunk_id for c in unique}
+    added: list[Chunk] = []
+    for chunk in unique:
+        if len(added) >= MAX_COUNTERPARTS:
+            break
+        if chunk.metadata.language is language:
+            continue
+        other = chunk.aligned_counterpart_id or next(iter(chunk.counterpart_ids), None)
+        counterpart = store.get(other) if other else None
+        if (
+            counterpart is None
+            or counterpart.chunk_id in present
+            or counterpart.metadata.language is not language
+            or (language is Language.FR and counterpart.metadata.fr_version_mismatch)
+        ):
+            continue
+        added.append(counterpart)
+        present.add(counterpart.chunk_id)
+    return unique + added
+
+
+def _excerpts(
+    chunks: list[Chunk],
+    names: dict[str, FrenchName] | None = None,
+    *,
+    limit: int = MAX_EXCERPTS,
+) -> list[Excerpt]:
+    unique = list({c.chunk_id: c for c in chunks}.values())[:limit]
     names = names or {}
     return [
         Excerpt(
@@ -538,6 +742,8 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
     if answer.understood_as:
         lines += [f"_{answer.understood_as}_", ""]
     lines += [f"**{labels['a']}:**", ""]
+    if answer.notice:
+        lines += [f"> {answer.notice}", ""]
     if answer.refused:
         lines += [answer.message or "", ""]
     for paragraph in answer.paragraphs:
@@ -568,7 +774,9 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
                 line += " ⚠"
             lines.append(line)
             if s.printed_quote:
-                lines.append(f"   > {s.printed_quote}")
+                lines += blockquote(s.printed_quote)
+            for quote in s.more_quotes:
+                lines += ["   >", *blockquote(quote)]
         lines.append("")
     if answer.personal_note:
         lines += [answer.personal_note, ""]
@@ -582,10 +790,9 @@ def format_answer(answer: Answer, *, verbose: bool = False) -> str:
                 "<details><summary>Retrieval and generation</summary>",
                 "",
                 f"- is_darija: {answer.is_darija}; is_arabizi: {r.darija.is_arabizi}; "
-                "rewritten query: "
-                f"{r.darija.rewritten or 'none'}; script: {r.script}; BM25 on: "
-                f"{', '.join(r.bm25_languages)}; "
+                f"script: {r.script}; BM25 on: {', '.join(r.bm25_languages)}; "
                 f"named articles: {', '.join(r.article_refs) or 'none'}",
+                *searched_rewrites(r),
                 f"- top rerank score: {'-' if r.top_score is None else f'{r.top_score:.3f}'}",
                 "- latency (ms): " + ", ".join(f"{k} {v:.0f}" for k, v in r.timings_ms.items()),
                 f"- retrieved: {', '.join(h.chunk.chunk_id for h in r.hits) or 'none'}",

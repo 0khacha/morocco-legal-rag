@@ -36,10 +36,10 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 | `retrieve.laws` | Which law a query names; the law of an ambiguous article number |
 | `retrieve.rewrite`, `retrieve.llm_rewrite` | Query rewriting: lexicon, or Gemini with the lexicon as fallback |
 | `retrieve.cache`, `retrieve.smoke` | Candidate cache for evaluation runs; retrieval smoke set |
-| `generate` | Prompt, LLM interface and `MockLLM`, quote matching, citation enforcement, scope check, answers |
+| `generate` | Prompt, Gemini answer model and the extractive fallback, quote matching, citation enforcement, scope check, answers |
 | `evaluation` | Golden set and checks, `mlrag eval` harness, rewrite checks, review checklist |
 | `api` | FastAPI: `/ask`, `/ask/stream`, `/articles`, `/laws`, `/queue`, `/health`, `/ready` (`/search` only with `DEBUG_SEARCH`); rate limit, one question at a time, latency probe |
-| `ui` | Streamlit demo page, a thin client of the API (FR/AR labels, right-to-left Arabic) |
+| `ui` | Streamlit web page, a thin client of the API (FR/AR labels, right-to-left Arabic) |
 
 ## Design decisions
 

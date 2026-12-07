@@ -10,7 +10,7 @@ import yaml
 
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.generate.answer import Answer, Answerer, format_answer
-from morocco_legal_rag.generate.llm import FAULTS, Fault, MockLLM
+from morocco_legal_rag.generate.llm import FAULTS, Fault, LLMProvider, MockLLM
 from morocco_legal_rag.retrieve.search import Retriever
 
 
@@ -41,12 +41,22 @@ def load_samples(path: Path) -> list[SampleQuestion]:
 
 
 def run_samples(
-    samples: list[SampleQuestion], settings: Settings, retriever: Retriever
+    samples: list[SampleQuestion],
+    settings: Settings,
+    retriever: Retriever,
+    llm: LLMProvider | None = None,
 ) -> list[tuple[SampleQuestion, Answer]]:
-    """Answer every sample with the same open retriever."""
-    return [
-        (s, Answerer(settings, retriever, MockLLM(fault=s.fault)).ask(s.question)) for s in samples
-    ]
+    """Answer every sample with the same open retriever.
+
+    A sample with a fault mode is answered by MockLLM with that fault (it shows citation
+    enforcement at work); the others by ``llm`` (default: MockLLM).
+    """
+    plain = llm or MockLLM()
+    results = []
+    for sample in samples:
+        provider = MockLLM(fault=sample.fault) if sample.fault else plain
+        results.append((sample, Answerer(settings, retriever, provider).ask(sample.question)))
+    return results
 
 
 def write_samples(

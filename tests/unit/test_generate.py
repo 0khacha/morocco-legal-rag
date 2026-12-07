@@ -9,7 +9,15 @@ import pytest
 from morocco_legal_rag.config import Settings
 from morocco_legal_rag.generate.answer import REPHRASE, Answerer, answer_language, format_answer
 from morocco_legal_rag.generate.enforce import check_output
-from morocco_legal_rag.generate.llm import FAULTS, Excerpt, MockLLM, first_sentence
+from morocco_legal_rag.generate.llm import (
+    FAULTS,
+    Excerpt,
+    LLMStopError,
+    LLMUnavailableError,
+    MockLLM,
+    first_sentence,
+    serving_llms,
+)
 from morocco_legal_rag.generate.prompt import build_request, retry_request
 from morocco_legal_rag.generate.quotes import find_quote, normalize
 from morocco_legal_rag.lang.darija import DarijaAnalysis
@@ -81,6 +89,25 @@ def test_first_sentence_skips_list_markers() -> None:
     assert first_sentence("Oui.") == "Oui."  # nothing longer: the first fragment
     for sample in (text, marker):
         assert first_sentence(sample) in sample
+
+
+def test_long_lead_sentence_keeps_its_list() -> None:
+    # g087: article 231's 49-word lead sentence was cut at 40 words, after "à".
+    lead = (
+        "Sauf dispositions plus favorables du contrat de travail, de la convention collective "
+        "de travail, du règlement intérieur ou des usages, tout salarié a droit, après six "
+        "mois de service continu dans la même entreprise ou chez le même employeur, à un "
+        "congé annuel payé dont la durée est fixée comme suit :"
+    )
+    text = lead + "\n1. un jour et demi de travail effectif par mois de service ;\n2. deux jours."
+    assert first_sentence(text) == text
+
+
+def test_long_sentence_is_cut_after_a_clause() -> None:
+    sentence = "Le salarié a droit, " + " ".join(["mot"] * 30) + ", puis " + "fin " * 20 + "."
+    quote = first_sentence(sentence)
+    assert quote.endswith("mot") and quote in sentence  # before the comma, not mid-clause
+    assert len(quote.split()) <= 40
 
 
 @pytest.mark.parametrize("language", [Language.FR, Language.AR])
@@ -412,3 +439,61 @@ def test_prompt_forbids_computing_amounts_and_estate_distributions() -> None:
     assert "inheritance shares" in request.system
     assert "never compute a final amount" in request.system
     assert "distribution of an estate" in request.system
+
+
+class Down(MockLLM):
+    """A model that gives no response: a timeout, or a spent daily quota."""
+
+    def __init__(self, error: Exception) -> None:
+        super().__init__()
+        self.error = error
+
+    def generate(self, request):  # type: ignore[no-untyped-def]
+        raise self.error
+
+
+@pytest.mark.parametrize("error", [LLMUnavailableError("timeout"), LLMStopError("daily quota")])
+def test_an_unavailable_model_falls_back_to_an_extractive_answer(error: Exception) -> None:
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9)
+    answerer = Answerer(Settings(), retriever, Down(error), MockLLM())  # type: ignore[arg-type]
+    answer = answerer.ask("Quelle est la durée du travail ?")
+    assert not answer.refused and answer.paragraphs
+    assert answer.fallback == "unavailable"
+    assert answer.notice is not None
+    assert answer.notice.startswith("Réponse extractive : service de génération indisponible")
+    assert answer.attempts[0].violations == [f"unavailable: {error}"]
+    assert answer.notice in format_answer(answer)
+
+
+def test_without_a_model_every_answer_carries_the_notice() -> None:
+    retriever = StubRetriever([chunk(Language.AR, HOURS_AR)], score=0.9)
+    mock = MockLLM()
+    answer = Answerer(Settings(), retriever, mock, mock).ask("ما هي مدة الشغل؟")  # type: ignore[arg-type]
+    assert answer.fallback == "no_model" and not answer.refused
+    assert answer.notice is not None and answer.notice.startswith("جواب مقتبس")
+
+
+def test_without_a_fallback_a_spent_quota_stops_and_a_timeout_refuses() -> None:
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9)
+    with pytest.raises(LLMStopError):
+        Answerer(Settings(), retriever, Down(LLMStopError("q"))).ask("Durée ?")  # type: ignore[arg-type]
+    answer, _ = ask("Durée ?", retriever, Down(LLMUnavailableError("timeout")))
+    assert answer.refusal_kind == "unavailable" and answer.notice is None
+
+
+def test_a_model_answer_has_no_notice() -> None:
+    retriever = StubRetriever([chunk(Language.FR, HOURS_FR)], score=0.9)
+    answer = Answerer(Settings(), retriever, MockLLM(), MockLLM()).ask("Durée ?")  # type: ignore[arg-type]
+    assert answer.fallback is None and answer.notice is None
+
+
+def test_serving_llms_use_gemini_with_a_key_and_the_fallback_without() -> None:
+    from morocco_legal_rag.generate.gemini import GeminiLLM
+
+    llm, fallback = serving_llms(Settings())
+    assert llm is fallback and Settings().active_llm == "mock"
+    keyed = Settings(gemini_api_key="k")  # type: ignore[arg-type]
+    assert keyed.llm_provider == "auto" and keyed.active_llm == "gemini"
+    llm, fallback = serving_llms(keyed)
+    assert isinstance(llm, GeminiLLM) and isinstance(fallback, MockLLM)
+    assert Settings(gemini_api_key="k", llm_provider="mock").active_llm == "mock"  # type: ignore[arg-type]

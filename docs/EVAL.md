@@ -62,6 +62,30 @@ actually searched (an entry whose own search does not give its key is ignored), 
 fallback never stands in for a Gemini rewrite. Check that a report has no `fallback` in its
 rows' `rewrite_kinds`. Results: `docs/RETRIEVAL.md`, "Query rewriting".
 
+### Answers written by Gemini
+
+With `GEMINI_API_KEY` set, `mlrag eval` has Gemini write the answers (the default,
+`LLM_PROVIDER=auto`); `LLM_PROVIDER=mock` gives the extractive baseline, with no key and no
+quota.
+
+```bash
+mlrag eval --min-status ai-reviewed --label full-gemini-flash-lite
+LLM_PROVIDER=mock mlrag eval --min-status ai-reviewed --label full-default   # extractive
+GEMINI_ANSWER_MODEL=gemini-2.5-flash mlrag eval --min-status ai-reviewed \
+    --label spot-gemini-flash --id g004 --id g017   # ... a fixed subset (repeat --id)
+```
+
+Retrieval is the same for both (cached candidates, deterministic int8 reranker), so the
+reports differ only by the answers. Answers are cached in
+`data/cache/generations.jsonl` and each row is saved as it finishes; when the daily quota is
+spent, or the model or key is refused, the run stops with exit code 3 and the number of rows
+saved, and the same command resumes the next day without repeating a call. A question the
+model gives no response to (timeout, outage) also stops the run rather than being scored as a
+refusal (an evaluation has no extractive fallback). Questions the score gate refused are
+still answered by the extractive answerer for the threshold sweep, which spends no quota. Each row keeps the accepted answer (paragraphs with their
+quotes and chunk ids) for the judge, and a `generate` time; the report header names the
+answer model and the calls and tokens of the run.
+
 ## Checking rewrites (`mlrag eval-rewrite`)
 
 `data/eval/rewrite_gold.yaml` holds the 30 Darija and Arabizi questions of the golden set,
@@ -107,11 +131,45 @@ top 5 distinct articles. No-answer questions are excluded from retrieval metrics
 | False refusal rate | Share of answerable questions refused, broken down by cause: Darija, wrong article retrieved, correct article with a low rerank score, refused after generation |
 | Citation accuracy | Share of cited articles that are expected articles |
 | Key-fact coverage | Share of key facts found in the quoted text (a lexical proxy) |
-| Threshold sweep | Correct and false refusal at each refusal threshold, overall and per language, end to end: the recorded top rerank score decides the gate, and each row also records whether generation (MockLLM, citation check) refuses once past the gate, so no threshold needs a new run |
+| Threshold sweep | Correct and false refusal at each refusal threshold, overall and per language, end to end: the recorded top rerank score decides the gate, and each row also records whether generation (the extractive answerer and the citation check) refuses once past the gate, so no threshold needs a new run |
 | Candidate Recall@5 | Recall@5 had only the first N fused candidates been reranked (exact, same run) |
 
-Answers come from MockLLM (extractive), so faithfulness of a real model's wording is not
-measured yet.
+Key-fact coverage and citation accuracy check the quotes and the cited article, not what a
+written paragraph says about them; that is the answer judge's job (below).
+
+## Answer judge and its calibration
+
+`mlrag judge` asks an LLM judge (Groq `openai/gpt-oss-120b`, not Gemini) whether each
+answer is faithful and complete. `mlrag judge-calibration` draws a blind sheet of judged
+answers (`samples/judge_calibration.csv`, its key in a separate `.key.json`); once labelled,
+`mlrag judge-agreement` reports agreement, Cohen's kappa, the confusion tables and every
+disagreement. Results from an AI annotator are reported as "AI-labeled calibration", never
+as human labels.
+
+### Annotation rules
+
+Label each row from the question, the answer, every quote and, when a quote is cut, the full
+article text (`data/processed/<law>/articles.jsonl`). Do not open the key file, the judge
+report, the judgements cache or `EVAL_LOG.md` before every row is labelled and saved.
+
+- **faithful** = yes only if every claim each paragraph makes (rule, number, condition,
+  exception, scope) is supported by that paragraph's own quotes. Paraphrase and translation
+  are fine. A dropped condition that changes how the rule reads is a no. A paragraph that is
+  only a verbatim quote is faithful, even if the quote is cut short, off the question or
+  from the wrong article (that is a matter for `complete`).
+- **Unquoted context**: context the quotes do not carry, even if true of the article
+  (typically its opening sentence, when only a list item or a fragment is quoted), makes the
+  paragraph unsupported when it adds or changes who the rule applies to, when it applies, its
+  scope or a condition. Example: quote "trois mois pour les cadres et assimilés ;",
+  paragraph "Pour un contrat à durée indéterminée, la période d'essai est de trois mois pour
+  les cadres": no ("pour un contrat à durée indéterminée" is a scope no quote states).
+  Scene-setting that changes no element of the rule is fine: "Sur la question de la
+  preuve, le contrat de travail peut être prouvé par tous les moyens", quoting "La preuve de
+  l'existence du contrat de travail peut être rapportée par tous les moyens.": yes.
+- **complete** = yes only if every listed key fact is stated in the answer (in a paragraph
+  or a quote). No key facts: yes.
+- Write a short reason in `notes` for every "no" and for any doubtful case. Save the CSV as
+  UTF-8 with BOM; nothing under `samples/` is committed.
 
 ## Results
 

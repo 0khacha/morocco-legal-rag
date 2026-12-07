@@ -6,6 +6,86 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+Gemini writes the answers by default, in the CLI, the API and the web page, and every
+answer still rests on checked verbatim quotes. Without the model (no key, quota, outage)
+answers are extractive and say so.
+
+### Added
+
+- Answers written by Gemini (`GEMINI_ANSWER_MODEL`, default `gemini-3.5-flash-lite`) from
+  the numbered excerpts, as the answer JSON enforced by a response schema, with the same
+  citation enforcement, retry and refusals. Answers are cached in
+  `data/cache/generations.jsonl`, so a repeated request spends no quota.
+- `LLM_PROVIDER=auto` (the new default): Gemini when `GEMINI_API_KEY` is set, the
+  extractive answerer otherwise; `mock` forces extractive answers (tests, CI, offline).
+- Extractive fallback in the CLI, API and page: when Gemini gives no response (daily or
+  per-minute quota, timeout, overload) or there is no key, the answer quotes the best
+  excerpt and starts with a notice ("Réponse extractive : service de génération
+  indisponible", in Arabic for Arabic answers). The API adds `extractive` and `notice` to
+  each answer, and `llm_answers` and `answer_model` to `/ready`; a fallback answer given
+  while Gemini is down is not kept in the answer cache. When serving, a timeout or a 503
+  falls back at once instead of being retried. Evaluations keep no fallback.
+- The page's privacy note covers every question when Gemini writes the answers.
+- Answer prompt v2: paraphrase backed by verbatim quotes, where every rule, condition, number
+  and exception must be in the paragraph's own quotes; statements on an outdated French text
+  rest on the Arabic text; at most 4 cited paragraphs; only the covered part of a question.
+- Citation enforcement: every number a paragraph states (digits, French or Arabic words) must
+  be stated by its quotes, an article number or a law number; otherwise the answer is retried.
+- Refusal kind `unavailable` when the answer model gives no response (quota, timeout, outage).
+- `mlrag eval` with `LLM_PROVIDER=gemini`: answers by the Gemini model, rows that keep the
+  accepted answer and its generation time, `--id` to run a fixed subset, and a stop with exit
+  code 3 (resumable) on a spent daily quota, a refused model or key, or no response. A
+  timeout is retried once; a daily limit is told apart from a per-minute rate limit.
+- Eval reports: a three-way outcome per answerable question (correct answer citing an expected
+  article, wrong answer citing none, refused); the wrong-answer count is in the README table.
+- Answer judge prompt v3 (unquoted article context that sets who, when, scope or a
+  condition is unsupported) and `mlrag judge-agreement` (agreement and Cohen's kappa against
+  labels). AI-labeled calibration on 39 answers: completeness 38/39, kappa 0.95;
+  faithfulness 35/39, kappa 0.54, under the 0.6 gate, so not calibrated.
+- `mlrag judge`: an LLM judge (`JUDGE_PROVIDER` groq or mistral; default Groq
+  `openai/gpt-oss-120b`, paced under its per-minute request and token limits; cached in
+  `JUDGE_CACHE`) for saved
+  answers: faithfulness of each paragraph to its own quotes, golden key-fact coverage,
+  language and computed amounts. `mlrag judge-calibration` exports a blind CSV of judged
+  answers for human labels, with the system and verdict in a separate key file.
+
+### Fixed
+
+- The extractive answerer cut a long sentence at 40 words, even mid-clause (article 231:
+  "… chez le même employeur, à"). A sentence announcing a list is now quoted with its
+  list; any other long sentence is cut after its last whole clause.
+- An article retrieved only in the other language (its French text for an Arabic or Darija
+  question, or the reverse) now reaches the answer model with its answer-language text too,
+  for up to 2 articles, after the retrieved excerpts. MockLLM answers are unchanged on the
+  sample questions; on new non-golden questions (`data/eval/samples_counterparts.yaml`)
+  Gemini answered one more of them, from the added Arabic text.
+
+- A quote extended through a list no longer breaks the Markdown blockquote ("-" and "1."
+  markers escaped), and a quote contained in another one of the same text is shown once.
+- `--verbose` shows the rewrite that was searched (and the lexicon rewrite apart when it was
+  not), matching the "understood as" line.
+- French refusal text: "relever du droit pénal" (de + le / les contracted).
+- Number check: "واحد/واحدة" counts as 1 only in a compound ("مرة واحدة" is "once"), and an
+  Arabic dual in a quote ("بمحاولتين") backs the number 2.
+- A rerun from the answer cache reports each answer at the time of its original call, not
+  the time of the cache lookup.
+
+### Changed
+
+- The page and the docs no longer describe a demo or extractive-only answers; the banner
+  says what is checked. README results put Gemini first, with the extractive fallback for
+  comparison, and screenshots of real answers replace the old GIF.
+- The Gemini HTTP call and the JSONL response cache are shared by the query rewriter and the
+  answer generator (no change in rewriter behaviour or cache format).
+
+### Removed
+
+- Answer prompt v3 (`ANSWER_PROMPT`): not validated, and it refused a question v2
+  answers. Rewrite prompt v2 (`REWRITE_PROMPT`): lower MRR than v1. Both settings are
+  gone; their history is in `docs/EVAL_LOG.md`.
+
 ## [0.1.0] - 2026-12-05
 
 First public release: question answering over four Moroccan legal texts in French, Arabic,
@@ -47,5 +127,6 @@ Darija and Arabizi, with article-level citations and refusals.
   a `SPACE_MODE` preset for 2-CPU hosts, a latency probe, and guides for a Hugging Face
   Space and Oracle Cloud Always Free (ARM).
 
-[Unreleased]: https://github.com/0khacha/morocco-legal-rag/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/0khacha/morocco-legal-rag/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/0khacha/morocco-legal-rag/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/0khacha/morocco-legal-rag/releases/tag/v0.1.0

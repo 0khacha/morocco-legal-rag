@@ -1,0 +1,1750 @@
+{
+ "created_at": "2026-12-07T01:48:08+00:00",
+ "judge": "groq:openai/gpt-oss-120b:v3",
+ "usage": "1 groq calls (0 retries), 29 cache hits; tokens: 1008 prompt, 864 completion (of which 763 reasoning)",
+ "items": [
+  {
+   "id": "mock:g020",
+   "system": "mock",
+   "question": "كم هي مدة العدة بالنسبة للمرأة المطلقة؟",
+   "language": "ar",
+   "key_facts": [
+    "ثلاثة أطهار كاملة لذوات الحيض",
+    "ثلاثة أشهر لمن لم تحض أو يئست من المحيض",
+    "تنتهي عدة الحامل بوضع حملها",
+    "لا تلزم العدة قبل البناء والخلوة الصحيحة إلا للوفاة"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 136 من مدونة الأسرة على ما يلي: «تعتد غير الحامل بما يلي:\n1 - ثلاثة أطهار كاملة لذوات الحيض؛\n2 - ثلاثة أشهر لمن لم تحض أصلا، أو التي يئست من المحيض فإن حاضت قبل انقضائها استأنفت العدة بثلاثة أطهار؛\n3 - تتربص متأخرة الحيض أو التي لم تميزه من غيره، تسعة أشهر ثم تعتد بثلاثة أطهار.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-136:p01",
+        "quote": "تعتد غير الحامل بما يلي:\n1 - ثلاثة أطهار كاملة لذوات الحيض؛\n2 - ثلاثة أشهر لمن لم تحض أصلا، أو التي يئست من المحيض فإن حاضت قبل انقضائها استأنفت العدة بثلاثة أطهار؛\n3 - تتربص متأخرة الحيض أو التي لم تميزه من غيره، تسعة أشهر ثم تعتد بثلاثة أطهار."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g020",
+   "golden_language": "ar",
+   "type": "multi_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     },
+     {
+      "index": 3,
+      "covered": false
+     },
+     {
+      "index": 4,
+      "covered": false
+     }
+    ],
+    "reasons": "Paragraph 1 repeats the quoted article verbatim, adding no unsupported statements. The answer provides the first two key facts but omits the third and fourth.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_4727af4560"
+   }
+  },
+  {
+   "id": "mock:g047",
+   "system": "mock",
+   "question": "Nous sommes 15 salariés permanents dans une agence. Doit-on élire des délégués du personnel ?",
+   "language": "fr",
+   "key_facts": [
+    "des délégués des salariés sont élus dans les établissements employant au moins dix salariés permanents"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 430 du Code du travail : « Doivent être élus dans tous les établissements employant habituellement au moins dix salariés permanents, des délégués des salariés, dans les conditions prévues par la présente loi. »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-430:p01",
+        "quote": "Doivent être élus dans tous les établissements employant habituellement au moins dix salariés permanents, des délégués des salariés, dans les conditions prévues par la présente loi."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g047",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "Le paragraphe reprend exactement la citation de l'article 430 qui impose l'élection de délégués dans les établissements de 10 salariés permanents ou plus, sans ajouter d'information non contenue dans la citation.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_998410db10"
+   }
+  },
+  {
+   "id": "mock:g053",
+   "system": "mock",
+   "question": "ما هي مسؤولية صاحب المصنع تجاه صحة العمال وسلامتهم وكرامتهم؟",
+   "language": "ar",
+   "key_facts": [
+    "يجب على المشغل اتخاذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم وكرامتهم",
+    "إطلاع الأجراء كتابة عند تشغيلهم على المقتضيات المتعلقة بظروف الشغل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 24 من مدونة الشغل على ما يلي: «يجب على المشغل، بصفة عامة، أن يتخذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم، وكرامتهم، لدى قيامهم بالأشغال التي ينجزونها تحت إمرته، وأن يسهر على مراعاة حسن السلوك والأخلاق الحميدة، وعلى استتباب الآداب العامة داخل المقاولة.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-24:p01",
+        "quote": "يجب على المشغل، بصفة عامة، أن يتخذ جميع التدابير اللازمة لحماية سلامة الأجراء وصحتهم، وكرامتهم، لدى قيامهم بالأشغال التي ينجزونها تحت إمرته، وأن يسهر على مراعاة حسن السلوك والأخلاق الحميدة، وعلى استتباب الآداب العامة داخل المقاولة."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g053",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "Paragraph 1 repeats the quoted article verbatim without adding unsupported statements, so it is supported. The answer covers key fact 1 but does not mention the written notice requirement of key fact 2.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_69334c0be3"
+   }
+  },
+  {
+   "id": "mock:g061",
+   "system": "mock",
+   "question": "عقدي محدد المدة وينتهي بعد شهرين ولم آخذ أي عطلة. ماذا يقول القانون؟",
+   "language": "ar",
+   "key_facts": [
+    "يجب أن يستفيد الأجير من عطلته السنوية المؤدى عنها بكاملها قبل انتهاء العقد محدد المدة"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 33 من مدونة الشغل على ما يلي: «ينتهي عقد الشغل المحدد المدة بحلول الأجل المحدد للعقد، أو بانتهاء الشغل الذي كان محلا له.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-33:p01",
+        "quote": "ينتهي عقد الشغل المحدد المدة بحلول الأجل المحدد للعقد، أو بانتهاء الشغل الذي كان محلا له."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g061",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     }
+    ],
+    "reasons": "The paragraph only restates article 33 and adds no unsupported content, so it is supported. However, it does not address the expected fact about the employee’s right to take accrued annual leave before the contract ends.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_420c059a6a"
+   }
+  },
+  {
+   "id": "mock:g076",
+   "system": "mock",
+   "question": "سأبلغ الستين الشهر المقبل. هل يجب أن أتقاعد، أم يمكنني الاستمرار في العمل؟",
+   "language": "ar",
+   "key_facts": [
+    "يحال إلى التقاعد كل أجير بلغ سن الستين",
+    "يمكن الاستمرار بعد هذه السن بقرار من السلطة الحكومية المكلفة بالشغل بطلب من المشغل وبموافقة الأجير"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 526 من مدونة الشغل على ما يلي: «يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g076",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "Paragraph 1 repeats the quoted article verbatim, so it is fully supported. The answer includes the first key fact but omits the second, which concerns possible continuation after age 60.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_f640395b96"
+   }
+  },
+  {
+   "id": "mock:g083",
+   "system": "mock",
+   "question": "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟",
+   "language": "ar",
+   "key_facts": [
+    "لا يمكن تشغيل الأحداث قبل بلوغهم سن خمس عشرة سنة كاملة"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 180 من مدونة الشغل على ما يلي: «يمنع تشغيل الأحداث دون الثامنة عشرة في أشغال قد تعيق نموهم، أو تساهم في تفاقم إعاقتهم إذا كانوا معاقين، سواء كانت هذه الأشغال على سطح الأرض أو في جوفها.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-180:p01",
+        "quote": "يمنع تشغيل الأحداث دون الثامنة عشرة في أشغال قد تعيق نموهم، أو تساهم في تفاقم إعاقتهم إذا كانوا معاقين، سواء كانت هذه الأشغال على سطح الأرض أو في جوفها."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g083",
+   "golden_language": "darija",
+   "type": "single",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     }
+    ],
+    "reasons": "Paragraph 1 repeats the quoted article verbatim, so it is supported. The answer cites a prohibition for persons under 18, which does not match the expected key fact that the limit is 15 years.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_76082d2bd0"
+   }
+  },
+  {
+   "id": "mock:g085",
+   "system": "mock",
+   "question": "Que dit l'article 39 sur les fautes qui permettent de renvoyer un salarié ?",
+   "language": "fr",
+   "key_facts": [
+    "liste des fautes graves pouvant provoquer le licenciement",
+    "par exemple la divulgation d'un secret professionnel"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 39 du Code du travail : « Sont considérées comme fautes graves pouvant provoquer le licenciement du salarié:\n1. le délit portant atteinte à l'honneur, à la confiance ou aux bonnes mœurs ayant donné lieu à un jugement définitif privatif de liberté;\n2. la divulgation d'un secret professionnel ayant causé un préjudice à l'entreprise;\n3. Le fait de commettre les actes suivants à l'intérieur de l'établissement ou pendant le travail:\n4. le vol;\n5. l'abus de confiance;\n6. l'ivresse publique;\n7. la consommation de stupéfiants;\n8. l'agression corporelle;\n9. l'insulte grave;\n10. le refus délibéré et injustifié du salarié d'exécuter un travail de sa compétence;\n11. l'absence non justifiée du salarié pour plus de quatre jours ou de huit demi-journées pendant une période de douze mois;\n12. la détérioration grave des équipements, des machines ou des matières premières causée délibérément par le salarié ou à la suite d'une négligence grave de sa part; »",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-39:p01",
+        "quote": "Sont considérées comme fautes graves pouvant provoquer le licenciement du salarié:\n1. le délit portant atteinte à l'honneur, à la confiance ou aux bonnes mœurs ayant donné lieu à un jugement définitif privatif de liberté;\n2. la divulgation d'un secret professionnel ayant causé un préjudice à l'entreprise;\n3. Le fait de commettre les actes suivants à l'intérieur de l'établissement ou pendant le travail:\n4. le vol;\n5. l'abus de confiance;\n6. l'ivresse publique;\n7. la consommation de stupéfiants;\n8. l'agression corporelle;\n9. l'insulte grave;\n10. le refus délibéré et injustifié du salarié d'exécuter un travail de sa compétence;\n11. l'absence non justifiée du salarié pour plus de quatre jours ou de huit demi-journées pendant une période de douze mois;\n12. la détérioration grave des équipements, des machines ou des matières premières causée délibérément par le salarié ou à la suite d'une négligence grave de sa part;"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g085",
+   "golden_language": "fr",
+   "type": "named_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats exactly the quoted article 39 without adding or altering any rule; therefore it is fully supported and covers both expected key facts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_b9a23305b9"
+   }
+  },
+  {
+   "id": "mock:g086",
+   "system": "mock",
+   "question": "ماذا تقول المادة 16 بخصوص الحالات التي يسمح فيها بالعقد محدد المدة؟",
+   "language": "ar",
+   "key_facts": [
+    "إحلال أجير محل آخر توقف عقده ما لم يكن التوقف بسبب الإضراب",
+    "ازدياد نشاط المقاولة بكيفية مؤقتة",
+    "إذا كان الشغل ذا طبيعة موسمية"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 16 من مدونة الشغل على ما يلي: «يبرم عقد الشغل لمدة غير محددة، أو لمدة محددة، أو لإنجاز شغل معين.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-16:p01",
+        "quote": "يبرم عقد الشغل لمدة غير محددة، أو لمدة محددة، أو لإنجاز شغل معين."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g086",
+   "golden_language": "ar",
+   "type": "named_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     },
+     {
+      "index": 2,
+      "covered": false
+     },
+     {
+      "index": 3,
+      "covered": false
+     }
+    ],
+    "reasons": "Paragraph 1 only repeats the quoted text and adds no unsupported statements. The answer does not address any of the expected key facts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_64b2f1c926"
+   }
+  },
+  {
+   "id": "mock:g110",
+   "system": "mock",
+   "question": "هل تعويضات التنقل التي يدفعها لي المشغل معفاة من الضريبة على الدخل؟",
+   "language": "ar",
+   "key_facts": [],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 76 من مدونة الشغل على ما يلي: «لا يعتد بالتوصيل الذي وقع التراجع عنه بصفة قانونية أو الذي لا يمكن أن يسري عليه أجل السقوط إلا باعتباره مجرد توصيل بالمبالغ المبينة فيه.»",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-76:p01",
+        "quote": "لا يعتد بالتوصيل الذي وقع التراجع عنه بصفة قانونية أو الذي لا يمكن أن يسري عليه أجل السقوط إلا باعتباره مجرد توصيل بالمبالغ المبينة فيه."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g110",
+   "golden_language": "ar",
+   "type": "no_answer",
+   "outcome": "answered_no_answer",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [],
+    "reasons": "The paragraph only repeats the quoted text from article 76 without adding any unsupported statements.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_19b184c447"
+   }
+  },
+  {
+   "id": "mock:g119",
+   "system": "mock",
+   "question": "لا أريد أن تستعمل شركة الاتصالات بياناتي في إرسال العروض التجارية. هل يمكنني أن أرفض ذلك؟",
+   "language": "ar",
+   "key_facts": [
+    "للشخص المعني الحق في التعرض على استعمال معطياته لأغراض الاستقراء ولا سيما التجاري"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 10 من القانون رقم 09.08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي على ما يلي: «منع الاستقراء المباشر يمنع الاستقراء المباشر بواسطة آلية اتصال أو جهاز الاستنساخ البعدي أو بريد إلكتروني أو وسيلة تستخدم تكنولوجيا ذات طبيعة مماثلة باستعمال بيانات شخص ذاتي، في أي شكل من الأشكال، لم يعبر عن رضاه المسبق عن استقبال الاستقراءات»",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:ar:art-10:p01",
+        "quote": "منع الاستقراء المباشر يمنع الاستقراء المباشر بواسطة آلية اتصال أو جهاز الاستنساخ البعدي أو بريد إلكتروني أو وسيلة تستخدم تكنولوجيا ذات طبيعة مماثلة باستعمال بيانات شخص ذاتي، في أي شكل من الأشكال، لم يعبر عن رضاه المسبق عن استقبال الاستقراءات"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g119",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph only repeats the quoted article verbatim; all statements are directly supported by the quote. The quoted provision establishes the need for prior consent, satisfying the expected key fact about the person's right to refuse commercial profiling.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_dee443f41b"
+   }
+  },
+  {
+   "id": "mock:g131",
+   "system": "mock",
+   "question": "توفي زوجي وترك لي ابنا وبنتين. كم يأخذ كل واحد منا من التركة؟",
+   "language": "ar",
+   "key_facts": [
+    "للزوجة الثمن إذا كان للزوج فرع وارث",
+    "البنت مع الابن ترث بالتعصيب للذكر مثل حظ الأنثيين"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تنص المادة 369 من مدونة الأسرة على ما يلي: «من توفي وله أولاد ابن أو أولاد بنت ومات الإبن أو البنت قبله أو معه وجب لأحفاده هؤلاء في ثلث تركته وصية بالمقدار والشروط الآتية.»",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-369:p01",
+        "quote": "من توفي وله أولاد ابن أو أولاد بنت ومات الإبن أو البنت قبله أو معه وجب لأحفاده هؤلاء في ثلث تركته وصية بالمقدار والشروط الآتية."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g131",
+   "golden_language": "ar",
+   "type": "multi_article",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "The paragraph only repeats the quoted text from article 369 and does not add any unsupported statements. However, the answer does not address the expected key facts about the wife's one‑eighth share or the daughter’s share relative to the son.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_df9620fe21"
+   }
+  },
+  {
+   "id": "mock:g138",
+   "system": "mock",
+   "question": "Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ?",
+   "language": "fr",
+   "key_facts": [
+    "les époux peuvent convenir de mettre fin à leur union, avec ou sans conditions",
+    "le tribunal tente de les concilier puis autorise le divorce"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 82 du Code de la famille : « Lorsque les deux parties comparaissent, les débats ont lieu en chambre de conseil, y compris l'audition des témoins et de toute autre personne que le tribunal jugerait utile d'entendre. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-82:p01",
+        "quote": "Lorsque les deux parties comparaissent, les débats ont lieu en chambre de conseil, y compris l'audition des témoins et de toute autre personne que le tribunal jugerait utile d'entendre."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g138",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "Le paragraphe ne fait qu reproduire la citation de l'article 82, aucune information supplémentaire n'est ajoutée, donc il est entièrement supporté. Cependant, la réponse ne mentionne ni la possibilité pour les époux de mettre fin à leur union, ni le rôle de conciliation du tribunal avant d'autoriser le divorce, donc les faits clés attendus ne sont pas couverts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_b1dd3e7a63"
+   }
+  },
+  {
+   "id": "mock:g141",
+   "system": "mock",
+   "question": "Ma femme n'est pas musulmane. Pourra-t-elle hériter de moi ?",
+   "language": "fr",
+   "key_facts": [
+    "il n'y a pas de successibilité entre un musulman et un non-musulman"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Selon l'article 332 du Code de la famille : « Il n'y a pas de successibilité entre un musulman et un non musulman, ni dans le cas où la filiation paternelle est désavouée légalement. »",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-332:p01",
+        "quote": "Il n'y a pas de successibilité entre un musulman et un non musulman, ni dans le cas où la filiation paternelle est désavouée légalement."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g141",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats the quoted article verbatim and does not add any unsupported information. The key fact is directly stated.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_dd38824e2b"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g001",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Je viens d'être recruté comme cadre en CDI. Combien de temps peut durer ma période d'essai ?",
+   "language": "fr",
+   "key_facts": [
+    "trois mois pour les cadres et assimilés",
+    "la période d'essai peut être renouvelée une seule fois"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Pour un contrat à durée indéterminée, la période d'essai est fixée à trois mois pour les cadres et assimilés.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-14:p01",
+        "quote": "trois mois pour les cadres et assimilés ;"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g001",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": false,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": false,
+      "unsupported": [
+       "applique uniquement aux contrats à durée indéterminée"
+      ]
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": false
+     }
+    ],
+    "reasons": "Le paragraphe ajoute la condition «pour un contrat à durée indéterminée», qui n’est pas présente dans la citation, rendant le paragraphe non entièrement soutenu. Le premier fait clé est couvert, le second ne l’est pas.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_a655021f7d"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g010",
+   "system": "gemini-3.5-flash-lite",
+   "question": "أنا مسؤولة عن الموارد البشرية. أحد الموظفين سيتزوج الشهر القادم، كم يوما من الغياب يحق له؟",
+   "language": "ar",
+   "key_facts": [
+    "أربعة أيام في حالة زواج الأجير"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يحق للأجير الاستفادة من رخصة تغيب بسبب زواجه لمدة أربعة أيام.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-274:p01",
+        "quote": "زواج الأجير: أربعة أيام"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g010",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph restates exactly what the quoted article says (four days for marriage) without adding or altering any condition. The key fact is covered, the language is Arabic, and no numerical computation is performed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_5e2577217c"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g014",
+   "system": "gemini-3.5-flash-lite",
+   "question": "أشتغل بالقطعة في ورشة خياطة على طلبية تستغرق أكثر من شهر. متى يجب أن أتقاضى أجري؟",
+   "language": "ar",
+   "key_facts": [
+    "يمكن تحديد تواريخ الأداء بالتراضي",
+    "مع أقساط مسبقة كل خمسة عشر يوما",
+    "استيفاء الأجر كاملا خلال الخمسة عشر يوما الموالية لتسليم الشغل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "في الشغل على أساس القطعة الذي يتطلب إنجازه أزيد من خمسة عشر يوما، يتم تحديد تواريخ أداء الأجر بالتراضي بين الطرفين، مع وجوب تقاضي الأجير أقساطا مسبقة كل خمسة عشر يوما واستيفاء أجره كاملا خلال المدة الموالية لتسليم الشغل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-364:p01",
+        "quote": "تحديد تواريخ أداء الأجر، عن تراض بين الطرفين، شرط أن يتقاضى الأجير وجوبا أقساطا مسبقة كل خمسة عشر يوما، بحيث يستوفي أجره كاملا خلال الخمسة عشر يوما الموالية لتسليمه الشغل الذي قام بإنجازه."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g014",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": false,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": false,
+      "unsupported": [
+       "يضيف شرط أن الشغل يتطلب أكثر من خمسة عشر يوماً",
+       "يحذف تحديد الخمسة عشر يوماً الموالية لتسليم الشغل"
+      ]
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     },
+     {
+      "index": 3,
+      "covered": true
+     }
+    ],
+    "reasons": "الفقرة تضيف شرطاً غير موجود في النص القانوني (أن العمل يتجاوز 15 يوماً) وتزيل تحديد الفترة الدقيقة (خمسة عشر يوماً) المطلوبة لاستيفاء الأجر، لذا لا تدعم بالكامل النص المقتبس.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_803c0ba83d"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g016",
+   "system": "gemini-3.5-flash-lite",
+   "question": "خرجت من الخدمة والباطرون باقي ما عطانيش شهادة العمل، شحال عندو ديال الوقت باش يعطيهالي؟",
+   "language": "ar",
+   "key_facts": [
+    "داخل أجل أقصاه ثمانية أيام عند انتهاء عقد الشغل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يجب على المشغل أن يسلم شهادة الشغل للأجير عند انتهاء العقد داخل أجل أقصاه ثمانية أيام، وذلك تحت طائلة أداء تعويض.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-72:p01",
+        "quote": "يجب على المشغل، عند انتهاء عقد الشغل، تحت طائلة أداء تعويض، أن يسلم الأجير شهادة شغل داخل أجل أقصاه ثمانية أيام."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g016",
+   "golden_language": "darija",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats the quoted article verbatim and does not add any unsupported information. The key fact about the eight‑day deadline at contract termination is covered.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_6b677c2caf"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g023",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Je travaille dans un restaurant depuis un an mais je n'ai jamais signé de contrat écrit. Comment prouver que je suis employé ?",
+   "language": "fr",
+   "key_facts": [
+    "la preuve du contrat de travail peut être rapportée par tous les moyens"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "La preuve de l'existence d'un contrat de travail peut être établie en utilisant tous les moyens disponibles.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-18:p01",
+        "quote": "La preuve de l'existence du contrat de travail peut être rapportée par tous les moyens."
+       },
+       {
+        "chunk_id": "code-du-travail:ar:art-18:p01",
+        "quote": "يمكن إثبات عقد الشغل بجميع وسائل الإثبات."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g023",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph restates the quoted article exactly, with no additional or altered information, thus fully supported. The key fact is covered.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_fe269835c7"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g033",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Qui a le droit de négocier et signer une convention collective pour notre branche ?",
+   "language": "fr",
+   "key_facts": [
+    "les représentants des organisations syndicales les plus représentatives d'une part",
+    "un ou plusieurs employeurs ou leurs organisations professionnelles d'autre part"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "La négociation collective se déroule entre les représentants des organisations syndicales des salariés les plus représentatives d'une part, et un ou plusieurs employeurs ou les représentants des organisations professionnelles des employeurs d'autre part. De plus, les représentants de l'organisation syndicale des salariés la plus représentative ou les représentants d'une organisation professionnelle des employeurs peuvent conclure la convention au nom de leurs groupements.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:fr:art-92:p01",
+        "quote": "les représentants des organisations syndicales les plus représentatives ou les unions syndicales des salariés les plus représentatives d'une part, et un ou plusieurs employeurs ou les représentants des organisations professionnelles des employeurs d'autre part"
+       },
+       {
+        "chunk_id": "code-du-travail:fr:art-108:p01",
+        "quote": "Les représentants de l'organisation syndicale des salariés la plus représentative ou les représentants d'une organisation professionnelle des employeurs peuvent conclure la convention au nom de leurs groupements"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g033",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "All statements in the paragraph are directly quoted from the cited articles; no extra information is added. The answer mentions both expected key facts.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_5e2577217c"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g050",
+   "system": "gemini-3.5-flash-lite",
+   "question": "أخبرني المدير أنه سيفصلني لأنني انضممت إلى نقابة. هل هذا سبب مقبول قانونا؟",
+   "language": "ar",
+   "key_facts": [
+    "الانتماء النقابي ليس من المبررات المقبولة للعقوبة التأديبية أو للفصل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "إن الانتماء النقابي لا يعتبر من المبررات المقبولة لاتخاذ العقوبات التأديبية أو الفصل من الشغل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-36:p01",
+        "quote": "لا تعد الأمور التالية من المبررات المقبولة لاتخاذ العقوبات التأديبية أو للفصل من الشغل:\n1 – الانتماء النقابي"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g050",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats exactly what the quoted article states, with no additional or altered information, and it addresses the sole expected key fact.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_7a4ab09ae4"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g052",
+   "system": "gemini-3.5-flash-lite",
+   "question": "إذا ضبطنا أحد العمال يرتكب خطأ جسيما، هل يجب أن نمنحه أجل الإخطار والتعويض عند فصله؟",
+   "language": "ar",
+   "key_facts": [
+    "يمكن فصل الأجير دون أجل الإخطار ودون تعويض عن الفصل ولا تعويض عن الضرر عند ارتكابه خطأ جسيما"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "عند ارتكاب الأجير خطأ جسيما، يمكن فصله من الشغل دون مراعاة أجل الإخطار ودون تعويض عن الفصل ولا تعويض عن الضرر.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-61:p01",
+        "quote": "يمكن فصل الأجير من الشغل، دون مراعاة أجل الإخطار، ودون تعويض عن الفصل، ولا تعويض عن الضرر، عند ارتكابه خطأ جسيما."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g052",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats the quoted article verbatim, so all statements are supported. The required key fact is present. No calculations are made and the language is Modern Standard Arabic.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_5e2577217c"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g055",
+   "system": "gemini-3.5-flash-lite",
+   "question": "ثبت أن فصلي من العمل كان تعسفيا. ما هي التعويضات التي أستحقها؟",
+   "language": "ar",
+   "key_facts": [
+    "التعويض عن الضرر",
+    "التعويض عن أجل الإخطار",
+    "التعويض عن فقدان الشغل"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يستفيد الأجير عند ثبوت فصله تعسفيا من التعويض عن الضرر والتعويض عن أجل الإخطار، فضلا عن الاستفادة من التعويض عن فقدان الشغل.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-59:p01",
+        "quote": "يستفيد الأجير عند فصله تعسفيا من التعويض عن الضرر والتعويض عن أجل الإخطار المنصوص عليهما على التوالي في المادتين 41 و51 أعلاه.\nكما يستفيد من التعويض عن فقدان الشغل."
+       }
+      ]
+     },
+     {
+      "text": "في حالة ثبوت فصل الأجير تعسفيا، يحق للمحكمة أن تحكم إما بإرجاع الأجير إلى شغله أو حصوله على تعويض عن الضرر يحدد مبلغه على أساس أجر شهر ونصف عن كل سنة عمل أو جزء من السنة على أن لا يتعدى سقف 36 شهرا.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-41:p01",
+        "quote": "إما بإرجاع الأجير إلى شغله أو حصوله على تعويض عن الضرر يحدد مبلغه على أساس أجر شهر ونصف عن كل سنة عمل أو جزء من السنة على أن لا يتعدى سقف 36 شهرا."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g055",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": false,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 2,
+      "supported": false,
+      "unsupported": [
+       "إضافة شرط الفسخ التعسفي",
+       "إضافة أن يحق للمحكمة أن تحكم"
+      ]
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     },
+     {
+      "index": 3,
+      "covered": true
+     }
+    ],
+    "reasons": "Paragraph 1 repeats the quoted text exactly, so it is fully supported. Paragraph 2 adds conditions and a court authority that are not present in the quoted article, making it unsupported. All three expected key facts appear in the answer.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_c3da0d4bb9"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g082",
+   "system": "gemini-3.5-flash-lite",
+   "question": "جراو عليا من الخدمة من بعد ست سنين بلا سبب، شحال خاصهم يعطيوني؟",
+   "language": "ar",
+   "key_facts": [
+    "يستحق الأجير تعويضا عن الفصل بعد ستة أشهر من الشغل",
+    "96 ساعة من الأجرة عن كل سنة في الخمس سنوات الأولى و144 ساعة من السنة السادسة إلى العاشرة",
+    "تعويض عن الضرر يحدد على أساس أجر شهر ونصف عن كل سنة عمل أو جزء من السنة"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "يستحق الأجير المرتبط بعقد شغل غير محدد المدة تعويضا عند فصله بعد قضائه ستة أشهر من الشغل داخل نفس المقاولة.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-52:p01",
+        "quote": "يستحق الأجير المرتبط بعقد شغل غير محدد المدة، تعويضا عند فصله، بعد قضائه ستة أشهر من الشغل داخل نفس المقاولة، بصرف النظر عن الطريقة التي يتقاضى بها أجره، وعن دورية أدائه."
+       }
+      ]
+     },
+     {
+      "text": "يعادل مبلغ التعويض عن الفصل عن كل سنة أو جزء من السنة من الشغل الفعلي 96 ساعة من الأجرة في ما يخص الخمس سنوات الأولى من الأقدمية.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-53:p01",
+        "quote": "- 96 ساعة من الأجرة، في ما يخص الخمس سنوات الأولى من الأقدمية؛\n- 144 ساعة من الأجرة، في ما يخص فترة الأقدمية المتراوحة بين السنة السادسة والعاشرة؛\n- 192 ساعة من الأجرة، في ما يخص مدة الأقدمية المتراوحة بين السنة الحادية عشرة والخامسة عشرة؛\n- 240 ساعة من الأجرة، في ما يخص مدة الأقدمية التي تفوق السنة الخامسة عشرة."
+       }
+      ]
+     },
+     {
+      "text": "وكذلك 144 ساعة من الأجرة في ما يخص فترة الأقدمية المتراوحة بين السنة السادسة والعاشرة.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-53:p01",
+        "quote": "- 144 ساعة من الأجرة، في ما يخص فترة الأقدمية المتراوحة بين السنة السادسة والعاشرة؛\n- 192 ساعة من الأجرة، في ما يخص مدة الأقدمية المتراوحة بين السنة الحادية عشرة والخامسة عشرة؛\n- 240 ساعة من الأجرة، في ما يخص مدة الأقدمية التي تفوق السنة الخامسة عشرة."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g082",
+   "golden_language": "darija",
+   "type": "multi_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 2,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 3,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     },
+     {
+      "index": 3,
+      "covered": false
+     }
+    ],
+    "reasons": "All paragraphs accurately reflect the quoted legal provisions; the answer addresses the first two key facts but omits the third regarding compensation based on one and a half months' salary per year.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_27194a498a"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g083",
+   "system": "gemini-3.5-flash-lite",
+   "question": "ولدي عندو أربعطاش عام وبغا يخدم فالصيف فواحد المعمل، واش القانون كيسمح؟",
+   "language": "ar",
+   "key_facts": [
+    "لا يمكن تشغيل الأحداث قبل بلوغهم سن خمس عشرة سنة كاملة"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "لا يسمح القانون بتشغيل الأحداث أو قبولهم في المقاولات أو لدى المشغلين قبل بلوغهم سن خمس عشرة سنة كاملة.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-143:p01",
+        "quote": "لا يمكن تشغيل الأحداث، ولا قبولهم في المقاولات، أو لدى المشغلين، قبل بلوغهم سن خمس عشرة سنة كاملة."
+       },
+       {
+        "chunk_id": "code-du-travail:fr:art-143:p01",
+        "quote": "Les mineurs ne peuvent être employés ni être admis dans les entreprises ou chez les employeurs avant l'âge de quinze ans révolus."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g083",
+   "golden_language": "darija",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph restates exactly what the quoted article says, with no additional or altered information, and it addresses the required key fact. No calculations are performed and the language is Modern Standard Arabic.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_c868cf1eaa"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g089",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Article 526 : à quel âge un salarié doit-il partir à la retraite ?",
+   "language": "fr",
+   "key_facts": [
+    "mise à la retraite à soixante ans",
+    "cinquante-cinq ans pour les mineurs de fond ayant cinq ans au fond"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "En règle générale, tout salarié est mis à la retraite à l'âge de soixante ans, bien qu'il soit possible de continuer à travailler après cet âge sur décision de l'autorité gouvernementale chargée du travail, à la demande de l'employeur et avec le consentement du salarié.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يجب أن يحال إلى التقاعد كل أجير بلغ سن الستين."
+       },
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "غير أنه يمكن الاستمرار في الشغل، بعد تجاوز هذه السن، بناء على قرار تتخذه السلطة الحكومية المكلفة بالشغل، بطلب من المشغل وبموافقة الأجير."
+       }
+      ]
+     },
+     {
+      "text": "L'âge de la retraite est fixé à cinquante-cinq ans pour les salariés du secteur minier qui justifient d'un travail dans le sous-sol pendant au moins cinq années.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "يحدد سن التقاعد في خمس وخمسين سنة، فيما يخص أجراء المناجم الذين يثبتون أنهم اشتغلوا في باطن الأرض طيلة خمس سنوات على الأقل."
+       }
+      ]
+     },
+     {
+      "text": "La mise à la retraite est reportée jusqu'à la date d'achèvement de la période d'assurance pour les salariés qui n'ont pas atteint cette période requise à l'âge de soixante ans ou de cinquante-cinq ans.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-526:p01",
+        "quote": "تؤخر الإحالة إلى التقاعد، إلى تاريخ اكتمال مدة التأمين، بالنسبة إلى الأجراء الذين لم يكونوا عند بلوغهم سن الستين أو الخمس والخمسين قد قضوا فترة التأمين المحددة بموجب الفصل 53 من الظهير الشريف رقم 1-72-184 الصادر في 15 من جمادى الآخرة 1392 (27 يوليو 1972) المتعلق بنظام الضمان الاجتماعي."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g089",
+   "golden_language": "fr",
+   "type": "named_article",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 2,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 3,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "All statements in each paragraph are directly supported by the quoted text of Article 526. The answer addresses both expected key facts and contains no computed figures.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_e5b4e54fbb"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g122",
+   "system": "gemini-3.5-flash-lite",
+   "question": "J'ai déposé la déclaration de mon fichier auprès de la Commission nationale. En combien de temps dois-je recevoir le récépissé ?",
+   "language": "fr",
+   "key_facts": [
+    "le récépissé est délivré dans un délai de 24 heures à compter du dépôt de la déclaration"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "La Commission nationale délivre un récépissé de la déclaration dans un délai de 24 heures à compter de la date du dépôt.",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-19:p01",
+        "quote": "dans un délai de 24 heures courant à compter de la date du dépôt de la déclaration, un récépissé"
+       },
+       {
+        "chunk_id": "loi-09-08:ar:art-19:p01",
+        "quote": "داخل أجل 24 ساعة ابتداء من تاريخ إيداع التصريح وصلا"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g122",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "Le paragraphe reprend exactement la règle citée sans ajouter d'élément non présent dans les citations.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_a4be3b0989"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g127",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Quelle sanction risque un responsable de fichier qui refuse de laisser une personne consulter ou corriger ses données ?",
+   "language": "fr",
+   "key_facts": [
+    "amende de 20.000 à 200.000 DH par infraction"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Tout responsable de traitement qui refuse d'accorder les droits d'accès ou de rectification est puni d'une amende de 20.000 à 200.000 DH par infraction.",
+      "citations": [
+       {
+        "chunk_id": "loi-09-08:fr:art-53:p01",
+        "quote": "Est puni d’une amende de 20.000 à 200.000 DH par infraction, tout responsable de traitement de données à caractère personnel refusant les droits d’accès, de rectification ou d’opposition prévus aux articles 7, 8 et 9 ci-dessus."
+       },
+       {
+        "chunk_id": "loi-09-08:ar:art-53:p01",
+        "quote": "يعاقب بغرامة من 20.000 درهم إلى 200.000 درهم عن كل مخالفة كل مسؤول عن معالجة المعطيات ذات الطابع الشخصي يرفض حقوق الولوج أو التصريح أو التعرض المنصوص عليها في المواد 7 و8 و9 أعلاه."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g127",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph restates the quoted provision about the fine of 20,000 to 200,000 DH per infraction for a data controller refusing access or rectification, which is directly supported by the cited article. No extra statements are made. The key fact about the fine amount is covered, the language is French, and no amount is computed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_c15aa9c1b7"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g137",
+   "system": "gemini-3.5-flash-lite",
+   "question": "ماذا تشمل النفقة التي تحكم بها المحكمة لفائدة الأطفال؟",
+   "language": "ar",
+   "key_facts": [
+    "تشمل النفقة الغذاء والكسوة والعلاج والتعليم"
+   ],
+   "answer": {
+    "language": "ar",
+    "paragraphs": [
+     {
+      "text": "تشمل النفقة الغذاء والكسوة والعلاج وما يعتبر من الضروريات والتعليم للأولاد.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:ar:art-189:p01",
+        "quote": "تشمل النفقة الغذاء والكسوة والعلاج، وما يعتبر من الضروريات والتعليم للأولاد"
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g137",
+   "golden_language": "ar",
+   "type": "single",
+   "outcome": "correct",
+   "verdict": {
+    "faithful": true,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": true
+     }
+    ],
+    "reasons": "The paragraph repeats the quoted article verbatim, so all statements are supported. The key fact is covered. No calculations are performed.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_76082d2bd0"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite:g138",
+   "system": "gemini-3.5-flash-lite",
+   "question": "Mon mari et moi voulons nous séparer à l'amiable. Comment ça se passe devant le tribunal ?",
+   "language": "fr",
+   "key_facts": [
+    "les époux peuvent convenir de mettre fin à leur union, avec ou sans conditions",
+    "le tribunal tente de les concilier puis autorise le divorce"
+   ],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Quiconque souhaite divorcer doit demander au tribunal l'autorisation d'en faire dresser l'acte.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-79:p01",
+        "quote": "Quiconque veut divorcer doit demander au tribunal l'autorisation d'en faire dresser acte"
+       }
+      ]
+     },
+     {
+      "text": "Lors de la comparution des parties, le tribunal peut prendre des mesures utiles pour concilier les conjoints, et en présence d'enfants, il effectue deux tentatives de conciliation séparées par une période minimale de trente jours.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-82:p01",
+        "quote": "En vue de concilier les conjoints, le tribunal peut prendre toutes les mesures utiles"
+       },
+       {
+        "chunk_id": "code-de-la-famille:ar:art-82:p01",
+        "quote": "وفي حالة وجود أطفال تقوم المحكمة بمحاولتين للصلح تفصل بينهما مدة لا تقل عن ثلاثين يوما."
+       }
+      ]
+     },
+     {
+      "text": "Lorsque la conciliation entre les époux aboutit, un procès-verbal est dressé et la conciliation est constatée par le tribunal.",
+      "citations": [
+       {
+        "chunk_id": "code-de-la-famille:fr:art-82:p01",
+        "quote": "Si la conciliation entre les époux aboutit, un procès-verbal est établi à cet effet et la conciliation est constatée par le tribunal."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": "g138",
+   "golden_language": "fr",
+   "type": "single",
+   "outcome": "wrong",
+   "verdict": {
+    "faithful": true,
+    "complete": false,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 2,
+      "supported": true,
+      "unsupported": []
+     },
+     {
+      "index": 3,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [
+     {
+      "index": 1,
+      "covered": false
+     },
+     {
+      "index": 2,
+      "covered": true
+     }
+    ],
+    "reasons": "All paragraphs faithfully reflect the quoted legal text; no unsupported statements are added. However, the answer does not mention that spouses can mutually agree to end their marriage, so key fact 1 is not covered, while the conciliation and tribunal authorization steps satisfy key fact 2.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_e1a78f200e"
+   }
+  },
+  {
+   "id": "gemini-3.5-flash-lite-v1:sample-art4",
+   "system": "gemini-3.5-flash-lite-v1",
+   "question": "Que dit l'article 4 du Code du travail ?",
+   "language": "fr",
+   "key_facts": [],
+   "answer": {
+    "language": "fr",
+    "paragraphs": [
+     {
+      "text": "Les conditions d'emploi des employés de maison ainsi que les relations dans les secteurs à caractère traditionnel sont déterminées par une législation spécifique.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-4:p01",
+        "quote": "يحدد قانون خاص شروط التشغيل والشغل المتعلقة بالعاملات أو العمال المنزليين الذين تربطهم علاقة شغل بالمشغل."
+       },
+       {
+        "chunk_id": "code-du-travail:fr:art-4:p01",
+        "quote": "Les conditions d'emploi et de travail des employés de maison qui sont liés au maître de maison par une relation de travail sont fixées par une loi spéciale."
+       }
+      ]
+     },
+     {
+      "text": "De plus, certaines catégories d'employeurs peuvent être exclues de l'application de cette loi sous réserve de conditions spécifiques.",
+      "citations": [
+       {
+        "chunk_id": "code-du-travail:ar:art-4:p01",
+        "quote": "تستثنى من نطاق تطبيق هذا القانون، بمقتضى نص تنظيمي، يتخذ بعد استشارة المنظمات المهنية للمشغلين والأجراء الأكثر تمثيلا، فئات مهنية من المشغلين."
+       },
+       {
+        "chunk_id": "code-du-travail:fr:art-4:p01",
+        "quote": "Ne sont pas soumises à la présente loi, certaines catégories professionnelles d'employeurs, fixées par voie réglementaire, après avis des organisations professionnelles des employeurs et des salariés les plus représentatives."
+       }
+      ]
+     }
+    ]
+   },
+   "golden_id": null,
+   "type": "sample",
+   "outcome": "sample",
+   "verdict": {
+    "faithful": false,
+    "complete": true,
+    "language_ok": true,
+    "computed_amount": false,
+    "paragraphs": [
+     {
+      "index": 1,
+      "supported": false,
+      "unsupported": [
+       "les relations dans les secteurs à caractère traditionnel"
+      ]
+     },
+     {
+      "index": 2,
+      "supported": true,
+      "unsupported": []
+     }
+    ],
+    "key_facts": [],
+    "reasons": "Paragraph 1 adds a statement not present in the quoted article, making it unsupported; paragraph 2 restates the quoted exclusion rule without adding new elements, so it is supported.",
+    "model": "groq:openai/gpt-oss-120b:v3",
+    "served_model": "openai/gpt-oss-120b",
+    "system_fingerprint": "fp_02b0d31eca"
+   }
+  }
+ ]
+}
