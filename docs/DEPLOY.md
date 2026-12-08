@@ -75,26 +75,29 @@ figures.
      name fetches and unpacks the archive into `data/`;
    - secret `HF_TOKEN` if the dataset is private (the build reads it through a secret
      mount; locally: `docker build --secret id=HF_TOKEN,env=HF_TOKEN ...`);
-   - secret `GEMINI_API_KEY` (optional): with it, `QUERY_REWRITER=auto` (the default)
-     rewrites Darija and Arabizi questions with Gemini; without it, with the reviewed
-     lexicon. Set it as a *secret*, not a variable, so it is not shown in the Space
-     settings or copied to duplicates of the Space. It is read at run time only, never at
-     build time, and `.env` is excluded from the build context.
+   - variables `LLM_PROVIDER`, `LLM_MODEL` (and `LLM_BASE_URL` for an
+     `openai_compatible` provider) and secret `LLM_API_KEY` (all optional; see the provider
+     table in the README): with them, `QUERY_REWRITER=auto` (the default) rewrites Darija
+     and Arabizi questions with the LLM; without them, with the reviewed lexicon. Set the
+     key as a *secret*, not a variable, so it is not shown in the Space settings or copied
+     to duplicates of the Space. It is read at run time only, never at build time, and
+     `.env` is excluded from the build context.
 
-   **When the Gemini quota runs out** (HTTP 429), or Gemini is overloaded (503), times out
-   (`GEMINI_TIMEOUT`, 8 s) or answers badly, the question falls back to the lexicon rewrite at once
-   (`GEMINI_RATE_LIMIT_WAIT=0`, the default: a visitor never waits for a retry), with a
-   warning in the logs; the answer still works, as it did before Gemini. Keep the default
+   **When the provider's quota runs out** (HTTP 429), or it is overloaded (503), times out
+   (`REWRITER_TIMEOUT`, 8 s) or answers badly, the question falls back to the lexicon rewrite at once
+   (`LLM_RATE_LIMIT_WAIT=0`, the default: a visitor never waits for a retry), with a
+   warning in the logs; the answer still works, as it does without an LLM. Keep the default
    `REWRITE_LLM_LONG_FRENCH=false` so French and Arabic questions never use the quota.
    Rewrites are cached in `data/cache/rewrites.jsonl`, which the free tier's
    non-persistent disk loses on restart.
 
-   **Privacy.** The free tier of the Gemini API lets Google use what it receives to improve
-   its products, and people may read it. With a key set, `/ready` reports
-   `llm_rewriting: true` and the page says so under the title, in French or Arabic, and asks
-   visitors not to include personal details. A paid key (Google's terms for paid use do
-   not allow that use) would make the note inaccurate: change `privacy_gemini` in
-   `ui/texts.py` then.
+   **Privacy.** What the LLM provider may do with what it receives depends on its terms
+   (some free tiers use it to improve their products, and people may read it). With an LLM
+   configured, `/ready` reports `llm_rewriting: true` (and `llm_answers: true` when it
+   writes the answers) and the page says, under the title, in French or Arabic, that the
+   question goes to the LLM provider chosen by the operator, and asks visitors not to
+   include personal details. Read your provider's terms; the texts are `privacy_llm` and
+   `privacy_llm_answers` in `ui/texts.py`.
 
 4. **On first start** the container runs in `space` mode (the entrypoint sees `SPACE_ID`):
    the API on `127.0.0.1:8000`, the page on port 7860. The models download from the Hub into
@@ -110,13 +113,13 @@ the client address the Space proxy forwards.
 
 In `space` mode the entrypoint sets `SPACE_MODE=true` (a Space variable `SPACE_MODE=false`
 turns it off); set it yourself on any small CPU host (see [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md)).
-It fills in, unless they are set explicitly: `RERANK_QUERY=msa` (a Gemini rewrite is
+It fills in, unless they are set explicitly: `RERANK_QUERY=msa` (an LLM rewrite is
 reranked once, against its MSA query, instead of twice), `RERANK_CANDIDATES=15`,
 `RERANK_POOL_EXTRA=1` (instead of 3) and `RERANK_POOL_MAX=20`. Reranking is most of the
 time on a CPU, and its cost follows the number of (query, chunk) pairs scored.
 
 Candidates and pool, chosen on the 151 reviewed questions (development machine, 8 cores; pairs per question,
-French and Arabic / Darija; these runs reranked Gemini rewrites twice):
+French and Arabic / Darija; these runs reranked the LLM rewrites twice):
 
 | Preset | Pairs FR, AR / Darija | Recall@5 | False refusals |
 |---|---|---|---|
@@ -156,9 +159,9 @@ timed). Rerank time per question:
 | Darija and Arabizi, `RERANK_QUERY=rewrites` (2 passes) | 8.0 s | 8.9 s |
 | Darija and Arabizi, `RERANK_QUERY=msa` (1 pass, the preset) | 4.0 s | 4.5 s |
 
-Add the query embedding (one query for French and Arabic, three for a Gemini rewrite) and,
-for Darija and Arabizi, the Gemini call (1 to 4 s when it was tried live; it falls back to
-the lexicon after `GEMINI_TIMEOUT`, 8 s). So expect roughly 4 s for a French or Arabic
+Add the query embedding (one query for French and Arabic, three for an LLM rewrite) and,
+for Darija and Arabizi, the rewriter call (1 to 4 s with `gemini-2.5-flash` when it was
+tried live; it falls back to the lexicon after `REWRITER_TIMEOUT`, 8 s). So expect roughly 4 s for a French or Arabic
 question and 6 to 9 s for a Darija or Arabizi one on 2 cores as fast as the development machine's;
 a shared vCPU or an Ampere core may be slower. Measure on the host (`LATENCY_PROBE`) before
 quoting a figure.
@@ -203,7 +206,7 @@ models and `./data` mounted, the int8 reranker:
 | Image size | 3.06 GB (models not included; see "Image size") |
 
 Latency is the full `POST /ask` round trip. Most of it is the reranker scoring each
-candidate pair on its own. These answers were extractive (no model call); with Gemini
+candidate pair on its own. These answers were extractive (no model call); with an LLM
 writing the answers, add the answer call: see
 [latency-gemini.md](results/latency-gemini.md) (7 December 2026, native, not in the container).
 

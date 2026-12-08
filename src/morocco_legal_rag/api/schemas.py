@@ -6,8 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from morocco_legal_rag.generate.answer import Answer, version_label
-from morocco_legal_rag.retrieve.search import Retriever
+from morocco_legal_rag.generate.answer import Answer, answer_language, version_label
+from morocco_legal_rag.retrieve.search import Retriever, SearchResult
 from morocco_legal_rag.schemas import Language
 
 Direction = Literal["rtl", "ltr"]
@@ -144,8 +144,45 @@ def answer_out(
             ]
             for number, law_ids in ambiguous.items()
         },
-        timings_ms=dict(retrieval.timings_ms) if retrieval else {},
+        timings_ms={
+            **(dict(retrieval.timings_ms) if retrieval else {}),
+            **({"generation": answer.generation_ms} if answer.generation_ms is not None else {}),
+        },
     )
+
+
+def found_out(question: str, result: SearchResult) -> list[SourceOut]:
+    """The articles retrieval found, before any is cited: one per law, article and language.
+
+    Sent by the answer stream while the answer is written (no quote yet).
+    """
+    language = answer_language(question, result.darija.is_darija)
+    found: list[SourceOut] = []
+    seen: set[tuple[str, str, Language]] = set()
+    for hit in result.hits:
+        meta = hit.chunk.metadata
+        key = (meta.law_id, meta.article_number, meta.language)
+        if key in seen:
+            continue
+        seen.add(key)
+        title = meta.law_title_ar if language is Language.AR else meta.law_title_fr
+        found.append(
+            SourceOut(
+                number=len(found) + 1,
+                chunk_id=hit.chunk.chunk_id,
+                law_id=meta.law_id,
+                law_title=title or meta.law_id,
+                article_number=meta.article_number,
+                language=meta.language,
+                direction=direction(meta.language),
+                version_label=version_label(meta.version_date, language),
+                quote=None,
+                stale_french=meta.language is Language.FR and meta.fr_version_mismatch,
+                authoritative_for=None,
+                see_also_for=None,
+            )
+        )
+    return found
 
 
 class ArticleText(BaseModel):

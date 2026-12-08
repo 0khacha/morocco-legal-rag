@@ -28,7 +28,7 @@ from morocco_legal_rag.index.store import (
 )
 from morocco_legal_rag.ingest.pipeline import ingest_law, sha256_of, write_outputs
 from morocco_legal_rag.manifest import load_manifest
-from morocco_legal_rag.retrieve.search import STAGES, Retriever, format_result
+from morocco_legal_rag.retrieve.search import STAGES, Candidates, Retriever, format_result
 from morocco_legal_rag.retrieve.smoke import (
     SmokeQuery,
     load_smoke_set,
@@ -1199,3 +1199,63 @@ def test_cli_eval_with_gemini_stops_at_the_daily_limit_and_resumes(
     assert rows["g002"]["answer"]["paragraphs"][0]["citations"][0]["chunk_id"]
     assert "generate" in rows["g002"]["timings_ms"]
     assert "Gemini calls" in report["llm_usage"]
+
+
+def test_parallel_retrieval_finds_the_same_candidates(data_dir: Path) -> None:
+    from morocco_legal_rag.retrieve.rewrite import Rewrite
+
+    class Slow:
+        name = "slow"
+
+        def rewrite(self, query: str, darija: object) -> Rewrite:
+            return Rewrite("الفصل دون مبرر مقبول", ("llm",), extra=("licenciement abusif",))
+
+    found: dict[bool, Candidates] = {}
+    for parallel in (False, True):
+        retriever = Retriever.open(
+            _settings(data_dir, parallel_retrieval=parallel), HashEmbedder(), CountingReranker()
+        )
+        retriever.rewriter = Slow()
+        try:
+            found[parallel] = retriever.candidates("wach lpatron y9der yjrini?")
+        finally:
+            retriever.close()
+    sequential, parallel_found = found[False], found[True]
+    assert list(parallel_found.rankings) == list(sequential.rankings)
+    assert parallel_found.rankings == sequential.rankings
+    assert parallel_found.fused == sequential.fused
+    assert parallel_found.queries == sequential.queries
+    assert {"rewrite", "bm25", "embed", "dense", "fusion"} <= set(parallel_found.timings_ms)
+
+
+def test_fewer_candidates_are_reranked_when_bm25_and_dense_agree(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = _settings(data_dir, rerank_candidates=15, rerank_candidates_agree=4)
+    retriever = Retriever.open(settings, HashEmbedder(), CountingReranker())
+    try:
+        assert retriever.retrievers_agree(
+            {"bm25_fr": ["a", "b", "c", "x"], "dense": ["c", "a", "b"], "dense_rewritten": []}
+        )
+        assert not retriever.retrievers_agree(
+            {"bm25_fr": ["a", "b", "d"], "dense": ["a", "b", "c"]}
+        )
+        # A rewrite's BM25 ranking does not count: only the question as typed.
+        assert not retriever.retrievers_agree(
+            {
+                "bm25_fr": ["x", "y", "z"],
+                "bm25_ar_rewritten": ["a", "b", "c"],
+                "dense": ["a", "b", "c"],
+            }
+        )
+        assert not retriever.retrievers_agree({"bm25_fr": ["a"], "dense": ["a"]})
+        found = retriever.candidates("durée du travail par semaine")
+        monkeypatch.setattr(retriever, "retrievers_agree", lambda rankings: False)
+        full = retriever.rerank(found)
+        monkeypatch.setattr(retriever, "retrievers_agree", lambda rankings: True)
+        fewer = retriever.rerank(found)
+    finally:
+        retriever.close()
+    assert len(full.candidate_scores) > 4
+    assert len(fewer.candidate_scores) == 4
+    assert set(fewer.candidate_scores) <= set(full.candidate_scores)

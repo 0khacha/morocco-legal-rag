@@ -11,9 +11,10 @@ rewrite can add evidence but never hide what the original query matched.
   built from the reviewed Arabizi variants (:mod:`~morocco_legal_rag.lang.arabizi`), and a
   long question (``min_words`` or more) is condensed to its last interrogative sentence,
   cut after a ``:`` that introduces it.
-* :class:`~morocco_legal_rag.retrieve.llm_rewrite.GeminiRewriter` (``QUERY_REWRITER=gemini``):
-  Darija and Arabizi rewritten by Gemini into an MSA and a French query, cached on disk,
-  with this lexicon rewriter as the fallback (``gemini+lexicon`` searches both).
+* :class:`~morocco_legal_rag.retrieve.llm_rewrite.LLMRewriter` (``QUERY_REWRITER=llm``):
+  Darija and Arabizi rewritten by the configured rewriter model into an MSA and a French
+  query, cached on disk, with this lexicon rewriter as the fallback (``llm+lexicon``
+  searches both).
 """
 
 from __future__ import annotations
@@ -142,20 +143,46 @@ def make_rewriter(settings: Settings) -> QueryRewriter | None:
     if mode == "off":
         return None
     lexicon = MockRewriter(condense=settings.rewrite_condense)
-    if not mode.startswith("gemini"):
+    endpoint = settings.rewriter_endpoint
+    if not mode.startswith("llm") or endpoint is None:
         return lexicon
-    from morocco_legal_rag.retrieve.llm_rewrite import GeminiRewriter, RewriteCache
+    from morocco_legal_rag.retrieve.llm_rewrite import GeminiRewriter, LLMRewriter, RewriteCache
 
-    assert settings.gemini_api_key is not None  # checked by Settings
-    return GeminiRewriter(
-        settings.gemini_api_key.get_secret_value(),
-        model=settings.gemini_model,
+    cache = RewriteCache(settings.rewrite_cache)
+    with_lexicon = mode == "llm+lexicon"
+    long_questions = settings.rewrite_llm_long_french
+    if endpoint.provider == "gemini":
+        assert endpoint.api_key is not None  # checked by Settings
+        return GeminiRewriter(
+            endpoint.api_key,
+            model=endpoint.model,
+            fallback=lexicon,
+            cache=cache,
+            base_url=endpoint.base_url,
+            timeout=endpoint.timeout,
+            rate_limit_wait=settings.llm_rate_limit_wait,
+            thinking_budget=settings.gemini_rewriter_thinking_budget,
+            with_lexicon=with_lexicon,
+            long_questions=long_questions,
+        )
+    from morocco_legal_rag.llm.chat import OpenAICompatibleChat
+
+    assert endpoint.base_url is not None  # checked by Settings
+    chat = OpenAICompatibleChat(
+        base_url=endpoint.base_url,
+        model=endpoint.model,
+        api_key=endpoint.api_key,
+        timeout=endpoint.timeout,
+        rate_limit_wait=settings.llm_rate_limit_wait,
+        json_mode=settings.openai_compatible_json_mode,
+        extra_body=endpoint.extra_body,
+    )
+    return LLMRewriter(
+        chat,
         fallback=lexicon,
-        cache=RewriteCache(settings.rewrite_cache),
-        timeout=settings.gemini_timeout,
-        rate_limit_wait=settings.gemini_rate_limit_wait,
-        with_lexicon=mode == "gemini+lexicon",
-        long_questions=settings.rewrite_llm_long_french,
+        cache=cache,
+        with_lexicon=with_lexicon,
+        long_questions=long_questions,
     )
 
 

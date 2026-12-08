@@ -397,5 +397,5 @@ def test_gemini_answers_need_a_key() -> None:
 
 def test_the_default_client_is_blocked_in_tests(tmp_path: Path) -> None:
     gemini = GeminiLLM(KEY, model="m", cache=GenerationCache(None))
-    with pytest.raises(AssertionError, match="never call the Gemini API"):
+    with pytest.raises(AssertionError, match="never call an LLM API"):
         gemini.generate(request())

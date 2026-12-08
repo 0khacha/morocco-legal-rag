@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -14,7 +15,14 @@ from streamlit.testing.v1 import AppTest
 
 import morocco_legal_rag.ui.client as client_module
 from morocco_legal_rag.ui.client import ApiClient, ApiError
-from morocco_legal_rag.ui.render import RTL_PAGE_CSS, block, paragraph, source_title, with_law
+from morocco_legal_rag.ui.render import (
+    RTL_PAGE_CSS,
+    block,
+    found_list,
+    paragraph,
+    source_title,
+    with_law,
+)
 from morocco_legal_rag.ui.texts import EXAMPLES, LABELS
 
 pytestmark = pytest.mark.unit
@@ -113,9 +121,12 @@ class FakeClient:
             raise FakeClient.error
         return FakeClient.answer
 
-    def ask_steps(self, question: str, on_step: Any) -> dict[str, Any]:
-        for step in ("searching", "ranking", "writing"):
-            on_step(step)
+    def ask_steps(self, question: str, on_step: Any, on_found: Any = None) -> dict[str, Any]:
+        on_step("searching")
+        on_step("ranking")
+        if on_found is not None:
+            on_found([SOURCE])
+        on_step("writing")
         return self.ask(question)
 
     def queue(self) -> dict[str, Any]:
@@ -263,22 +274,28 @@ def test_rate_limit_and_startup_messages(app: AppTest) -> None:
     assert app.error[0].value == LABELS["fr"]["starting"]
 
 
-def test_the_gemini_privacy_line_shows_only_when_questions_go_to_gemini(
+def test_the_privacy_line_shows_only_when_questions_go_to_the_llm(
     app: AppTest,
 ) -> None:
     import streamlit as st
 
-    assert LABELS["fr"]["privacy_gemini"] not in markdown(app)
+    assert LABELS["fr"]["privacy_llm"] not in markdown(app)
     FakeClient.llm_rewriting = True
     st.cache_data.clear()
     app.run()
-    assert "Google" in LABELS["fr"]["privacy_gemini"]
-    assert "Gemini de Google (offre gratuite)" in markdown(app)
+    assert "exploitant de ce site" in markdown(app)
     app.sidebar.radio[0].set_value("العربية").run()
-    assert "Gemini التابعة لـGoogle" in markdown(app)
+    assert "الذي اختاره مشغّل هذا الموقع" in markdown(app)
 
 
-def test_the_privacy_line_covers_every_question_when_gemini_writes_answers(
+def test_the_page_names_no_llm_company() -> None:
+    companies = ("gemini", "google", "openai", "mistral", "groq", "anthropic", "meta")
+    for labels in LABELS.values():
+        for text in labels.values():
+            assert not any(name in str(text).lower() for name in companies), text
+
+
+def test_the_privacy_line_covers_every_question_when_the_llm_writes_answers(
     app: AppTest,
 ) -> None:
     import streamlit as st
@@ -333,3 +350,39 @@ def test_client_maps_stream_errors() -> None:
 def test_every_progress_step_has_a_label_in_both_languages() -> None:
     for labels in LABELS.values():
         assert {"step_searching", "step_ranking", "step_writing"} <= set(labels)
+
+
+def test_client_passes_the_articles_found_before_the_answer() -> None:
+    found = [{"number": 1, "law_id": "code-du-travail"}]
+    lines = (
+        '{"step": "searching"}\n{"step": "ranking"}\n'
+        + json.dumps({"step": "writing", "found": found})
+        + '\n{"answer": {"x": 1}}\n'
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=lines, headers={"content-type": "application/x-ndjson"})
+
+    events: list[object] = []
+    api = ApiClient("http://api", transport=httpx.MockTransport(handler))
+    assert api.ask_steps("q", events.append, lambda f: events.append(("found", f))) == {"x": 1}
+    assert events == ["searching", "ranking", ("found", found), "writing"]
+    # Without on_found the articles are ignored.
+    steps: list[str] = []
+    assert api.ask_steps("q", steps.append) == {"x": 1}
+    assert steps == ["searching", "ranking", "writing"]
+
+
+def test_the_articles_found_are_listed_in_the_ui_language() -> None:
+    by_id: dict[str, dict[str, Any]] = {str(law["law_id"]): law for law in LAWS}
+    shown = found_list([SOURCE], "fr", by_id)
+    assert LABELS["fr"]["found"] in shown
+    assert "Code de la famille, article 171" in shown and 'dir="ltr"' in shown
+    assert 'dir="rtl"' in found_list([SOURCE], "ar", by_id)
+
+
+def test_asking_on_the_page_still_shows_the_final_answer(app: AppTest) -> None:
+    button(app, EXAMPLES[0]).click().run()
+    assert not app.exception
+    assert LABELS["fr"]["found"] not in markdown(app)  # the early list is replaced
+    assert LABELS["fr"]["sources"] in markdown(app)

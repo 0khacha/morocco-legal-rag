@@ -197,7 +197,7 @@ def evaluate_entry(
             # Filed under what was searched, which may differ from ``key`` (a fallback).
             cache.put(candidates_key(found, retriever.settings, digest), found)
     result = retriever.rerank(found)
-    # A provider that times its calls (GeminiLLM) reports cached answers at the time of their
+    # A provider that times its calls (ChatLLM) reports cached answers at the time of their
     # original call, so a rerun from the cache keeps the real latency.
     timed = hasattr(answerer.llm, "elapsed_ms")
     before = (getattr(answerer.llm, "elapsed_ms", 0.0), getattr(answerer.llm, "untimed", 0))

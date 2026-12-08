@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 import unicodedata
 from dataclasses import dataclass, field, replace
 from datetime import date
@@ -185,6 +186,8 @@ class Answer:
     # Why the extractive fallback wrote the answer: "no_model" (no key) or "unavailable".
     fallback: Literal["no_model", "unavailable"] | None = None
     notice: str | None = None  # shown above the answer when ``fallback`` is set
+    # Writing and checking the answer (model calls, citation checks, retry), when there was one.
+    generation_ms: float | None = None
 
 
 def _opening(text: str, limit: int = 160) -> str:
@@ -339,6 +342,17 @@ class Answerer:
             and (top is None or top < self.settings.scope_confident_score)
         )
 
+    def found_enough(self, result: SearchResult) -> bool:
+        """Whether retrieval found what an answer may rest on (the refusal gate passes).
+
+        The scope check and the model may still refuse.
+        """
+        if not result.hits or result.ambiguous_articles:
+            return False
+        if any(h.lookup for h in result.hits):
+            return True
+        return result.top_score is not None and result.top_score >= self.settings.refusal_threshold
+
     def ask(self, question: str) -> Answer:
         """Answer ``question`` (see the module docstring for the flow)."""
         return self.answer(question, self.retriever.search(question))
@@ -371,6 +385,14 @@ class Answerer:
         chunks = with_counterparts([h.chunk for h in result.hits], language, self.retriever.chunks)
         excerpts = _excerpts(chunks, self.french_names, limit=MAX_EXCERPTS + MAX_COUNTERPARTS)
         request = build_request(question, excerpts, language)
+        started = time.perf_counter()
+        try:
+            return self._write(answer, request, excerpts)
+        finally:
+            answer.generation_ms = (time.perf_counter() - started) * 1000.0
+
+    def _write(self, answer: Answer, request: GenerationRequest, excerpts: list[Excerpt]) -> Answer:
+        """The model's answer, or the extractive one when there is no model or it is down."""
         if self.fallback is not None and self.llm is self.fallback:
             return self._extractive(answer, request, excerpts, "no_model")
         try:

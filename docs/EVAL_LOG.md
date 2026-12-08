@@ -589,3 +589,61 @@ intervals); the confirmation set has no annotator "no" row, so it cannot test th
   after "à" ("… chez le même employeur, à"). The sentence is exactly 40 words there, the cap
   in `first_sentence` (`generate/llm.py`), so the cap probably cuts the sentence before the
   list it announces. The answer then misses key fact 2 (un jour et demi par mois).
+
+## Latency pass: thinking, rerank passes, parallel retrieval, script check (7 December 2026)
+
+Goal: French/Arabic at most 5 s median and Darija/Arabizi at most 10 s, Gemini healthy.
+Guard: the three-way outcome on the golden set (151 questions, AI-reviewed and up, Gemini
+answers) may not get worse by more than one question. Each change has its own setting.
+Reports were written to a scratch folder (not committed); the numbers are below.
+
+Profile (cold caches, one FR and one Darija question, 3 runs; Gemini was returning 503s):
+reranking 2.5 s (FR, 15+ chunks, one pass) and 6.5-7.5 s (Darija, two passes over a larger
+pool); query embedding 0.15-0.3 s; BM25 and dense under 0.1 s; Gemini rewrite 1.3 s; Gemini
+answer 5-23 s (8-11 s with thinking on).
+
+| Change | Setting | Guard (correct / wrong / refused of 124; no-answer refused of 27) | Decision |
+|---|---|---|---|
+| Baseline (answer thinking 1024) | | 90 / 6 / 28; 27 | |
+| Script check (rule 8 of citation enforcement) | always on | 90 / 6 / 28; 27 (g042 retried, still correct) | adopted |
+| Answer thinking 0 | `GEMINI_ANSWER_THINKING_BUDGET=0` | HTTP 400: gemini-3.5-flash-lite refuses 0 | not possible |
+| Answer thinking 256 (no check) | `GEMINI_ANSWER_THINKING_BUDGET=256` | 87 / 8 / 29; 27 | rejected |
+| Rewriter thinking 0 | `GEMINI_REWRITE_THINKING_BUDGET=0` | 89 / 6 / 29; 27 (g083 Darija: correct to rephrase) | adopted (within the guard) |
+| Rerank Darija once (8 Dec, with rewriter thinking 0) | `RERANK_QUERY=msa` | 88 / 7 / 29; 27 (g078 Darija: correct to wrong; g083 as above); Darija recall@5 92% to 83% | rejected (2 worse than the baseline) |
+| Adaptive rerank (10 when BM25 and dense share the top 3) | `RERANK_CANDIDATES_AGREE=10` | never fires: 0 of 477 cached candidate sets share the top 3 (top 1: 43) | not adopted (off) |
+| Parallel rewrite and first search | `PARALLEL_RETRIEVAL=true` | identical candidates (tested) | adopted |
+| Articles found shown first | `SOURCES_FIRST=true` | no effect on answers | adopted |
+| Answer timeout 30 to 15 s | `GEMINI_ANSWER_TIMEOUT=15` | 1 of 81 cached answer calls took over 15 s (p99 12 s) | adopted |
+
+**Thinking.** With budget 1024, gemini-3.5-flash-lite thinks about 2,300 tokens and an
+answer call takes 8-11 s; with any budget of 256 or less it reports 0 thinking tokens and
+takes 1-9 s (overloaded API). Without thinking it cited the wrong excerpt more often (g069:
+art. 392 instead of 385; g070: art. 552 instead of 551) and failed citations twice on g004,
+g084 and g139. On samples.yaml it also wrote Thai letters into an Arabic answer ("قبل
+أنบลبلغوا"). Answer thinking stays at 1024.
+
+**Script check.** Outside its quotes, a French paragraph may use only Latin letters, an
+Arabic one Arabic letters plus Latin (French names); digits, punctuation and symbols are free.
+Anything else is a violation, retried once, then refused. On the baseline answers it flags
+one paragraph of 143: g042, a French answer with Arabic words in its prose, which the retry
+fixes.
+
+**Adaptive rerank.** BM25 alone has 35% recall@5, so its top 3 never matches the dense top 3;
+the rule would save nothing. Fewer candidates for every question was not tried (not in the
+plan): the 10 and 12 candidate reports (`eval-full-space10`, `space12`) lose recall@5 (84%,
+85% against 88%).
+
+**Target.** French/Arabic at 5 s is out of reach with thinking on: reranking 15 chunks costs
+about 2.5-3.3 s on this machine and a Gemini answer about 4 s (median of the cached answer
+calls, 4.3 s). Darija gains come from the rerank (one pass) and the rewrite (no thinking, and
+the first search runs meanwhile); both wait for the end-to-end measurement.
+
+**End-to-end (8 December).** One rerank pass for Darija (`RERANK_QUERY=msa`) failed the
+guard (table above), so Darija keeps two passes. Measured end to end
+([results/latency-gemini.md](results/latency-gemini.md), 5 runs, Gemini overloaded again):
+Darija and Arabizi answered 21.1 s to 14.2 s median (the rewrite wait is 0.8 s); French and
+Arabic answered 9.3 s to 9.7 s, refused before the model 2.5 s to 3.4 s, within the run-to-run
+spread of reranking on this machine (2.0-4.0 s median per run). The 5 s and 10 s targets are
+not met on the full answer; the articles found are shown after 3.7 s (French, Arabic) and
+9.9 s (Darija) with `SOURCES_FIRST`. `SOURCES_FIRST` and `PARALLEL_RETRIEVAL` off gave the
+same reranking times (one run, 3.4 s median), so neither slows retrieval down.

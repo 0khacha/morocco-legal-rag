@@ -487,13 +487,124 @@ def test_a_model_answer_has_no_notice() -> None:
     assert answer.fallback is None and answer.notice is None
 
 
-def test_serving_llms_use_gemini_with_a_key_and_the_fallback_without() -> None:
+def test_serving_llms_use_the_configured_model_and_the_fallback_without() -> None:
     from morocco_legal_rag.generate.gemini import GeminiLLM
+    from morocco_legal_rag.generate.remote import ChatLLM
 
     llm, fallback = serving_llms(Settings())
     assert llm is fallback and Settings().active_llm == "mock"
+    local = Settings(
+        llm_provider="openai_compatible", llm_base_url="http://localhost:1/v1", llm_model="m"
+    )
+    llm, fallback = serving_llms(local)
+    assert isinstance(llm, ChatLLM) and isinstance(fallback, MockLLM)
+    assert not llm.transient_retry  # serving: the fallback answers at once
+    # A former configuration (a Gemini key alone) still means Gemini answers.
     keyed = Settings(gemini_api_key="k")  # type: ignore[arg-type]
-    assert keyed.llm_provider == "auto" and keyed.active_llm == "gemini"
+    assert keyed.llm_provider == "gemini" and keyed.active_llm == "gemini"
     llm, fallback = serving_llms(keyed)
     assert isinstance(llm, GeminiLLM) and isinstance(fallback, MockLLM)
     assert Settings(gemini_api_key="k", llm_provider="mock").active_llm == "mock"  # type: ignore[arg-type]
+
+
+# --- script check (rule 8) ----------------------------------------------------------------
+
+MINORS_AR = (
+    "لا يمكن تشغيل الأحداث ولا قبولهم في المقاولات أو لدى المشغلين "
+    "قبل بلوغهم سن خمس عشرة سنة كاملة."
+)
+# The paragraph Gemini wrote for samples.yaml #3 with a thinking budget of 256 (Thai letters).
+THAI_PARAGRAPH = (
+    "لا يجوز تشغيل الأحداث أو قبولهم في المقاولات أو لدى المشغلين قبل أنบลبلغوا سن خمس عشرة "
+    "سنة كاملة."
+)
+
+
+def script_output(text: str, quote: str = "قبل بلوغهم سن خمس عشرة سنة كاملة") -> str:
+    return json.dumps(
+        {
+            "refuse": False,
+            "paragraphs": [
+                {"text": text, "citations": [{"chunk_id": f"{LAW}:ar:art-143:p01", "quote": quote}]}
+            ],
+        },
+        ensure_ascii=False,
+    )
+
+
+def minors() -> list[Excerpt]:
+    return [Excerpt(1, f"{LAW}:ar:art-143:p01", Language.AR, "143", "مدونة الشغل", MINORS_AR)]
+
+
+def test_thai_letters_in_an_arabic_answer_are_rejected() -> None:
+    checked = check_output(script_output(THAI_PARAGRAPH), minors(), Language.AR)
+    assert any("another script (U+0E1A U+0E25)" in v for v in checked.violations)
+    clean = THAI_PARAGRAPH.replace("أنบลبلغوا", "يبلغوا")
+    assert check_output(script_output(clean), minors(), Language.AR).ok
+
+
+@pytest.mark.parametrize(
+    ("text", "language", "ok"),
+    [
+        (
+            "La durée est fixée à 44 heures (art. 184), soit 2 288 h/an ; voir « CNSS ».",
+            Language.FR,
+            True,
+        ),
+        ("Le salarié a droit à 1½ jour : ŒUVRE, naïveté, Ægir.", Language.FR, True),
+        ("La durée est fixée à 44 часов par semaine.", Language.FR, False),
+        ("La durée est fixée à 44 heures 每周.", Language.FR, False),
+        ("La durée est de 44 ساعة par semaine.", Language.FR, False),
+        (
+            "تحدد مدة الشغل في 44 ساعة أو ٤٤ ساعة، وفق مدونة الشغل (Code du travail) وCNSS.",
+            Language.AR,
+            True,
+        ),
+        ("تُحَدَّدُ مدة الشغل في أربع وأربعين ساعة.", Language.AR, True),
+        ("تحدد مدة الشغل في 44 ساعة неделю.", Language.AR, False),
+    ],
+)
+def test_only_the_answer_script_is_allowed_outside_quotes(
+    text: str, language: Language, ok: bool
+) -> None:
+    from morocco_legal_rag.generate.enforce import foreign_letters
+
+    assert (not foreign_letters(text, language)) is ok
+
+
+def test_a_quote_is_not_checked_for_script() -> None:
+    # The quote is removed before the check (it is checked against the excerpt instead).
+    from morocco_legal_rag.generate.enforce import foreign_letters
+
+    quote = "قبل بلوغهم سن خمس عشرة سنة كاملة"
+    assert foreign_letters(f"La règle : « {quote} ».".replace(quote, " "), Language.FR) == []
+    text = f"L'article 143 interdit l'emploi « {quote} »."
+    assert check_output(script_output(text, quote), minors(), Language.FR).ok
+
+
+class Scripted(MockLLM):
+    """Returns the given outputs in turn."""
+
+    def __init__(self, *outputs: str) -> None:
+        super().__init__()
+        self.outputs = list(outputs)
+
+    def generate(self, request):  # type: ignore[no-untyped-def]
+        self.requests.append(request)
+        return self.outputs.pop(0)
+
+
+def test_a_foreign_script_answer_is_retried_then_refused() -> None:
+    retriever = StubRetriever([chunk(Language.AR, MINORS_AR, number="143")], score=0.9)
+    clean = THAI_PARAGRAPH.replace("أنบลبلغوا", "يبلغوا")
+    fixed, _ = ask(
+        "متى يمكن تشغيل الأحداث؟",
+        retriever,
+        Scripted(script_output(THAI_PARAGRAPH), script_output(clean)),
+    )
+    assert not fixed.refused and [bool(a.violations) for a in fixed.attempts] == [True, False]
+    assert "another script" in fixed.attempts[0].violations[0]
+    twice = Scripted(script_output(THAI_PARAGRAPH), script_output(THAI_PARAGRAPH))
+    refused, _ = ask("متى يمكن تشغيل الأحداث؟", retriever, twice)
+    assert refused.refused and refused.refusal_kind == "uncited"
+    assert "U+0E1A" in twice.requests[1].violations[0]

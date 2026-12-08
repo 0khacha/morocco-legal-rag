@@ -20,6 +20,7 @@ from __future__ import annotations
 import time
 from collections import OrderedDict
 from collections.abc import Iterator, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -37,7 +38,7 @@ from morocco_legal_rag.index.store import (
     read_index_chunks,
     read_manifest,
 )
-from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon
+from morocco_legal_rag.lang.darija import DarijaAnalysis, Lexicon, analyze
 from morocco_legal_rag.lang.script import Script, detect_script
 from morocco_legal_rag.retrieve.laws import LawAliases, is_bare_article_query
 from morocco_legal_rag.retrieve.rewrite import (
@@ -169,6 +170,14 @@ def _suffix(index: int) -> str:
     if index == 0:
         return ""
     return "_rewritten" if index == 1 else f"_rewritten{index}"
+
+
+def _query_index(name: str) -> int:
+    """Which query a ranking name belongs to (inverse of :func:`_suffix`)."""
+    _, _, tail = name.partition("_rewritten")
+    if "_rewritten" not in name:
+        return 0
+    return int(tail) if tail else 1
 
 
 def bm25_languages(script: Script) -> list[Language]:
@@ -361,45 +370,40 @@ class Retriever:
         They do not depend on the reranker, so an evaluation can compute them once and
         rerank them with several reranker settings (see :mod:`~.cache`).
         """
-        top_n = self.settings.retrieve_top_n
         timings: dict[str, float] = {}
         script = detect_script(query)
-        with _timer(timings, "rewrite"):  # the Gemini call, when there is one
-            darija, rewrite = self.rewrite(query)
-        queries = [query] + (rewrite.queries if rewrite else [])
-
         with _timer(timings, "lookup"):
             refs = [r.number for r in find_article_refs(query)]
-
-        # Arabizi is Latin script but Darija: its MSA rewrite needs the Arabic index, and its
-        # French words the French one, so both are searched for the query and its rewrite.
-        languages = bm25_languages("mixed" if darija.is_arabizi else script)
         rankings: dict[str, list[str]] = {}
-        with _timer(timings, "bm25"):
-            for index, text in enumerate(queries):
-                suffix = _suffix(index)
-                for language in languages:
-                    tokens = tokens_for(
-                        language,
-                        text,
-                        ar_prefixes=self.settings.bm25_ar_prefixes,
-                        fr_analyzer=self.settings.bm25_fr_analyzer,
-                    )
-                    found = self._bm25[language].search(tokens, top_n)
-                    rankings[f"bm25_{language.value}{suffix}"] = [cid for cid, _ in found]
-
-        with _timer(timings, "embed"):
-            vectors = self.encode(queries)
-        with _timer(timings, "dense"):
-            for index, vector in enumerate(vectors):
-                points = self.client.query_points(
-                    COLLECTION, query=vector.tolist(), limit=top_n
-                ).points
-                name = f"dense{_suffix(index)}"
-                rankings[name] = [str((p.payload or {})["chunk_id"]) for p in points]
+        if self.settings.parallel_retrieval and self.rewriter is not None:
+            # The question as typed is searched while the rewrite (an LLM call) is on its
+            # way; "rewrite" is then only the time spent waiting for it afterwards.
+            darija = analyze(query, self.lexicon)
+            languages = bm25_languages("mixed" if darija.is_arabizi else script)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pending = pool.submit(self.rewriter.rewrite, query, darija)
+                self._search_queries([query], 0, languages, rankings, timings)
+                with _timer(timings, "rewrite"):
+                    rewrite = pending.result()
+            rewrites = rewrite.queries if rewrite else []
+            self._search_queries(rewrites, 1, languages, rankings, timings)
+        else:
+            with _timer(timings, "rewrite"):  # the LLM call, when there is one
+                darija, rewrite = self.rewrite(query)
+            # Arabizi is Latin script but Darija: its MSA rewrite needs the Arabic index, and
+            # its French words the French one, so both are searched for the query and rewrite.
+            languages = bm25_languages("mixed" if darija.is_arabizi else script)
+            queries = [query] + (rewrite.queries if rewrite else [])
+            self._search_queries(queries, 0, languages, rankings, timings)
+        # The same order whichever way they were searched: BM25 per query, then dense.
+        rankings = {
+            name: rankings[name]
+            for name in sorted(rankings, key=lambda n: (n.startswith("dense"), _query_index(n)))
+        }
 
         with _timer(timings, "fusion"):
             fused = rrf_scores(list(rankings.values()), self.settings.rrf_k)
+        timings = {stage: timings[stage] for stage in STAGES if stage in timings}
         return Candidates(
             query=query,
             script=script,
@@ -413,6 +417,56 @@ class Retriever:
             rewrite_kinds=list(rewrite.kinds) if rewrite else [],
             rewrite_queries=rewrite.queries if rewrite else [],
             rewrite_fr=rewrite.french if rewrite else None,
+        )
+
+    def _search_queries(
+        self,
+        queries: list[str],
+        first: int,
+        languages: list[Language],
+        rankings: dict[str, list[str]],
+        timings: dict[str, float],
+    ) -> None:
+        """BM25 and dense rankings of ``queries`` (the ``first``-th query on), into ``rankings``."""
+        top_n = self.settings.retrieve_top_n
+        with _timer(timings, "bm25"):
+            for index, text in enumerate(queries, start=first):
+                suffix = _suffix(index)
+                for language in languages:
+                    tokens = tokens_for(
+                        language,
+                        text,
+                        ar_prefixes=self.settings.bm25_ar_prefixes,
+                        fr_analyzer=self.settings.bm25_fr_analyzer,
+                    )
+                    found = self._bm25[language].search(tokens, top_n)
+                    rankings[f"bm25_{language.value}{suffix}"] = [cid for cid, _ in found]
+        if not queries:
+            return
+        with _timer(timings, "embed"):
+            vectors = self.encode(queries)
+        with _timer(timings, "dense"):
+            for index, vector in enumerate(vectors, start=first):
+                points = self.client.query_points(
+                    COLLECTION, query=vector.tolist(), limit=top_n
+                ).points
+                name = f"dense{_suffix(index)}"
+                rankings[name] = [str((p.payload or {})["chunk_id"]) for p in points]
+
+    def retrievers_agree(self, rankings: Mapping[str, list[str]]) -> bool:
+        """Whether BM25 and dense give the question as typed the same top chunks.
+
+        The top ``RERANK_AGREE_TOP`` of the dense ranking and of one BM25 ranking (either
+        language) hold the same chunks, in any order.
+        """
+        top = self.settings.rerank_agree_top
+        dense = rankings.get("dense", [])[:top]
+        if len(dense) < top:
+            return False
+        return any(
+            set(rankings[name][:top]) == set(dense)
+            for name in rankings
+            if name.startswith("bm25") and _query_index(name) == 0
         )
 
     def rerank(
@@ -486,6 +540,9 @@ class Retriever:
 
         if self.settings.rerank_pool_max:
             candidates = candidates[: self.settings.rerank_pool_max]
+        agree = self.settings.rerank_candidates_agree
+        if agree and self.retrievers_agree(rankings):
+            candidates = candidates[:agree]
 
         score_of: dict[str, float] = {}
         with _timer(timings, "rerank"):
@@ -632,8 +689,9 @@ def _fmt(score: float | None) -> str:
 
 @contextmanager
 def _timer(timings: dict[str, float], stage: str) -> Iterator[None]:
+    """Add the time spent in the block to ``timings[stage]``."""
     start = time.perf_counter()
     try:
         yield
     finally:
-        timings[stage] = (time.perf_counter() - start) * 1000.0
+        timings[stage] = timings.get(stage, 0.0) + (time.perf_counter() - start) * 1000.0

@@ -7,70 +7,16 @@ from pathlib import Path
 
 import pytest
 
+from morocco_legal_rag.config import Settings
+
 _SETTINGS_ENV_VARS = (
-    "LLM_PROVIDER",
-    "GEMINI_API_KEY",
-    "DATA_DIR",
-    "QDRANT_PATH",
-    "INDEX_DIR",
-    "EMBEDDING_MODEL",
-    "EMBEDDING_REVISION",
-    "RERANKER_MODEL",
-    "RERANKER_REVISION",
-    "TOKEN_CAP",
-    "BM25_AR_PREFIXES",
-    "BM25_FR_ANALYZER",
-    "RETRIEVE_TOP_N",
-    "RRF_K",
-    "RERANK_CANDIDATES",
-    "RERANK_POOL_EXTRA",
-    "RERANK_QUERY",
-    "RERANK_POOL_MAX",
+    *(name.upper() for name in Settings.model_fields),
     "SPACE_MODE",
-    "ANSWER_CACHE_SIZE",
-    "EMBEDDING_CACHE_SIZE",
-    "TOP_K",
-    "RERANK_MAX_TOKENS",
-    "REFUSAL_THRESHOLD",
-    "SCOPE_FILE",
-    "SCOPE_CONFIDENT_SCORE",
-    "QUERY_REWRITER",
-    "REWRITE_CONDENSE",
-    "GEMINI_MODEL",
-    "GEMINI_TIMEOUT",
-    "GEMINI_RATE_LIMIT_WAIT",
-    "GEMINI_ANSWER_MODEL",
-    "GEMINI_ANSWER_TIMEOUT",
-    "GEMINI_ANSWER_THINKING_BUDGET",
-    "GENERATION_CACHE",
-    "MISTRAL_API_KEY",
-    "GROQ_API_KEY",
-    "JUDGE_PROVIDER",
-    "JUDGE_RPM",
-    "JUDGE_TPM",
-    "JUDGE_MODEL",
-    "JUDGE_CACHE",
-    "REWRITE_CACHE",
-    "REWRITE_LLM_LONG_FRENCH",
-    "LAWS_DIR",
-    "LAW_ALIASES",
-    "DARIJA_LEXICON",
-    "TORCH_THREADS",
-    "RERANKER_BACKEND",
-    "API_PORT",
-    "UI_PORT",
-    "API_URL",
-    "DEBUG_SEARCH",
-    "RATE_LIMIT_PER_MINUTE",
-    "MAX_QUESTION_CHARS",
-    "TRUST_FORWARDED_FOR",
-    "SEED",
-    "LOG_LEVEL",
 )
 
 
 def _no_network(*args: object, **kwargs: object) -> None:
-    msg = "tests never call the Gemini API: pass a fake post to GeminiRewriter or GeminiLLM"
+    msg = "tests never call an LLM API: pass a fake post to the provider adapter"
     raise AssertionError(msg)
 
 
@@ -84,7 +30,7 @@ def isolated_session(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
     """The same isolation for module- and session-scoped fixtures, set up before any test.
 
     Without it a module-scoped fixture (built before ``isolated_env``) reads the real
-    ``.env`` from the repository folder, Gemini key included.
+    ``.env`` from the repository folder, API keys included.
     """
     with pytest.MonkeyPatch.context() as patch:
         for name in _SETTINGS_ENV_VARS:
@@ -93,6 +39,8 @@ def isolated_session(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]
         patch.setattr("morocco_legal_rag.retrieve.llm_rewrite.http_post", _no_network)
         patch.setattr("morocco_legal_rag.generate.gemini.http_post", _no_network)
         patch.setattr("morocco_legal_rag.evaluation.judge.http_post", _no_network)
+        patch.setattr("morocco_legal_rag.llm.chat.http_post", _no_network)
+        patch.setattr("morocco_legal_rag.llm.gemini.http_post", _no_network)
         yield
 
 
@@ -108,6 +56,8 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pa
     monkeypatch.setattr("morocco_legal_rag.retrieve.llm_rewrite.http_post", _no_network)
     monkeypatch.setattr("morocco_legal_rag.generate.gemini.http_post", _no_network)
     monkeypatch.setattr("morocco_legal_rag.evaluation.judge.http_post", _no_network)
+    monkeypatch.setattr("morocco_legal_rag.llm.chat.http_post", _no_network)
+    monkeypatch.setattr("morocco_legal_rag.llm.gemini.http_post", _no_network)
     monkeypatch.setattr("morocco_legal_rag.ingest.fetch.urllib_get", _no_download)
     yield tmp_path
 

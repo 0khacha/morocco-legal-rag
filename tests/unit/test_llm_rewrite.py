@@ -265,3 +265,22 @@ def test_an_unwritable_cache_file_does_not_fail_the_question(
 def test_an_unknown_prompt_version_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="unknown rewrite prompt"):
         rewriter(FakePost(), tmp_path, prompt="v2")
+
+
+def test_a_thinking_budget_is_sent_and_kept_apart_in_the_cache(tmp_path: Path) -> None:
+    default_post, off_post = FakePost(GOOD), FakePost(GOOD)
+    rewriter(default_post, tmp_path).rewrite(DARIJA, DarijaAnalysis(is_darija=True))
+    off = rewriter(off_post, tmp_path, thinking_budget=0)
+    off.rewrite(DARIJA, DarijaAnalysis(is_darija=True))
+    # The model's default sends no thinking config and keeps the old cache key.
+    assert "thinkingConfig" not in default_post.calls[0][2]["generationConfig"]
+    assert off_post.calls[0][2]["generationConfig"]["thinkingConfig"] == {"thinkingBudget": 0}
+    keys = [
+        json.loads(line)["key"]
+        for line in (tmp_path / "rewrites.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert keys == [
+        RewriteCache.key(DARIJA, "gemini-test"),
+        RewriteCache.key(DARIJA, "gemini-test", thinking=0),
+    ]
+    assert keys[0] != keys[1]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -90,6 +91,8 @@ def test_ask_returns_an_answer_with_its_sources(client: TestClient) -> None:
     assert body["extractive"] is True
     assert body["notice"].startswith("Réponse extractive : service de génération indisponible")
     assert "TODO" not in response.text
+    # Writing and checking the answer is timed with the retrieval stages.
+    assert body["timings_ms"]["generation"] >= 0 and "rerank" in body["timings_ms"]
 
 
 def test_ask_refuses_with_a_reason(client: TestClient) -> None:
@@ -249,3 +252,37 @@ def test_the_shipped_probe_questions_cover_every_language(repo_root: Path) -> No
     questions = probe.load_questions(repo_root / probe.DEFAULT_QUESTIONS)
     assert len(questions) == 20
     assert {q["language"] for q in questions} == {"fr", "ar", "darija", "arabizi"}
+
+
+def _stream(service: Service, question: str) -> list[dict[str, Any]]:
+    """The JSON lines of /ask/stream on a fresh app (empty answer cache)."""
+    body = {"question": question}
+    with (
+        TestClient(create_app(service=service)) as test_client,
+        test_client.stream("POST", "/ask/stream", json=body) as response,
+    ):
+        return [json.loads(line) for line in response.iter_lines() if line]
+
+
+def test_the_stream_sends_the_articles_found_before_the_answer(service: Service) -> None:
+    question = "Quelle est la durée normale du travail par semaine ?"
+    lines = _stream(service, question)
+    writing = lines[-2]
+    assert writing["step"] == "writing"
+    found = writing["found"]
+    assert found and all(f["quote"] is None for f in found)
+    assert [f["number"] for f in found] == list(range(1, len(found) + 1))
+    assert len({(f["law_id"], f["article_number"], f["language"]) for f in found}) == len(found)
+    answer = lines[-1]["answer"]
+    cited = {(s["law_id"], s["article_number"]) for s in answer["sources"] if s["quote"]}
+    assert cited <= {(f["law_id"], f["article_number"]) for f in found}
+    # A refusal at the gate shows nothing early.
+    refused = _stream(service, "xyzzy plugh")
+    assert refused[-1]["answer"]["refused"] is True
+    assert all("found" not in line for line in refused)
+    # SOURCES_FIRST=false: the plain steps.
+    late = dataclasses.replace(
+        service, settings=service.settings.model_copy(update={"sources_first": False})
+    )
+    plain = _stream(late, question)
+    assert all("found" not in line for line in plain[:-1])

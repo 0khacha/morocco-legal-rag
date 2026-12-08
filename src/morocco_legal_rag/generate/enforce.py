@@ -15,11 +15,16 @@ Rules, checked on the model's JSON output:
 7. Every number a paragraph states (digits or French or Arabic words) is stated by its
    quotes, an article number or a law title or number: a figure the model adds or changes
    without quoting it is rejected (see :mod:`~.numbers`).
+8. Outside its quotes, a paragraph uses only the answer's script: Latin letters in a French
+   answer; Arabic letters in an Arabic one, plus Latin for French names (law titles,
+   "CNSS"). Digits, punctuation and symbols are free; a letter or mark of any other script
+   (Thai, Cyrillic, CJK...) is rejected, whatever the model or its thinking budget.
 """
 
 from __future__ import annotations
 
 import json
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -92,6 +97,7 @@ def check_output(raw: str, excerpts: list[Excerpt], answer_language: Language) -
             elif ok is not None:
                 checked.append(ok)
         _check_language(text, checked, answer_language, index, result.violations)
+        _check_script(text, checked, answer_language, index, result.violations)
         _check_numbers(text, checked, excerpts, index, result.violations)
         result.paragraphs.append(CheckedParagraph(text, checked))
     _check_stale_french(result, excerpts)
@@ -167,6 +173,63 @@ def _check_language(
         violations.append(f"paragraph {index} is not written in French")
     elif language is Language.AR and script == "fr":
         violations.append(f"paragraph {index} is not written in Arabic")
+
+
+LATIN_RANGES = ((0x0041, 0x024F), (0x0300, 0x036F), (0x1E00, 0x1EFF))
+"""Basic Latin to Latin Extended-B, combining accents, Latin Extended Additional."""
+ARABIC_RANGES = (
+    (0x0600, 0x06FF),
+    (0x0750, 0x077F),
+    (0x08A0, 0x08FF),
+    (0xFB50, 0xFDFF),
+    (0xFE70, 0xFEFF),
+)
+"""Arabic, Arabic Supplement, Extended-A, Presentation Forms A and B."""
+
+
+def _in(ranges: tuple[tuple[int, int], ...], char: str) -> bool:
+    code = ord(char)
+    return any(low <= code <= high for low, high in ranges)
+
+
+def foreign_letters(text: str, language: Language) -> list[str]:
+    """Letters, marks and digits of ``text`` outside the scripts ``language`` allows.
+
+    French: Latin. Arabic: Arabic and Latin. ASCII and Arabic-Indic digits are allowed in
+    both; punctuation, symbols and spaces are never counted.
+    """
+    allowed = LATIN_RANGES if language is Language.FR else LATIN_RANGES + ARABIC_RANGES
+    found: dict[str, None] = {}
+    for char in text:
+        category = unicodedata.category(char)
+        if category[0] not in "LMN" or ("0" <= char <= "9"):
+            continue
+        if category == "Nd" and _in(ARABIC_RANGES, char):
+            continue  # Arabic-Indic digits
+        if category[0] == "N" and category != "Nd":
+            continue  # fractions, superscripts: symbols in effect
+        if not _in(allowed, char):
+            found[char] = None
+    return list(found)
+
+
+def _check_script(
+    text: str,
+    citations: list[CheckedCitation],
+    language: Language,
+    index: int,
+    violations: list[str],
+) -> None:
+    prose = text
+    for citation in citations:
+        prose = prose.replace(citation.quote, " ")
+    foreign = foreign_letters(prose, language)
+    if foreign:
+        shown = " ".join(f"U+{ord(c):04X}" for c in foreign[:5])
+        written = "French (Latin script)" if language is Language.FR else "Arabic script"
+        violations.append(
+            f"paragraph {index} has letters of another script ({shown}): write it in {written} only"
+        )
 
 
 def _check_stale_french(result: Checked, excerpts: list[Excerpt]) -> None:

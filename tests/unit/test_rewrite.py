@@ -89,9 +89,10 @@ def test_make_rewriter() -> None:
     )
     assert isinstance(gemini, GeminiRewriter)
     assert gemini.name == "gemini:gemini-2.5-flash:v1+lexicon"
-    with pytest.raises(ValueError, match="requires GEMINI_API_KEY"):
+    # Former names (QUERY_REWRITER=gemini..., GEMINI_API_KEY) still build the same rewriter.
+    with pytest.raises(ValueError, match="requires a rewriter model"):
         Settings(query_rewriter="gemini")
-    # auto (the default): Gemini alone with a key, the lexicon without one (tests, CI).
+    # auto (the default): the LLM alone when one is configured, the lexicon without (CI).
     assert Settings().query_rewriter == "auto"
     assert Settings().active_rewriter == "mock"
     keyed = make_rewriter(Settings(gemini_api_key="k", rewrite_cache=None))

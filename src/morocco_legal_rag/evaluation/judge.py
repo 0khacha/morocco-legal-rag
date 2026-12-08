@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from morocco_legal_rag.gemini_http import CallStats, GeminiUnavailableError, Post, http_post
+from morocco_legal_rag.llm.http import CallStats, Post, ProviderUnavailableError, http_post
 from morocco_legal_rag.utils.jsonl_cache import JsonlCache, cache_key
 
 log = logging.getLogger(__name__)
@@ -190,6 +190,10 @@ PROVIDERS = {
         {"reasoning_effort": "medium", "include_reasoning": False},
     ),
 }
+"""Endpoints of the former ``JUDGE_PROVIDER`` values. A judge at one of these URLs keeps the
+short name in its cache keys and reports, so verdicts cached before keep being found."""
+
+_LEGACY_ENDPOINTS = {p.endpoint: name for name, p in PROVIDERS.items()}
 
 
 class ChatJudge:
@@ -203,11 +207,13 @@ class ChatJudge:
 
     def __init__(
         self,
-        api_key: str,
+        api_key: str | None,
         *,
-        provider: str,
         model: str,
         cache: JudgeCache,
+        base_url: str | None = None,
+        extra_body: dict[str, Any] | None = None,
+        provider: str | None = None,
         rpm: float = 30.0,
         tpm: float | None = None,
         timeout: float = 90.0,
@@ -220,10 +226,12 @@ class ChatJudge:
         """Configure the provider, the model, the cache and the pacing.
 
         Args:
-            api_key: The provider's API key (sent in a header only).
-            provider: A key of :data:`PROVIDERS` (mistral, groq).
-            model: The exact model id, e.g. ``openai/gpt-oss-120b``.
+            api_key: The provider's API key (sent in a header only; None: no key).
+            model: The exact model id the provider expects.
             cache: Verdicts already made.
+            base_url: The OpenAI-compatible API root (``/chat/completions`` is added).
+            extra_body: Provider-specific request fields (part of the cache key).
+            provider: Instead of ``base_url``: a key of :data:`PROVIDERS` (former names).
             rpm: Requests per minute allowed.
             tpm: Tokens per minute allowed (None: no token pacing).
             timeout: Seconds per request.
@@ -234,11 +242,21 @@ class ChatJudge:
             cache_only: Never call the provider: an answer with no cached verdict raises
                 :class:`JudgeUnavailableError` ("not judged yet").
         """
-        if provider not in PROVIDERS:
-            msg = f"unknown judge provider {provider!r}; one of {', '.join(PROVIDERS)}"
+        if provider is not None:
+            if provider not in PROVIDERS:
+                msg = f"unknown judge provider {provider!r}; one of {', '.join(PROVIDERS)}"
+                raise ValueError(msg)
+            self.endpoint = PROVIDERS[provider].endpoint
+            self.extra = dict(PROVIDERS[provider].extra if extra_body is None else extra_body)
+        elif base_url:
+            self.endpoint = base_url.rstrip("/") + "/chat/completions"
+            self.extra = dict(extra_body or {})
+        else:
+            msg = "the judge needs a base URL (JUDGE_BASE_URL or LLM_BASE_URL)"
             raise ValueError(msg)
+        self.provider = _LEGACY_ENDPOINTS.get(self.endpoint, "openai_compatible")
+        """How cache keys, reports and log lines name the provider."""
         self._api_key = api_key
-        self.provider = provider
         self.model = model
         self.cache = cache
         self.rpm = rpm
@@ -264,9 +282,10 @@ class ChatJudge:
         """The verdict on ``item`` (cached), or :class:`JudgeUnavailableError`."""
         system = JUDGE_PROMPT.format(language=LANGUAGES.get(item.language, item.language))
         user = render_item(item)
-        extra = PROVIDERS[self.provider].extra
+        extra = self.extra
+        where = [] if self.provider in PROVIDERS else [self.endpoint]
         key = cache_key(
-            self.provider, self.model, JUDGE_PROMPT_VERSION, json.dumps(extra), system, user
+            self.provider, *where, self.model, JUDGE_PROMPT_VERSION, json.dumps(extra), system, user
         )
         cached = self.cache.get(key)
         if cached is not None:
@@ -299,11 +318,9 @@ class ChatJudge:
         return verdict
 
     def _call(self, body: dict[str, Any]) -> dict[str, Any]:
-        headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self._api_key}",
-            "User-Agent": "mlrag-judge",  # urllib's default agent is refused by some gateways
-        }
+        headers = {"Content-Type": "application/json"}
+        if self._api_key:
+            headers["Authorization"] = f"Bearer {self._api_key}"
         waited, delay = 0.0, 5.0
         while True:
             pause = self._next - self._clock()
@@ -312,10 +329,8 @@ class ChatJudge:
             self.stats.calls += 1
             started = self._clock()
             try:
-                response = self._post(
-                    PROVIDERS[self.provider].endpoint, headers, body, self.timeout
-                )
-            except GeminiUnavailableError as error:  # the shared HTTP helper's error
+                response = self._post(self.endpoint, headers, body, self.timeout)
+            except ProviderUnavailableError as error:
                 self._next = self._clock() + 60.0 / self.rpm
                 if error.permanent or error.daily_limit:
                     raise JudgeStopError(f"{self.provider} {self.model}: {error}") from error

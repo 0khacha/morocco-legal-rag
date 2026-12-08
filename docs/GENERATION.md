@@ -3,28 +3,30 @@
 `mlrag ask "…"`, the API and the web page answer a question from the index. Every paragraph
 of an answer cites a retrieved article with a quote copied from it; anything else is refused.
 
-**Who writes the answer** (`LLM_PROVIDER`, default `auto`):
+**Who writes the answer** (`LLM_PROVIDER`, none by default):
 
-- **Gemini** (`GEMINI_ANSWER_MODEL`, default `gemini-3.5-flash-lite`) when `GEMINI_API_KEY`
-  is set: it writes the answer in its own words from the numbered excerpts (answer prompt
-  v2), as JSON forced by a response schema, and every statement must rest on verbatim
-  quotes. Answers are cached on disk (`GENERATION_CACHE`), so a repeated request spends no
-  quota.
+- **The configured LLM** (`LLM_PROVIDER` = `openai_compatible` or `gemini`, `LLM_MODEL`,
+  see the provider table in the README): it writes the answer in its own words from the
+  numbered excerpts (answer prompt v2), as JSON (a response schema where the provider takes
+  one, the schema in the prompt otherwise), and every statement must rest on verbatim
+  quotes. The adapters are in `llm/` (`chat.py`: the interface and the OpenAI-compatible
+  client; `gemini.py`); `generate/remote.py` (`ChatLLM`) times their answers and caches
+  them on disk (`GENERATION_CACHE`), so a repeated request spends no quota.
 - **The extractive fallback** quotes the first sentence of the best excerpt in the answer
-  language (the `MockLLM` class). It answers when Gemini gives no response (daily or
-  per-minute quota, timeout, outage) and, without a key, every question. Such an answer
+  language (the `MockLLM` class). It answers when the LLM gives no response (daily or
+  per-minute quota, timeout, outage) and, without an LLM configured, every question. Such an answer
   starts with a notice: "Réponse extractive : service de génération indisponible" (in
   Arabic for an Arabic answer); the API marks it `extractive: true` and does not cache it
-  when Gemini was down, so the next asking gets a written answer.
+  when the LLM was down, so the next asking gets a written answer.
 
 Both go through the same citation check, retry and refusals. Evaluations (`mlrag eval`)
 have no fallback: a question with no response is the refusal kind `unavailable`, and a spent
 daily quota stops the run (resumable). `LLM_PROVIDER=mock` forces the extractive answerer
 (tests, CI, offline runs).
 
-**Privacy.** With Gemini, every question and its retrieved excerpts go to Google's API. On
-the free tier, Google may use them to improve its services and people may read them; the
-page says so above the question box.
+**Privacy.** With an LLM configured, every question and its retrieved excerpts are sent to
+the LLM provider configured by the operator, under that provider's terms; the page says so
+above the question box.
 
 ```
 question ─▶ Darija analysis ─▶ retrieval ─▶ refuse early? ─▶ LLM ─▶ citation check ─▶ answer
@@ -52,7 +54,7 @@ question ─▶ Darija analysis ─▶ retrieval ─▶ refuse early? ─▶ LLM
 | Same, and the question is Darija | "Could you rephrase this in Modern Standard Arabic or French?" in Arabic and French | no |
 | The model answers `{"refuse": true}` | the articles found do not answer; nearest articles listed | yes |
 | Citation check fails twice | no answer with exact citations; nearest articles listed | yes (2 attempts) |
-| Gemini gives no response | not a refusal: the extractive fallback answers, with its notice (evaluations: refusal `unavailable`) | yes, then the fallback |
+| The LLM gives no response | not a refusal: the extractive fallback answers, with its notice (evaluations: refusal `unavailable`) | yes, then the fallback |
 
 **Scope check.** `data/scope/out_of_scope.yaml` lists nearby domains that are not indexed
 (public service, social security, penal law, family law, tax, commercial law, civil
@@ -155,7 +157,7 @@ Faults apply to every attempt (so the retry fails too and the answer is refused)
 
 ## Darija
 
-Darija and Arabizi are handled on the query side: Gemini rewrites the question into an MSA
+Darija and Arabizi are handled on the query side: the LLM rewrites the question into an MSA
 and a French legal query (the reviewed lexicon, `data/lexicons/darija_msa.yaml`, is the
 fallback), and the answer is written in simple MSA, in Arabic or Latin script alike. When a
 rewrite was searched, the answer starts with how the question was understood: "فهمت سؤالك

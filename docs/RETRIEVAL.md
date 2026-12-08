@@ -75,19 +75,20 @@ key-free) replaces Darija terms from the reviewed lexicon entries and, with
 sentence (after a `:` that introduces it), when that keeps enough content words to stand
 alone. `off` searches the query as typed. Each rewritten query costs one more reranking pass.
 
-`gemini` (`retrieve/llm_rewrite.py`, needs `GEMINI_API_KEY`) sends Darija and Arabizi
-questions (and long French or Arabic ones with `REWRITE_LLM_LONG_FRENCH`) to Gemini
-(`GEMINI_MODEL`), which returns JSON `{language, msa_query, fr_query, confidence}`: a short,
+`llm` (`retrieve/llm_rewrite.py`, needs a rewriter model: `REWRITER_*`, defaulting to
+`LLM_*`) sends Darija and Arabizi questions (and long French or Arabic ones with
+`REWRITE_LLM_LONG_FRENCH`) to the rewriter model, which returns JSON `{language, msa_query, fr_query, confidence}`: a short,
 neutral legal question in MSA and in French that keeps every fact (who, durations,
 amounts), adds nothing and never answers. The original, `msa_query` and `fr_query` are all
-searched and fused (`*_rewritten`, `*_rewritten2` rankings); `gemini+lexicon` also searches
+searched and fused (`*_rewritten`, `*_rewritten2` rankings); `llm+lexicon` also searches
 the lexicon rewrite. Other questions keep the `mock` behaviour.
 
-**The default is `auto`**: `gemini` when `GEMINI_API_KEY` is set, `mock` otherwise (tests,
-CI, a deployment without a key). So with a key, Darija and Arabizi are rewritten by Gemini
-alone, and the lexicon only steps in when Gemini fails. On the 30 Darija and Arabizi
-questions of the golden set (provisional: the 16 Arabizi ones are drafts; reports in
-`docs/results/provisional/eval-rewriter-*.md`):
+**The default is `auto`**: `llm` when a rewriter model is configured, `mock` otherwise
+(tests, CI, a deployment without an LLM). So with an LLM, Darija and Arabizi are rewritten
+by it alone, and the lexicon only steps in when it fails. On the 30 Darija and Arabizi
+questions of the golden set, with `gemini-2.5-flash` as the rewriter (provisional: the 16
+Arabizi ones are drafts; reports in `docs/results/provisional/eval-rewriter-*.md`;
+`gemini` and `gemini+lexicon` are the former names of `llm` and `llm+lexicon`):
 
 | 26 answerable, 4 no-answer | Lexicon only | Gemini | Gemini + lexicon |
 |---|---|---|---|
@@ -169,12 +170,12 @@ give / stop paying) in the lexicon, checked on questions other than g146.
 - Rewrites are cached in `REWRITE_CACHE` (`data/cache/rewrites.jsonl`), keyed by the
   question, the model and the prompt version, so an evaluation run twice
   calls the API once.
-- An API error, a timeout (`GEMINI_TIMEOUT`, 8 s), a rate limit or an unusable answer falls
+- An API error, a timeout (`REWRITER_TIMEOUT`, 8 s), a rate limit or an unusable answer falls
   back to the lexicon rewrite, with a warning in the log; the rewrite is then marked
-  `fallback`. With `GEMINI_RATE_LIMIT_WAIT` (0 by default; 60 s in `mlrag eval` and
+  `fallback`. With `LLM_RATE_LIMIT_WAIT` (0 by default; 60 s in `mlrag eval` and
   `eval-rewrite`) a rate limit (HTTP 429) or an overload (503) is first retried with
   exponential backoff (2, 4, 8, 16 s and so on), each retry logged, so an evaluation scores
-  Gemini and not the fallback.
+  the model and not the fallback.
 - The key is sent in a header, never in a URL, a log line or the cache.
 - Tests and CI never call the API: they use `mock` or a fake HTTP call, and `conftest.py`
   blocks the real one.

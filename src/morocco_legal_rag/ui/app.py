@@ -12,6 +12,7 @@ import os
 from typing import Any, Literal
 
 import streamlit as st
+from streamlit.delta_generator import DeltaGenerator
 
 from morocco_legal_rag.ui.client import ApiClient, ApiError
 from morocco_legal_rag.ui.render import (
@@ -19,6 +20,7 @@ from morocco_legal_rag.ui.render import (
     RTL_PAGE_CSS,
     banner,
     block,
+    found_list,
     paragraph,
     source_title,
     with_law,
@@ -44,8 +46,8 @@ def indexed_laws() -> list[dict[str, Any]]:
 
 
 @st.cache_data(ttl=60, show_spinner=False)
-def gemini_use() -> Literal["answers", "rewriting"] | None:
-    """What the API sends to Gemini (None while starting).
+def llm_use() -> Literal["answers", "rewriting"] | None:
+    """What the API sends to the configured LLM provider (None while starting).
 
     ``answers``: every question with its articles; ``rewriting``: Darija and Arabizi ones.
     """
@@ -77,19 +79,33 @@ def ask(question: str, ui: UiLanguage) -> None:
         busy = bool(client().queue().get("busy"))
     except ApiError:
         busy = False
+    early = st.empty()
     with st.status(labels["queued"] if busy else labels["thinking"]) as status:
+        shown = {"found": False}
 
         def show_step(step: str) -> None:
-            status.update(label=labels.get(f"step_{step}", labels["thinking"]))
+            key = "step_checking" if step == "writing" and shown["found"] else f"step_{step}"
+            status.update(label=labels.get(key, labels["thinking"]))
+
+        def show_found(found: list[dict[str, Any]]) -> None:
+            shown["found"] = True
+            show_found_articles(early, found, ui)
 
         try:
-            st.session_state["answer"] = client().ask_steps(question, show_step)
+            st.session_state["answer"] = client().ask_steps(question, show_step, show_found)
             st.session_state["error"] = None
         except ApiError as error:
             st.session_state["answer"] = None
             st.session_state["error"] = error_text(error, ui)
         status.update(state="complete")
+    early.empty()
     st.session_state["opened"] = None
+
+
+def show_found_articles(place: DeltaGenerator, found: list[dict[str, Any]], ui: UiLanguage) -> None:
+    """The articles retrieval found, shown while the answer is written and checked."""
+    laws = {law["law_id"]: law for law in indexed_laws()}
+    place.markdown(found_list(found, ui, laws), unsafe_allow_html=True)
 
 
 def show_article(law_id: str, number: str, ui: UiLanguage) -> None:
@@ -186,7 +202,7 @@ def main() -> None:
             st.sidebar.markdown(f"- {law['title_ar'] if ui == 'ar' else law['title_fr']}")
 
     st.title(labels["title"])
-    st.markdown(banner(ui, privacy=gemini_use()), unsafe_allow_html=True)
+    st.markdown(banner(ui, privacy=llm_use()), unsafe_allow_html=True)
 
     st.markdown(f"**{labels['examples']}**")
     columns = st.columns(4)

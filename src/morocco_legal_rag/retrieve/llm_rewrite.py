@@ -1,7 +1,8 @@
-"""Query rewriting with an LLM (Gemini), the lexicon rewriter as fallback.
+"""Query rewriting with the configured LLM provider, the lexicon rewriter as fallback.
 
 Darija and Arabizi questions (and, behind ``REWRITE_LLM_LONG_FRENCH``, long French or
-Arabic ones) are sent to Gemini, which returns JSON::
+Arabic ones) are sent to the rewriter model (``REWRITER_*`` settings, defaulting to the
+``LLM_*`` ones), which returns JSON::
 
     {"language": "fr|msa|darija|arabizi", "msa_query": "...", "fr_query": "...",
      "confidence": 0.0-1.0}
@@ -12,9 +13,9 @@ can add evidence but never hide what the original matched. Other questions keep 
 lexicon rewriter's behaviour.
 
 * **Cache**: every answer is kept in ``REWRITE_CACHE`` (JSON Lines), keyed by the question,
-  the model and the prompt version (:data:`PROMPTS`), so an evaluation run twice makes no
-  second call.
-* **Fallback**: an API error, a timeout (``GEMINI_TIMEOUT``, 8 s), a rate limit or an
+  the model (and what else the provider adapter says matters) and the prompt version
+  (:data:`PROMPTS`), so an evaluation run twice makes no second call.
+* **Fallback**: an API error, a timeout (``REWRITER_TIMEOUT``, 8 s), a rate limit or an
   unusable answer falls back to the lexicon rewrite, with a warning in the log.
 * **The key** is sent in a header, never in the URL, and never logged.
 * **Tests** never reach the network: they pass a fake ``post`` (and ``conftest`` blocks
@@ -30,14 +31,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from morocco_legal_rag.gemini_http import (
-    CallStats,
-    GeminiUnavailableError,
-    Post,
-    http_post,
-    post_with_backoff,
-)
 from morocco_legal_rag.lang.darija import DarijaAnalysis
+from morocco_legal_rag.llm.chat import JsonChat
+from morocco_legal_rag.llm.gemini import GeminiChat
+from morocco_legal_rag.llm.http import Post, ProviderUnavailableError, http_post
 from morocco_legal_rag.retrieve.rewrite import (
     CONDENSE_MIN_WORDS,
     MockRewriter,
@@ -81,8 +78,10 @@ RESPONSE_SCHEMA: dict[str, Any] = {
     "required": ["language", "msa_query", "fr_query", "confidence"],
 }
 
-RewriterUnavailableError = GeminiUnavailableError
+RewriterUnavailableError = ProviderUnavailableError
 """The LLM gave no usable rewrite (the name the rewriter's callers and tests use)."""
+
+__all__ = ["http_post"]  # re-exported: tests reach the real HTTP call through this module
 
 
 class RewriteCache(JsonlCache):
@@ -93,17 +92,32 @@ class RewriteCache(JsonlCache):
         super().__init__(path, "rewrite")
 
     @staticmethod
-    def key(question: str, model: str, prompt: str = DEFAULT_PROMPT) -> str:
-        """The cache key of a question rewritten by ``model`` with prompt version ``prompt``."""
-        return cache_key(question, model, prompt)
+    def key(
+        question: str, model: str, prompt: str = DEFAULT_PROMPT, thinking: int | None = None
+    ) -> str:
+        """The cache key of a question rewritten by ``model`` with prompt version ``prompt``.
+
+        A thinking budget other than the model's default (None) is part of the key.
+        """
+        if thinking is None:
+            return cache_key(question, model, prompt)
+        return cache_key(question, model, prompt, f"thinking={thinking}")
 
 
 def parse_rewrite(response: dict[str, Any]) -> dict[str, Any]:
-    """The rewrite JSON in a ``generateContent`` response, checked against the schema."""
+    """The rewrite JSON in a Gemini ``generateContent`` response, checked."""
     try:
         text = response["candidates"][0]["content"]["parts"][0]["text"]
+    except (KeyError, IndexError, TypeError):
+        raise RewriterUnavailableError("no JSON rewrite in the response") from None
+    return parse_rewrite_text(str(text))
+
+
+def parse_rewrite_text(text: str) -> dict[str, Any]:
+    """The rewrite JSON in a model's reply, checked against the schema."""
+    try:
         data = json.loads(text)
-    except (KeyError, IndexError, TypeError, json.JSONDecodeError):
+    except json.JSONDecodeError:
         raise RewriterUnavailableError("no JSON rewrite in the response") from None
     if not isinstance(data, dict):
         raise RewriterUnavailableError("the rewrite is not a JSON object")
@@ -123,71 +137,59 @@ def parse_rewrite(response: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-class GeminiRewriter:
-    """Darija and Arabizi rewritten by Gemini into MSA and French queries (lexicon fallback)."""
+class LLMRewriter:
+    """Darija and Arabizi rewritten by an LLM into MSA and French queries (lexicon fallback)."""
 
     def __init__(
         self,
-        api_key: str,
+        chat: JsonChat,
         *,
-        model: str,
         fallback: MockRewriter,
         cache: RewriteCache,
-        timeout: float = 5.0,
-        rate_limit_wait: float = 0.0,
         prompt: str = DEFAULT_PROMPT,
         with_lexicon: bool = False,
         long_questions: bool = False,
-        post: Post | None = None,
-        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
-        """Configure the model, the fallback rewriter and the cache.
+        """Configure the provider adapter, the fallback rewriter and the cache.
 
         Args:
-            api_key: The Gemini API key (sent in a header only).
-            model: The Gemini model, e.g. ``gemini-2.5-flash``.
+            chat: The provider adapter (its timeout and rate-limit wait apply).
             fallback: The lexicon rewriter, used on any failure and for other questions.
             cache: Rewrites already made.
-            timeout: Seconds before falling back.
-            rate_limit_wait: Seconds to keep retrying in all after a rate limit, with
-                exponential backoff, before falling back (0: fall back at once).
             prompt: The prompt version, a key of :data:`PROMPTS`.
-            with_lexicon: Also search the lexicon rewrite (``gemini+lexicon``).
+            with_lexicon: Also search the lexicon rewrite (``llm+lexicon``).
             long_questions: Also rewrite French or Arabic questions of 15+ words.
-            post: The HTTP call (tests pass a fake).
-            sleep: Waits between retries (tests pass a fake).
         """
-        self._api_key = api_key
-        self.model = model
-        self.fallback = fallback
-        self.cache = cache
-        self.timeout = timeout
-        self.rate_limit_wait = rate_limit_wait
         if prompt not in PROMPTS:
             msg = f"unknown rewrite prompt {prompt!r} (known: {', '.join(PROMPTS)})"
             raise ValueError(msg)
+        self.chat = chat
+        self.fallback = fallback
+        self.cache = cache
         self.prompt = prompt
-        self._sleep = sleep
-        self._stats = CallStats()
         self.with_lexicon = with_lexicon
         self.long_questions = long_questions
-        self._post = post or http_post
         self.fallbacks = 0
+
+    @property
+    def model(self) -> str:
+        """The rewriter model id."""
+        return self.chat.model
 
     @property
     def calls(self) -> int:
         """HTTP calls made, retries included."""
-        return self._stats.calls
+        return self.chat.stats.calls
 
     @property
     def retries(self) -> int:
         """Retries after a rate limit."""
-        return self._stats.retries
+        return self.chat.stats.retries
 
     @property
     def name(self) -> str:
-        """Model and prompt version, ``+lexicon`` when both rewrites are searched."""
-        return f"gemini:{self.model}:{self.prompt}{'+lexicon' if self.with_lexicon else ''}"
+        """Provider, model and prompt version, ``+lexicon`` when both rewrites are searched."""
+        return f"{self.chat.name}:{self.prompt}{'+lexicon' if self.with_lexicon else ''}"
 
     def wanted(self, query: str, darija: DarijaAnalysis) -> bool:
         """Whether ``query`` goes to the LLM (Darija, Arabizi, or a long question)."""
@@ -197,30 +199,12 @@ class GeminiRewriter:
 
     def llm_rewrite(self, query: str) -> dict[str, Any]:
         """The LLM's rewrite of ``query`` (cached), or :class:`RewriterUnavailableError`."""
-        key = RewriteCache.key(query, self.model, self.prompt)
+        key = cache_key(query, *self.chat.rewrite_key_parts(self.prompt))
         cached = self.cache.get(key)
         if cached is not None:
             return cached
-        body = {
-            "systemInstruction": {"parts": [{"text": PROMPTS[self.prompt]}]},
-            "contents": [{"role": "user", "parts": [{"text": query}]}],
-            "generationConfig": {
-                "temperature": 0,
-                "responseMimeType": "application/json",
-                "responseSchema": RESPONSE_SCHEMA,
-            },
-        }
-        response = post_with_backoff(
-            self._post,
-            self.model,
-            self._api_key,
-            body,
-            timeout=self.timeout,
-            rate_limit_wait=self.rate_limit_wait,
-            sleep=self._sleep,
-            stats=self._stats,
-        )
-        rewrite = parse_rewrite(response)
+        reply = self.chat.complete(PROMPTS[self.prompt], query, RESPONSE_SCHEMA)
+        rewrite = parse_rewrite_text(reply.text)
         self.cache.put(key, rewrite)
         return rewrite
 
@@ -233,7 +217,9 @@ class GeminiRewriter:
             llm = self.llm_rewrite(query)
         except RewriterUnavailableError as error:
             self.fallbacks += 1
-            log.warning("Gemini rewrite unavailable (%s): lexicon rewrite used instead", error)
+            log.warning(
+                "%s rewrite unavailable (%s): lexicon rewrite used instead", self.chat.label, error
+            )
             if lexicon is None:
                 return None
             return Rewrite(
@@ -250,3 +236,77 @@ class GeminiRewriter:
             extra=tuple(q for q in extra if q),
             french=llm["fr_query"] or None,
         )
+
+
+class GeminiRewriter(LLMRewriter):
+    """:class:`LLMRewriter` with the Gemini adapter, built from its own settings."""
+
+    chat: GeminiChat
+
+    def __init__(
+        self,
+        api_key: str,
+        *,
+        model: str,
+        fallback: MockRewriter,
+        cache: RewriteCache,
+        base_url: str | None = None,
+        timeout: float = 5.0,
+        rate_limit_wait: float = 0.0,
+        prompt: str = DEFAULT_PROMPT,
+        thinking_budget: int | None = None,
+        with_lexicon: bool = False,
+        long_questions: bool = False,
+        post: Post | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        """Configure the model, the fallback rewriter and the cache.
+
+        Args:
+            api_key: The Gemini API key (sent in a header only).
+            model: The Gemini model id.
+            fallback: The lexicon rewriter, used on any failure and for other questions.
+            cache: Rewrites already made.
+            base_url: The API root (default: Google's).
+            timeout: Seconds before falling back.
+            rate_limit_wait: Seconds to keep retrying in all after a rate limit, with
+                exponential backoff, before falling back (0: fall back at once).
+            prompt: The prompt version, a key of :data:`PROMPTS`.
+            thinking_budget: Thinking tokens allowed (0: off; None: the model's default).
+            with_lexicon: Also search the lexicon rewrite.
+            long_questions: Also rewrite French or Arabic questions of 15+ words.
+            post: The HTTP call (tests pass a fake; default this module's ``http_post``).
+            sleep: Waits between retries (tests pass a fake).
+        """
+        chat = GeminiChat(
+            api_key,
+            model=model,
+            base_url=base_url,
+            timeout=timeout,
+            rate_limit_wait=rate_limit_wait,
+            thinking_budget=thinking_budget,
+            post=post or http_post,
+            sleep=sleep,
+        )
+        super().__init__(
+            chat,
+            fallback=fallback,
+            cache=cache,
+            prompt=prompt,
+            with_lexicon=with_lexicon,
+            long_questions=long_questions,
+        )
+
+    @property
+    def thinking_budget(self) -> int | None:
+        """Thinking tokens allowed per rewrite."""
+        return self.chat.thinking_budget
+
+    @thinking_budget.setter
+    def thinking_budget(self, value: int | None) -> None:
+        self.chat.thinking_budget = value
+
+    @property
+    def timeout(self) -> float:
+        """Seconds before falling back."""
+        return self.chat.timeout

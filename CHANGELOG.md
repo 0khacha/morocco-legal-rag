@@ -6,6 +6,53 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
+The LLM is the operator's choice: any OpenAI-compatible API, hosted or local, or Gemini,
+set separately for the answers, the Darija rewriter and the judge. No provider is the
+default. Faster answers: retrieval starts before the rewrite returns, and the page shows
+the articles found while the answer is being written. Darija and Arabizi answers take a
+median of 14.2 s end to end instead of 21.1 s ([report](docs/results/latency-gemini.md)).
+
+### Added
+
+- Provider-agnostic LLM settings: `LLM_PROVIDER` (`openai_compatible` or `gemini`; empty:
+  extractive answers), `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_TIMEOUT`,
+  `LLM_RATE_LIMIT_WAIT` and `LLM_EXTRA_BODY`, with `REWRITER_*` and `JUDGE_*` overrides
+  that default to the `LLM_*` values.
+- `openai_compatible`: one client for `/chat/completions` with JSON output
+  (`OPENAI_COMPATIBLE_JSON_MODE`: `json_object`, `json_schema` or `none`), tested against a
+  fake local server. It works with OpenAI, Mistral, Groq, OpenRouter, Ollama, vLLM and LM
+  Studio; the README lists example base URLs.
+- The `llm` package: the adapters behind one interface, and the shared HTTP call.
+- Citation enforcement rule 8: outside the quotes, a French answer may only use Latin
+  letters and an Arabic answer Arabic letters (and quoted Latin names). Letters of another
+  script (Thai, Cyrillic, CJK...) make the answer retried, then refused.
+- `PARALLEL_RETRIEVAL` (on): the question as typed is searched while the rewrite is on its
+  way.
+- `SOURCES_FIRST` (on): `/ask/stream` sends the articles found before the answer, and the
+  page shows them with "Vérification des citations…".
+- `RERANK_CANDIDATES_AGREE` (off): fewer reranked candidates when BM25 and dense agree.
+  This never happened on the golden set.
+- `generation` time in each answer's `timings_ms`.
+
+### Changed
+
+- The page's privacy note names no company: the question goes "to the LLM provider chosen
+  by the operator of this site".
+- Rewrites no longer use thinking (`GEMINI_REWRITER_THINKING_BUDGET=0`): faster rewrites,
+  with the same golden-set outcome within one question.
+- Answer timeout 30 s → 15 s (`LLM_TIMEOUT`; the p99 of evaluated answer calls is 12 s).
+
+### Deprecated
+
+- `GEMINI_API_KEY`, `GEMINI_ANSWER_MODEL`, `GEMINI_ANSWER_TIMEOUT`,
+  `GEMINI_ANSWER_THINKING_BUDGET`, `GEMINI_MODEL`, `GEMINI_TIMEOUT`,
+  `GEMINI_RATE_LIMIT_WAIT`, `LLM_PROVIDER=auto`, `QUERY_REWRITER=gemini[+lexicon]`,
+  `JUDGE_PROVIDER=groq|mistral`, `GROQ_API_KEY` and `MISTRAL_API_KEY`. They are still
+  read, with a warning, and map to the new settings with the same models as before. Cached
+  answers, rewrites and verdicts stay valid.
+
 ## [0.2.0] - 2026-12-07
 
 Gemini writes the answers by default, in the CLI, the API and the web page, and every
@@ -127,6 +174,7 @@ Darija and Arabizi, with article-level citations and refusals.
   a `SPACE_MODE` preset for 2-CPU hosts, a latency probe, and guides for a Hugging Face
   Space and Oracle Cloud Always Free (ARM).
 
-[Unreleased]: https://github.com/0khacha/morocco-legal-rag/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/0khacha/morocco-legal-rag/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/0khacha/morocco-legal-rag/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/0khacha/morocco-legal-rag/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/0khacha/morocco-legal-rag/releases/tag/v0.1.0

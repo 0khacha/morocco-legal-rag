@@ -28,8 +28,19 @@ if TYPE_CHECKING:
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 
 EVAL_RATE_LIMIT_WAIT = 60.0
-"""Seconds an evaluation keeps retrying a rate-limited Gemini rewrite before falling back:
-a fallback would score the lexicon, not Gemini."""
+"""Seconds an evaluation keeps retrying a rate-limited LLM call before falling back: a
+fallback would score the lexicon (or the extractive answer), not the configured model."""
+
+REWRITERS = ("auto", "mock", "llm", "llm+lexicon", "off")
+
+
+def _rewriter_option(value: str | None) -> str | None:
+    """``--rewriter`` with the former ``gemini`` names read as ``llm``."""
+    if value is not None and value.startswith("gemini"):
+        current = value.replace("gemini", "llm", 1)
+        typer.echo(f"--rewriter {value} is deprecated: use {current}", err=True)
+        return current
+    return value
 
 
 @app.callback()
@@ -429,7 +440,7 @@ def ask(
     try:
         if fault is not None:  # a fault shows enforcement at work: no fallback
             answerer = Answerer(settings, retriever, make_llm(settings, fault))
-        else:  # Gemini when a key is set; the extractive fallback otherwise or when it fails
+        else:  # the configured LLM; the extractive fallback without one or when it fails
             answerer = Answerer(settings, retriever, *serving_llms(settings))
         answer = answerer.ask(question)
     except LLMStopError as error:
@@ -682,7 +693,7 @@ def evaluate(
     ] = None,
     rewriter: Annotated[
         str | None,
-        typer.Option(help="auto, mock, gemini, gemini+lexicon or off (default QUERY_REWRITER)."),
+        typer.Option(help="auto, mock, llm, llm+lexicon or off (default QUERY_REWRITER)."),
     ] = None,
     pool_extra: Annotated[
         int | None,
@@ -739,9 +750,9 @@ def evaluate(
 ) -> None:
     """Evaluate retrieval and answers on the golden set (reviewed entries only by default).
 
-    Answers are written by LLM_PROVIDER (MockLLM by default). With Gemini, answers are cached
-    and rows saved as they finish: when the daily quota is spent (or the model refused), the
-    run stops with exit code 3, and the same command resumes the next day.
+    Answers are written by the configured LLM (LLM_PROVIDER; extractive without one). Its
+    answers are cached and rows saved as they finish: when the daily quota is spent (or the
+    model refused), the run stops with exit code 3, and the same command resumes later.
 
     Retrieval candidates (lookup, BM25, dense, fusion) are cached per query, so reranker
     comparisons recompute only the reranking; when every query is cached, the embedding
@@ -770,6 +781,7 @@ def evaluate(
         overrides["torch_threads"] = threads
     if reranker_backend is not None:
         overrides["reranker_backend"] = reranker_backend
+    rewriter = _rewriter_option(rewriter)
     if rewriter is not None:
         overrides["query_rewriter"] = rewriter
     if pool_extra is not None:
@@ -782,13 +794,17 @@ def evaluate(
     if condense is not None:
         overrides["rewrite_condense"] = condense
     settings = Settings().for_models(fake=fake).model_copy(update=overrides)
-    if settings.gemini_rate_limit_wait == 0:
-        settings = settings.model_copy(update={"gemini_rate_limit_wait": EVAL_RATE_LIMIT_WAIT})
-    if settings.query_rewriter not in ("auto", "mock", "gemini", "gemini+lexicon", "off"):
-        typer.echo("--rewriter is auto, mock, gemini, gemini+lexicon or off", err=True)
+    if settings.llm_rate_limit_wait == 0:
+        settings = settings.model_copy(update={"llm_rate_limit_wait": EVAL_RATE_LIMIT_WAIT})
+    if settings.query_rewriter not in REWRITERS:
+        typer.echo(f"--rewriter is {', '.join(REWRITERS)}", err=True)
         raise typer.Exit(code=2)
-    if settings.query_rewriter.startswith("gemini") and settings.gemini_api_key is None:
-        typer.echo(f"--rewriter {settings.query_rewriter} needs GEMINI_API_KEY in .env", err=True)
+    if settings.query_rewriter.startswith("llm") and settings.rewriter_endpoint is None:
+        typer.echo(
+            f"--rewriter {settings.query_rewriter} needs a rewriter model: set LLM_PROVIDER "
+            "and LLM_MODEL (or REWRITER_*) in .env",
+            err=True,
+        )
         raise typer.Exit(code=2)
     golden_set = load_golden(golden_path)
     statuses: dict[str, MinStatus] = {
@@ -998,7 +1014,7 @@ def eval_rewrite(
     ),
     rewriter: Annotated[
         str | None,
-        typer.Option(help="mock, gemini or gemini+lexicon (default QUERY_REWRITER)."),
+        typer.Option(help="mock, llm or llm+lexicon (default QUERY_REWRITER)."),
     ] = None,
 ) -> None:
     """Check query rewrites against human MSA references (data/eval/rewrite_gold.yaml).
@@ -1012,9 +1028,10 @@ def eval_rewrite(
 
     _utf8_output()
     try:
+        rewriter = _rewriter_option(rewriter)
         settings = Settings(query_rewriter=rewriter) if rewriter else Settings()
-        if settings.gemini_rate_limit_wait == 0:
-            settings = settings.model_copy(update={"gemini_rate_limit_wait": EVAL_RATE_LIMIT_WAIT})
+        if settings.llm_rate_limit_wait == 0:
+            settings = settings.model_copy(update={"llm_rate_limit_wait": EVAL_RATE_LIMIT_WAIT})
     except ValueError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(code=2) from error
@@ -1163,11 +1180,14 @@ def judge(
     from morocco_legal_rag.evaluation.judge_report import judge_items, write_judge_report
 
     settings = Settings()
-    provider = settings.judge_provider
-    key_name = f"{provider.upper()}_API_KEY"
-    api_key = settings.groq_api_key if provider == "groq" else settings.mistral_api_key
-    if api_key is None:
-        typer.echo(f"mlrag judge needs {key_name} in .env (JUDGE_PROVIDER={provider})", err=True)
+    endpoint = settings.judge_endpoint
+    if endpoint is None or endpoint.provider != "openai_compatible":
+        typer.echo(
+            "mlrag judge needs an OpenAI-compatible judge model: set JUDGE_PROVIDER="
+            "openai_compatible, JUDGE_BASE_URL, JUDGE_MODEL and JUDGE_API_KEY in .env "
+            "(or the LLM_* values)",
+            err=True,
+        )
         raise typer.Exit(code=2)
     facts = {e.id: list(e.key_facts) for e in load_golden(golden_path).entries}
     items: list[JudgeItem] = []
@@ -1187,9 +1207,11 @@ def judge(
             raise typer.Exit(code=1)
     items = items[:limit] if limit else items
     judge_ = ChatJudge(
-        api_key.get_secret_value(),
-        provider=provider,
-        model=settings.judge_model,
+        endpoint.api_key,
+        model=endpoint.model,
+        base_url=endpoint.base_url,
+        extra_body=endpoint.extra_body,
+        timeout=endpoint.timeout,
         cache=JudgeCache(settings.judge_cache),
         rpm=settings.judge_rpm,
         tpm=settings.judge_tpm,

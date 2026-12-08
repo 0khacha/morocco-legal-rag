@@ -1,6 +1,6 @@
 [project]
 name = "morocco-legal-rag"
-version = "0.2.0"
+version = "0.3.0"
 description = "Retrieval-augmented question answering over Moroccan law (FR / AR / Darija) with article-level citations."
 readme = "README.md"
 license = "MIT"

@@ -2,8 +2,9 @@
 
 A provider receives a :class:`GenerationRequest` (system and user prompts, plus the same
 excerpts in structured form) and returns raw text, expected to be the JSON object described
-in :mod:`morocco_legal_rag.generate.prompt`. Real providers (:class:`~.gemini.GeminiLLM`)
-only read the prompts; :class:`MockLLM` reads the structured excerpts and answers
+in :mod:`morocco_legal_rag.generate.prompt`. The configured LLM (:class:`~.remote.ChatLLM`,
+any provider adapter) only reads the prompts; :class:`MockLLM` reads the structured
+excerpts and answers
 extractively: the fallback when the model is unavailable, and the provider of tests (offline,
 deterministic). A provider that cannot answer at
 all (quota, timeout, outage) raises :class:`LLMUnavailableError` instead of returning text,
@@ -251,35 +252,55 @@ class MockLLM:
 def make_llm(
     settings: Settings, fault: Fault | None = None, *, transient_retry: bool = True
 ) -> LLMProvider:
-    """The provider ``LLM_PROVIDER`` resolves to: GeminiLLM, or MockLLM without a key.
+    """The answer model ``LLM_*`` configures, or MockLLM without one.
 
     Args:
-        settings: Runtime settings (the Gemini key and answer model).
+        settings: Runtime settings (provider, model, key, adapter knobs).
         fault: A MockLLM fault mode; always answered by MockLLM, whatever the provider.
-        transient_retry: Gemini retries once after a timeout or server error.
+        transient_retry: The model is retried once after a timeout or server error.
     """
-    if fault is not None or settings.active_llm == "mock":
+    endpoint = settings.answer_endpoint
+    if fault is not None or endpoint is None:
         return MockLLM(fault=fault)
-    from morocco_legal_rag.generate.gemini import GeminiLLM, GenerationCache
+    from morocco_legal_rag.generate.remote import ChatLLM, GenerationCache
 
-    assert settings.gemini_api_key is not None  # active_llm is gemini only with a key
-    return GeminiLLM(
-        settings.gemini_api_key.get_secret_value(),
-        model=settings.gemini_answer_model,
-        cache=GenerationCache(settings.generation_cache),
-        timeout=settings.gemini_answer_timeout,
-        rate_limit_wait=settings.gemini_rate_limit_wait,
-        thinking_budget=settings.gemini_answer_thinking_budget,
-        transient_retry=transient_retry,
+    cache = GenerationCache(settings.generation_cache)
+    if endpoint.provider == "gemini":
+        from morocco_legal_rag.generate.gemini import GeminiLLM
+
+        assert endpoint.api_key is not None  # checked by Settings
+        return GeminiLLM(
+            endpoint.api_key,
+            model=endpoint.model,
+            cache=cache,
+            base_url=endpoint.base_url,
+            timeout=endpoint.timeout,
+            rate_limit_wait=settings.llm_rate_limit_wait,
+            thinking_budget=settings.gemini_thinking_budget,
+            transient_retry=transient_retry,
+        )
+    from morocco_legal_rag.llm.chat import OpenAICompatibleChat
+
+    assert endpoint.base_url is not None  # checked by Settings
+    chat = OpenAICompatibleChat(
+        base_url=endpoint.base_url,
+        model=endpoint.model,
+        api_key=endpoint.api_key,
+        timeout=endpoint.timeout,
+        rate_limit_wait=settings.llm_rate_limit_wait,
+        json_mode=settings.openai_compatible_json_mode,
+        extra_body=endpoint.extra_body,
     )
+    return ChatLLM(chat, cache=cache, transient_retry=transient_retry)
 
 
 def serving_llms(settings: Settings) -> tuple[LLMProvider, MockLLM]:
     """The answer model and the extractive fallback, for the CLI, the API and the page.
 
     The fallback answers when the model is unavailable (quota, timeout, outage) and, with
-    no key, every question; such answers carry a notice (see :class:`~.answer.Answerer`).
-    Gemini does not retry a timeout or a server error here: the fallback answers at once.
+    no model configured, every question; such answers carry a notice (see
+    :class:`~.answer.Answerer`). The model does not retry a timeout or a server error here:
+    the fallback answers at once.
     """
     fallback = MockLLM()
     if settings.active_llm == "mock":

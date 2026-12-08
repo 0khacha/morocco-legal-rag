@@ -14,7 +14,7 @@ Numbers are digits (Western or Arabic-Indic) and single number words (one to twe
 tens, "hundred", "thousand"; Arabic, French and common Darija/Arabizi forms). Compound
 number words ("ثماني عشرة") are not parsed: write numbers as digits in references. "No new
 fact" is checked through numbers only: a judge model can check more later, and it must not
-be Gemini, the model being judged.
+be the rewriter model being judged.
 """
 
 from __future__ import annotations

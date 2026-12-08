@@ -13,9 +13,19 @@ services:
       - hf-cache:/home/user/.cache/huggingface
     environment:
       LOG_LEVEL: INFO
-      # Gemini writes the answers and rewrites Darija and Arabizi questions when set (from
-      # .env); empty: extractive answers (with a notice) and the lexicon rewriter.
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # The LLM that writes the answers and rewrites Darija and Arabizi questions (from
+      # .env; see .env.example); none: extractive answers (with a notice) and the lexicon
+      # rewriter. A server on the host is http://host.docker.internal:<port>/v1 from here.
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_EXTRA_BODY: ${LLM_EXTRA_BODY:-}
+      REWRITER_PROVIDER: ${REWRITER_PROVIDER:-}
+      REWRITER_BASE_URL: ${REWRITER_BASE_URL:-}
+      REWRITER_MODEL: ${REWRITER_MODEL:-}
+      REWRITER_API_KEY: ${REWRITER_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}  # former name, still read (deprecated)
     mem_limit: 4g
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]

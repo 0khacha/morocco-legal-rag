@@ -11,14 +11,14 @@ LABELS: dict[UiLanguage, dict[str, str]] = {
         "title": "Droit marocain : questions et citations",
         "banner": "Chaque réponse cite le texte officiel mot pour mot ; chaque citation est "
         "vérifiée. Ne constitue pas un avis juridique.",
-        "privacy_gemini": "Les questions en darija ou en arabizi sont reformulées par l'API "
-        "Gemini de Google (offre gratuite) : Google peut utiliser ces textes pour améliorer "
-        "ses services, et des personnes peuvent les relire. N'y mettez pas d'informations "
-        "personnelles.",
-        "privacy_gemini_answers": "Les réponses sont rédigées par l'API Gemini de Google "
-        "(offre gratuite), qui reçoit votre question et les articles trouvés : Google peut "
-        "utiliser ces textes pour améliorer ses services, et des personnes peuvent les relire. "
-        "N'y mettez pas d'informations personnelles.",
+        "privacy_llm": "Les questions en darija ou en arabizi sont reformulées par le "
+        "fournisseur de modèle de langage (LLM) choisi par l'exploitant de ce site, qui les "
+        "reçoit : selon ses conditions, il peut les conserver ou les utiliser. N'y mettez pas "
+        "d'informations personnelles.",
+        "privacy_llm_answers": "Les réponses sont rédigées par le fournisseur de modèle de "
+        "langage (LLM) choisi par l'exploitant de ce site, qui reçoit votre question et les "
+        "articles trouvés : selon ses conditions, il peut les conserver ou les utiliser. N'y "
+        "mettez pas d'informations personnelles.",
         "language": "Langue de l'interface",
         "question": "Votre question (français, arabe ou darija)",
         "ask": "Poser la question",
@@ -27,6 +27,8 @@ LABELS: dict[UiLanguage, dict[str, str]] = {
         "step_searching": "Recherche dans les lois…",
         "step_ranking": "Classement des articles…",
         "step_writing": "Rédaction de la réponse…",
+        "step_checking": "Rédaction de la réponse et vérification des citations…",
+        "found": "Articles trouvés (la réponse suit, une fois ses citations vérifiées)",
         "queued": "En file d'attente : une autre question est en cours de traitement…",
         "sources": "Sources",
         "warnings": "Avertissements",
@@ -47,12 +49,12 @@ LABELS: dict[UiLanguage, dict[str, str]] = {
     "ar": {
         "title": "القانون المغربي: أسئلة واقتباسات",
         "banner": "كل جواب يقتبس النص الرسمي حرفيا، ويُتحقق من كل اقتباس. لا تشكل استشارة قانونية.",
-        "privacy_gemini": "تُرسَل الأسئلة المكتوبة بالدارجة أو بالحروف اللاتينية إلى واجهة "
-        "Gemini التابعة لـGoogle (الخدمة المجانية) لإعادة صياغتها، وقد تستعمل Google هذه "
-        "النصوص لتحسين خدماتها ويمكن أن يطّلع عليها أشخاص. لا تضع فيها معلومات شخصية.",
-        "privacy_gemini_answers": "تُصاغ الأجوبة بواسطة واجهة Gemini التابعة لـGoogle (الخدمة "
-        "المجانية)، التي تتلقى سؤالك والمواد التي تم العثور عليها، وقد تستعمل Google هذه "
-        "النصوص لتحسين خدماتها ويمكن أن يطّلع عليها أشخاص. لا تضع فيها معلومات شخصية.",
+        "privacy_llm": "تُرسَل الأسئلة المكتوبة بالدارجة أو بالحروف اللاتينية إلى مزوّد النموذج "
+        "اللغوي الذي اختاره مشغّل هذا الموقع لإعادة صياغتها، وقد يحتفظ بها أو يستعملها حسب "
+        "شروطه. لا تضع فيها معلومات شخصية.",
+        "privacy_llm_answers": "تُصاغ الأجوبة بواسطة مزوّد النموذج اللغوي الذي اختاره مشغّل "
+        "هذا الموقع، ويتلقى سؤالك والمواد التي تم العثور عليها، وقد يحتفظ بها أو يستعملها "
+        "حسب شروطه. لا تضع فيها معلومات شخصية.",
         "language": "لغة الواجهة",
         "question": "سؤالك (بالعربية أو الفرنسية أو الدارجة)",
         "ask": "اطرح السؤال",
@@ -61,6 +63,8 @@ LABELS: dict[UiLanguage, dict[str, str]] = {
         "step_searching": "جار البحث في القوانين…",
         "step_ranking": "جار ترتيب المواد…",
         "step_writing": "جار تحرير الجواب…",
+        "step_checking": "جار تحرير الجواب والتحقق من الاستشهادات…",
+        "found": "المواد التي تم العثور عليها (يليها الجواب بعد التحقق من استشهاداته)",
         "queued": "في قائمة الانتظار: يجري الآن معالجة سؤال آخر…",
         "sources": "المصادر",
         "warnings": "تنبيهات",

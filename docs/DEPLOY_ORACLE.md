@@ -102,7 +102,10 @@ docker run --rm -v "$PWD/data:/app/data" -e HF_TOKEN morocco-legal-rag \
 `.env` (not committed; `chmod 600 .env`):
 
 ```bash
-GEMINI_API_KEY=...          # optional: Darija and Arabizi rewritten by Gemini
+LLM_PROVIDER=...            # optional: an LLM for answers and Darija rewrites
+LLM_BASE_URL=...            #   (see the provider table in README.md)
+LLM_MODEL=...
+LLM_API_KEY=...
 SPACE_MODE=true             # fewer reranked chunks on 2 CPUs (see DEPLOY.md)
 ```
 

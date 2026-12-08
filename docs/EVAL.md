@@ -41,38 +41,38 @@ scripts/eval.sh [options]         # the same, cleaning up leftover runs before a
 
 Options for comparisons: `--candidates N` (reranked candidates), `--threads N`,
 `--reranker-backend fp32` (default `onnx-int8`), `--include-unreviewed-lexicon` (rewrite Darija with every
-lexicon entry), `--rewriter mock|gemini|gemini+lexicon|off` (the query rewriter; the gemini
-ones need `GEMINI_API_KEY`), `--language L` (only one golden language; repeatable),
+lexicon entry), `--rewriter mock|llm|llm+lexicon|off` (the query rewriter; the llm
+ones need a rewriter model, `REWRITER_*` or `LLM_*`), `--language L` (only one golden language; repeatable),
 `--limit N`, `--label NAME` (suffix of the report files).
 
 **Comparing rewriters on Darija and Arabizi.** Run the same questions with each rewriter,
-two passes each (embedder, then reranker; Gemini rewrites are cached in
+two passes each (embedder, then reranker; LLM rewrites are cached in
 `data/cache/rewrites.jsonl`, so the second pass makes no call):
 
 ```
-for r in mock gemini gemini+lexicon; do
+for r in mock llm llm+lexicon; do
   mlrag eval --include-drafts --language darija --language arabizi --rewriter $r     --label rewriter-${r/+/-} --candidates-only
   mlrag eval --include-drafts --language darija --language arabizi --rewriter $r     --label rewriter-${r/+/-}
 done
 ```
 
-The evaluation retries a rate-limited Gemini call for up to 60 s (`GEMINI_RATE_LIMIT_WAIT`)
+The evaluation retries a rate-limited LLM call for up to 60 s (`LLM_RATE_LIMIT_WAIT`)
 before falling back, and the candidate cache files candidates under the rewrite they
 actually searched (an entry whose own search does not give its key is ignored), so a
-fallback never stands in for a Gemini rewrite. Check that a report has no `fallback` in its
+fallback never stands in for an LLM rewrite. Check that a report has no `fallback` in its
 rows' `rewrite_kinds`. Results: `docs/RETRIEVAL.md`, "Query rewriting".
 
-### Answers written by Gemini
+### Answers written by an LLM
 
-With `GEMINI_API_KEY` set, `mlrag eval` has Gemini write the answers (the default,
-`LLM_PROVIDER=auto`); `LLM_PROVIDER=mock` gives the extractive baseline, with no key and no
-quota.
+With an LLM configured (`LLM_PROVIDER`, `LLM_MODEL`...), `mlrag eval` has it write the
+answers; `LLM_PROVIDER=mock` (or none) gives the extractive baseline, with no key and no
+quota. Name each report after the model it evaluates.
 
 ```bash
-mlrag eval --min-status ai-reviewed --label full-gemini-flash-lite
+mlrag eval --min-status ai-reviewed --label full-<model>
 LLM_PROVIDER=mock mlrag eval --min-status ai-reviewed --label full-default   # extractive
-GEMINI_ANSWER_MODEL=gemini-2.5-flash mlrag eval --min-status ai-reviewed \
-    --label spot-gemini-flash --id g004 --id g017   # ... a fixed subset (repeat --id)
+LLM_MODEL=<another-model> mlrag eval --min-status ai-reviewed \
+    --label spot-<another-model> --id g004 --id g017   # ... a fixed subset (repeat --id)
 ```
 
 Retrieval is the same for both (cached candidates, deterministic int8 reranker), so the
@@ -90,14 +90,14 @@ answer model and the calls and tokens of the run.
 
 `data/eval/rewrite_gold.yaml` holds the 30 Darija and Arabizi questions of the golden set,
 each with the MSA question a human would search with (`msa_reference`) and optional
-`key_terms`. `mlrag eval-rewrite [--rewriter gemini]` checks the rewriter's MSA rewrite of
+`key_terms`. `mlrag eval-rewrite [--rewriter llm]` checks the rewriter's MSA rewrite of
 each filled pair: every key term kept (or, without key terms, 60% of the reference's
 words), every number of the reference kept, and no number added (one in neither the
 question nor the reference). It prints the pass rate and every failure with its reasons.
 "Nothing added" is checked through numbers only.
 
-**Judge model.** Any later LLM judge (of rewrites or of answers) must not be Gemini: the
-model that rewrites the questions must not also grade them.
+**Judge model.** An LLM judge (of rewrites or of answers) should come from another model
+family than the model it grades (`JUDGE_*` settings): a model must not grade its own work.
 
 A run that uses drafts or the unreviewed lexicon is provisional: its report starts with
 "PROVISIONAL — unreviewed golden set" and the reviewed/draft counts, and it is written to
@@ -139,7 +139,9 @@ written paragraph says about them; that is the answer judge's job (below).
 
 ## Answer judge and its calibration
 
-`mlrag judge` asks an LLM judge (Groq `openai/gpt-oss-120b`, not Gemini) whether each
+`mlrag judge` asks an LLM judge (`JUDGE_*` settings, an OpenAI-compatible model from
+another family than the answer model; the results below used `openai/gpt-oss-120b`)
+whether each
 answer is faithful and complete. `mlrag judge-calibration` draws a blind sheet of judged
 answers (`samples/judge_calibration.csv`, its key in a separate `.key.json`); once labelled,
 `mlrag judge-agreement` reports agreement, Cohen's kappa, the confusion tables and every

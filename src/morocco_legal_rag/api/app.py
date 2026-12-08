@@ -46,8 +46,10 @@ from morocco_legal_rag.api.schemas import (
     QueueOut,
     SearchHit,
     SearchRequest,
+    SourceOut,
     answer_out,
     direction,
+    found_out,
 )
 from morocco_legal_rag.article_ref import canonical_article_number
 from morocco_legal_rag.config import Settings
@@ -238,13 +240,11 @@ def create_app(
             "laws": [law["law_id"] for law in svc.laws],
             "chunks": len(svc.retriever.chunks),
             "fake_models": svc.fake,
-            # Darija and Arabizi questions go to Gemini (the UI then shows a privacy note).
-            "llm_rewriting": svc.settings.active_rewriter.startswith("gemini"),
-            # Questions and the retrieved excerpts go to Gemini, which writes the answers.
-            "llm_answers": svc.settings.active_llm == "gemini",
-            "answer_model": (
-                svc.settings.gemini_answer_model if svc.settings.active_llm == "gemini" else None
-            ),
+            # Darija and Arabizi questions go to the LLM provider (the UI shows a privacy note).
+            "llm_rewriting": svc.settings.active_rewriter.startswith("llm"),
+            # Questions and the retrieved excerpts go to the provider, which writes the answers.
+            "llm_answers": svc.settings.answer_endpoint is not None,
+            "answer_model": answer.model if (answer := svc.settings.answer_endpoint) else None,
         }
 
     @app.get("/laws", response_model=None)
@@ -281,11 +281,14 @@ def create_app(
         assert svc.answerer is not None and svc.retriever is not None
         return svc, question
 
-    async def answer_steps(svc: Service, question: str) -> AsyncIterator[str | AskResponse]:
+    async def answer_steps(
+        svc: Service, question: str
+    ) -> AsyncIterator[str | list[SourceOut] | AskResponse]:
         """The progress steps ("searching", "ranking", "writing"), then the answer.
 
-        One question at a time (the lock); a repeated question is answered from the
-        answer cache at once.
+        With ``SOURCES_FIRST``, "writing" comes as the articles found (a list) when retrieval
+        found enough to answer from. One question at a time (the lock); a repeated question
+        is answered from the answer cache at once.
         """
         assert svc.answerer is not None and svc.retriever is not None
         answers: AnswerCache = app.state.answers
@@ -305,7 +308,10 @@ def create_app(
                     found = await run_in_threadpool(svc.retriever.candidates, question)
                     yield "ranking"
                     result = await run_in_threadpool(svc.retriever.rerank, found)
-                    yield "writing"
+                    if svc.settings.sources_first and svc.answerer.found_enough(result):
+                        yield found_out(question, result)
+                    else:
+                        yield "writing"
                     answer = await run_in_threadpool(svc.answerer.answer, question, result)
                 finally:
                     queue["busy"] -= 1
@@ -321,7 +327,7 @@ def create_app(
             sorted({s.law_id for s in out.sources if s.quote}),
             sum(out.timings_ms.values()),
         )
-        # A rewrite or an answer that fell back (Gemini down or out of quota) is not kept:
+        # A rewrite or an answer that fell back (the LLM provider down or out of quota) is not kept:
         # the next asking may get the better answer.
         rewrite_fell_back = (
             answer.retrieval is not None and "fallback" in answer.retrieval.rewrite_kinds
@@ -341,13 +347,20 @@ def create_app(
 
     @app.post("/ask/stream")
     async def ask_stream(body: AskRequest, request: Request) -> StreamingResponse:
-        """``/ask`` as JSON lines: ``{"step": ...}`` for each stage, then ``{"answer": ...}``."""
+        """``/ask`` as JSON lines: ``{"step": ...}`` for each stage, then ``{"answer": ...}``.
+
+        The "writing" step may carry ``found``: the articles retrieved, shown while the answer
+        is written and its citations checked.
+        """
         svc, question = check_question(body, request)
 
         async def lines() -> AsyncIterator[str]:
             async for item in answer_steps(svc, question):
                 if isinstance(item, AskResponse):
                     yield json.dumps({"answer": item.model_dump(mode="json")}) + "\n"
+                elif isinstance(item, list):
+                    found = [s.model_dump(mode="json") for s in item]
+                    yield json.dumps({"step": "writing", "found": found}) + "\n"
                 else:
                     yield json.dumps({"step": item}) + "\n"
 

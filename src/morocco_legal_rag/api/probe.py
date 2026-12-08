@@ -5,7 +5,7 @@ The Space exposes only the page; the API listens inside the container. With
 the API answers the probe questions once after loading, in a background thread, and logs
 each one's stage timings, then a summary per language group. Read them in the Space logs.
 
-Two passes: ``first`` (empty caches: Gemini is called, every query is embedded) and
+Two passes: ``first`` (empty caches: the LLM is called, every query is embedded) and
 ``repeat`` (the same questions again: rewrites and embeddings come from the caches; the
 API's answer cache is not used here, a cached answer costs nothing). Logs carry the
 question ids, never their text.

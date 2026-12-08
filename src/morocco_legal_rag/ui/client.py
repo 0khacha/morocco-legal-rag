@@ -54,10 +54,17 @@ class ApiClient:
         assert isinstance(result, dict)
         return result
 
-    def ask_steps(self, question: str, on_step: Callable[[str], None]) -> dict[str, Any]:
+    def ask_steps(
+        self,
+        question: str,
+        on_step: Callable[[str], None],
+        on_found: Callable[[list[dict[str, Any]]], None] | None = None,
+    ) -> dict[str, Any]:
         """An answer or a refusal from ``/ask/stream``, calling ``on_step`` at each stage.
 
         The stages are "searching", "ranking" and "writing"; a cached answer has none.
+        When "writing" carries the articles found, ``on_found`` gets them (before the
+        answer is written).
         """
         try:
             with self._http.stream("POST", "/ask/stream", json={"question": question}) as response:
@@ -72,6 +79,8 @@ class ApiClient:
                         answer = item["answer"]
                         assert isinstance(answer, dict)
                         return answer
+                    if on_found is not None and isinstance(item.get("found"), list):
+                        on_found(item["found"])
                     on_step(str(item.get("step", "")))
         except httpx.HTTPError as error:
             raise ApiError(0, str(error)) from error

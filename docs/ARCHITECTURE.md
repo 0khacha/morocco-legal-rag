@@ -9,7 +9,7 @@ offline:  manifest + raw PDF ─▶ ingest ─▶ chunking ─▶ index (BM25 + 
 
 online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation check ─▶ answer
                      detect,   RRF fusion,  LLM provider   every citation must
-                     Darija    rerank       (Mock/Gemini)  match a retrieved chunk,
+                     Darija    rerank       (configured)   match a retrieved chunk,
                      rewrite                               else regenerate/refuse
 ```
 
@@ -34,9 +34,10 @@ online:   question ─▶ lang ─▶ retrieve ─▶ generate ─▶ citation c
 | `index.store` | Build, update (law by law) and open the index (Qdrant + bm25s); staleness check |
 | `retrieve.search` | Lookup, BM25, dense, RRF, rerank, stale-French substitution, stage timings |
 | `retrieve.laws` | Which law a query names; the law of an ambiguous article number |
-| `retrieve.rewrite`, `retrieve.llm_rewrite` | Query rewriting: lexicon, or Gemini with the lexicon as fallback |
+| `retrieve.rewrite`, `retrieve.llm_rewrite` | Query rewriting: lexicon, or the configured LLM with the lexicon as fallback |
 | `retrieve.cache`, `retrieve.smoke` | Candidate cache for evaluation runs; retrieval smoke set |
-| `generate` | Prompt, Gemini answer model and the extractive fallback, quote matching, citation enforcement, scope check, answers |
+| `llm` | Provider adapters behind one interface: OpenAI-compatible `/chat/completions`, Gemini; the shared HTTP call and its errors |
+| `generate` | Prompt, the LLM answer model (`ChatLLM`) and the extractive fallback, quote matching, citation enforcement, scope check, answers |
 | `evaluation` | Golden set and checks, `mlrag eval` harness, rewrite checks, review checklist |
 | `api` | FastAPI: `/ask`, `/ask/stream`, `/articles`, `/laws`, `/queue`, `/health`, `/ready` (`/search` only with `DEBUG_SEARCH`); rate limit, one question at a time, latency probe |
 | `ui` | Streamlit web page, a thin client of the API (FR/AR labels, right-to-left Arabic) |

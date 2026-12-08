@@ -78,17 +78,27 @@ def paragraph(text: str, sources: list[int], direction: str) -> str:
 def banner(ui: UiLanguage, *, privacy: Literal["answers", "rewriting"] | None = None) -> str:
     """The banner under the title, in the UI language.
 
-    ``privacy``: what goes to Gemini (every question with its articles when it writes the
-    answers; Darija and Arabizi questions when it only rewrites them), so the banner says
-    what Google may do with it.
+    ``privacy``: what goes to the configured LLM provider (every question with its articles
+    when it writes the answers; Darija and Arabizi questions when it only rewrites them), so
+    the banner says that the provider receives it.
     """
     direction = "rtl" if ui == "ar" else "ltr"
     css = "mlr-banner " + ("mlr-rtl" if ui == "ar" else "mlr-ltr")
     text = html.escape(LABELS[ui]["banner"])
     if privacy is not None:
-        key = "privacy_gemini_answers" if privacy == "answers" else "privacy_gemini"
+        key = "privacy_llm_answers" if privacy == "answers" else "privacy_llm"
         text += "<br>" + html.escape(LABELS[ui][key])
     return f'<div class="{css}" dir="{direction}">{text}</div>'
+
+
+def found_list(
+    found: list[dict[str, Any]], ui: UiLanguage, laws: dict[str, dict[str, Any]] | None = None
+) -> str:
+    """The articles found before the answer is ready: a heading, then one title each."""
+    direction = "rtl" if ui == "ar" else "ltr"
+    lines = [block(LABELS[ui]["found"], direction, style="small")]
+    lines += [block(source_title(s, ui, laws), direction, style="small") for s in found]
+    return "".join(lines)
 
 
 def source_title(
